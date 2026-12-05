@@ -1,0 +1,1693 @@
+{
+ "app_name": "Jira",
+ "website": "https://developer.atlassian.com/console/myapps",
+ "one_liner": "An OAuth app is called an OAuth 2.0 (3LO) integration at Atlassian and is managed in the Atlassian Developer Console.",
+ "supports_oauth": "yes",
+ "archetype": "instant",
+ "headline": "First working token in 10 minutes; external users can connect immediately upon enabling app sharing without review. Full Marketplace listing requires 10 to 15 business days.",
+ "who_sets_up": "you_once",
+ "who_sets_up_note": "You create one OAuth 2.0 (3LO) app in the Atlassian Developer Console. External users authorize access to their Jira sites via standard OAuth consent.",
+ "agent_ceiling": "drafts_only",
+ "agent_summary": "An agent can generate the exact OAuth config, callback URL definitions, and scope requirements for Jira API access. You must sign into the Atlassian Developer Console, create the app, enable sharing, and copy credentials.",
+ "biggest_risk": "Failing to implement rotating refresh token storage properly, leading to 90-day inactivity invalidation or token reuse lockouts.",
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Create OAuth 2.0 (3LO) app in Atlassian Developer Console",
+   "actor": "you",
+   "detail": "Navigate to the Atlassian Developer Console at https://developer.atlassian.com/console/myapps. Select 'Create' and choose 'OAuth 2.0 (3LO) integration'. Provide an App Name and click 'Create'.",
+   "hands_on_minutes": {
+    "min": 2,
+    "max": 5
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "The agent provides your application name and initial metadata setup guidelines.",
+   "artifact": {
+    "title": "App Name Configuration",
+    "format": "text",
+    "body": "App Name: <YOUR_APP_NAME>\nType: OAuth 2.0 (3LO) integration"
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f17"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s2",
+   "title": "Configure Authorization and Redirect URI",
+   "actor": "you",
+   "detail": "In the app console under 'Authorization', click 'Add' next to OAuth 2.0 (3LO). Set the Callback URL to https://backend.composio.dev/api/v3/toolkits/auth/callback. Save changes and copy your Client ID and Client Secret from the 'Settings' page.",
+   "hands_on_minutes": {
+    "min": 3,
+    "max": 5
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "The agent provides the exact Callback URL needed for Composio.",
+   "artifact": {
+    "title": "Composio OAuth Callback URL",
+    "format": "text",
+    "body": "Callback URL: https://backend.composio.dev/api/v3/toolkits/auth/callback"
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f2",
+    "f3",
+    "f17"
+   ],
+   "milestone": "first_token"
+  },
+  {
+   "id": "s3",
+   "title": "Enable App Sharing for External Users",
+   "actor": "you",
+   "detail": "By default, Atlassian 3LO apps are private and restricted to your own account. Go to the 'Distribution' page in the developer console and enable sharing to allow external Jira users to authorize your app.",
+   "hands_on_minutes": {
+    "min": 2,
+    "max": 5
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "The agent provides instructions for enabling app sharing in the Atlassian developer portal.",
+   "artifact": {
+    "title": "App Sharing Checklist",
+    "format": "markdown",
+    "body": "1. Go to Atlassian Developer Console > App > Settings > Distribution.\n2. Click 'Edit' next to Sharing.\n3. Change status to 'On' to allow any Atlassian user to authorize this app."
+   },
+   "blockers": [
+    {
+     "symptom": "External users receive an access error when attempting OAuth flow.",
+     "fix": "Ensure app sharing is toggled to 'On' in the Distribution tab of the app console."
+    }
+   ],
+   "finding_ids": [
+    "f18"
+   ],
+   "milestone": "production"
+  },
+  {
+   "id": "s4",
+   "title": "Submit for Public Marketplace Listing (Optional)",
+   "actor": "you",
+   "detail": "If you require a public Atlassian Marketplace listing, complete vendor verification (KYC/KYB), submit the security questionnaire, and submit your listing. A company domain (no personal emails like Gmail) is required.",
+   "hands_on_minutes": {
+    "min": 30,
+    "max": 90
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "The agent drafts your security questionnaire responses and app description for the Marketplace listing.",
+   "artifact": {
+    "title": "Marketplace Submission Checklist",
+    "format": "text",
+    "body": "Required for Marketplace Listing:\n- Corporate email domain (no Gmail/Yahoo)\n- Completed KYC/KYB vendor verification\n- Answered security questionnaire\n- App listing assets and documentation"
+   },
+   "blockers": [
+    {
+     "symptom": "Submission rejected due to personal domain.",
+     "fix": "Update your Atlassian developer account email to use a corporate domain."
+    }
+   ],
+   "finding_ids": [
+    "f21",
+    "f24",
+    "f25",
+    "f26"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s5",
+   "title": "Wait for Marketplace Listing Approval",
+   "actor": "provider",
+   "detail": "The Atlassian Marketplace team reviews your listing, security questionnaire, and partner verification details.",
+   "hands_on_minutes": {
+    "min": 0,
+    "max": 0
+   },
+   "wait_days": {
+    "min": 10,
+    "max": 15
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "",
+   "artifact": {
+    "title": "none",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f22",
+    "f23",
+    "f27"
+   ],
+   "milestone": "none"
+  }
+ ],
+ "routes": [
+  {
+   "id": "r1",
+   "label": "Direct OAuth Integration (Standard)",
+   "when": "Take this route if you need your AI agent to connect to arbitrary end users' Jira accounts without listing on the Atlassian Marketplace.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "is_default": true,
+   "outcome": "A fully functional OAuth 2.0 (3LO) integration that allows any external Jira user to connect immediately."
+  },
+  {
+   "id": "r2",
+   "label": "Public Marketplace Listing",
+   "when": "Take this route if you want your app publicly listed in the Atlassian Marketplace.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5"
+   ],
+   "is_default": false,
+   "outcome": "An approved public listing in the Atlassian Marketplace."
+  }
+ ],
+ "nuances": [
+  {
+   "title": "Rotating Refresh Tokens",
+   "detail": "Atlassian 3LO OAuth uses rotating refresh tokens. Every token refresh request returns a new refresh token and invalidates the previous one. A 10-minute reuse leeway window applies.",
+   "finding_ids": [
+    "f15",
+    "f20"
+   ]
+  },
+  {
+   "title": "90-Day Inactivity Expiry",
+   "detail": "Refresh tokens automatically expire if no API call or token refresh occurs for 90 consecutive days.",
+   "finding_ids": [
+    "f16",
+    "f19"
+   ]
+  },
+  {
+   "title": "No User API Tokens",
+   "detail": "Atlassian strictly prohibits collecting or storing raw Atlassian user API tokens in third-party integrations; integrations must use OAuth 3LO.",
+   "finding_ids": [
+    "f29"
+   ]
+  },
+  {
+   "title": "Annual Security Updates",
+   "detail": "App security requirements for listed apps are updated annually every April.",
+   "finding_ids": [
+    "f28"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "Are there specific token rate limits or unapproved user caps applied to 3LO apps before marketplace listing?",
+   "why_it_matters": "Determines whether an app with sharing enabled can scale indefinitely without a Marketplace listing.",
+   "how_to_find_out": "Check the Atlassian Developer Community or contact Atlassian Developer Support."
+  }
+ ],
+ "slug": "jira",
+ "query": "Jira",
+ "origin": "library",
+ "generated_at": "2026-12-05T07:43:36.601Z",
+ "model": "gemini-3.5-flash-lite + gemini-3.6-flash",
+ "run": {
+  "duration_ms": 82568,
+  "searches": 12,
+  "pages_read": 25,
+  "probes": 7,
+  "input_tokens": 49146,
+  "output_tokens": 6867,
+  "rejected_quotes": 3,
+  "model_calls": 10,
+  "search_backend": "tavily"
+ },
+ "composio": {
+  "status": "managed",
+  "slug": "JIRA",
+  "name": "Jira",
+  "toolkit_url": "https://docs.composio.dev/toolkits/jira",
+  "related": [
+   {
+    "name": "Jira Service Management",
+    "slug": "JIRA_SERVICE_MANAGEMENT",
+    "managed": false
+   }
+  ]
+ },
+ "findings": [
+  {
+   "id": "f1",
+   "by": "setup",
+   "text": "id.atlassian.com publishes no OAuth discovery document at the standard well-known paths, so endpoints and capabilities have to come from its docs.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:42:16.952Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f2",
+   "by": "setup",
+   "text": "auth.atlassian.com serves a live OAuth discovery document. Authorization endpoint: https://auth.atlassian.com/authorize. Token endpoint: https://auth.atlassian.com/oauth/token.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p3",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:42:17.466Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f3",
+   "by": "setup",
+   "text": "auth.atlassian.com advertises PKCE with S256.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p3",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:42:17.466Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f4",
+   "by": "setup",
+   "text": "auth.atlassian.com advertises these grant types: authorization_code, client_credentials, refresh_token, urn:ietf:params:oauth:grant-type:token-revoke, urn:ietf:params:oauth:grant-type:jwt-bearer, urn:ietf:params:oauth:grant-type:token-exchange.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p3",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:42:17.466Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f5",
+   "by": "setup",
+   "text": "auth.atlassian.com accepts public clients (token endpoint auth method \"none\"), so a client secret is not always required.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p3",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:42:17.466Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f6",
+   "by": "setup",
+   "text": "auth.atlassian.com supports Client ID Metadata Documents: a client can identify itself by a URL it hosts instead of pre-registering an app.",
+   "kind": "automation",
+   "source": null,
+   "probe_id": "p3",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:42:17.466Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f7",
+   "by": "setup",
+   "text": "auth.atlassian.com's metadata advertises a registration endpoint (https://auth.atlassian.com/oidc/register) that returned HTTP 404 when called. The metadata overstates what works; do not plan on programmatic registration.",
+   "kind": "automation",
+   "source": null,
+   "probe_id": "p4",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:42:17.466Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f8",
+   "by": "setup",
+   "text": "Both OAuth endpoints for auth.atlassian.com are live: they answered deliberately invalid requests with HTTP 302 (authorize) and HTTP 400 (token).",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p6",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:42:17.466Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f9",
+   "by": "setup",
+   "text": "mcp.atlassian.com serves a live OAuth discovery document. Authorization endpoint: https://mcp.atlassian.com/v1/authorize. Token endpoint: https://mcp.atlassian.com/v1/token.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p1",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:42:17.587Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f10",
+   "by": "setup",
+   "text": "mcp.atlassian.com advertises PKCE with S256.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p1",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:42:17.587Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f11",
+   "by": "setup",
+   "text": "mcp.atlassian.com advertises these grant types: authorization_code, refresh_token.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p1",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:42:17.587Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f12",
+   "by": "setup",
+   "text": "mcp.atlassian.com accepts public clients (token endpoint auth method \"none\"), so a client secret is not always required.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p1",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:42:17.587Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f13",
+   "by": "setup",
+   "text": "Dynamic client registration is open at https://mcp.atlassian.com/v1/register: our unauthenticated request was issued a client_id (HTTP 201). An agent can obtain OAuth client credentials here with no human step and no app review.",
+   "kind": "automation",
+   "source": null,
+   "probe_id": "p5",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:42:17.587Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f14",
+   "by": "setup",
+   "text": "Sent a made-up client, mcp.atlassian.com's authorize endpoint answered HTTP 500 and its token endpoint HTTP 401. A 404 or 5xx here can mean the URL in the provider's metadata is wrong, or only that this provider answers that way for an unknown client; the probe cannot tell which.",
+   "kind": "gotcha",
+   "source": null,
+   "probe_id": "p7",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:42:17.587Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f15",
+   "by": "field",
+   "text": "Atlassian implements rotating refresh tokens in OAuth 2.0 3LO, where each token refresh issues a new refresh token and invalidates the old one.",
+   "kind": "limit",
+   "source": {
+    "url": "https://github.com/atlassian/atlassian-mcp-server/issues/12",
+    "title": "Access Token Expiry Not Triggering Refresh in Atlassian MCP Server · Issue #12 · atlassian/atlassian-mcp-server · GitHub",
+    "quote": "Atlassian implements rotating refresh tokens ( OAuth 2.0 3LO docs ).",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:42:27.801Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Atlassian OAuth 2.0 (3LO) uses rotating refresh tokens where each refresh request issues a new token and invalidates the old one.",
+    "url": "https://community.atlassian.com/forums/discussion/3257862/how-do-you-handle-rotating-oauth-2-0-3lo-refresh-tokens-in-bitbucket-pipelines",
+    "quote": "The rotation is single-use — the moment you refresh, the old refresh token is dead and you get a new one valid for another 90 days, so the pipeline has to write that new token straight back to the store or the next run fails with invalid_grant.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f16",
+   "by": "field",
+   "text": "Atlassian 3LO OAuth features a default inactivity expiry of 90 days and a reuse leeway of 10 minutes.",
+   "kind": "limit",
+   "source": {
+    "url": "https://github.com/KAVentures/openworkgraph/issues/436",
+    "title": "R3: Account-preserving Jira credential renewal and rotating-token lifecycle · Issue #436 · KAVentures/openworkgraph · GitHub",
+    "quote": "The public guide describes rotating refresh tokens, offline_access, a returned replacement refresh_token and expires_in, default inactivity expiry of 90 days and reuse leeway of 10 minutes.",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:42:27.802Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f17",
+   "by": "setup",
+   "text": "OAuth apps are called OAuth 2.0 (3LO) integrations at Atlassian and are created in the Atlassian developer console at https://developer.atlassian.com/console/myapps.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.composio.dev/toolkits/jira.md",
+    "title": "",
+    "quote": "Sign in to the Atlassian developer console (create a developer account if you don't have one).",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:42:27.867Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f18",
+   "by": "setup",
+   "text": "When you create an OAuth 2.0 (3LO) app, it's private by default and only you can install and use it until you enable sharing.",
+   "kind": "setup",
+   "source": {
+    "url": "https://developer.atlassian.com/cloud/oauth/getting-started/managing-oauth-apps",
+    "title": "",
+    "quote": "When you create an OAuth 2.0 (3LO) app, it's private by default. This means that only you can install and use it.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:42:27.875Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f19",
+   "by": "setup",
+   "text": "A rotating refresh token expires if the user is inactive for a default period of 90 days.",
+   "kind": "limit",
+   "source": {
+    "url": "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/",
+    "title": "OAuth 2.0 (3LO) apps",
+    "quote": "Inactivity expiry time | 90 days | A rotating refresh token expires if the user is inactive for this period.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:42:27.875Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f20",
+   "by": "setup",
+   "text": "The reuse interval or leeway for rotating refresh tokens is 10 minutes.",
+   "kind": "limit",
+   "source": {
+    "url": "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/",
+    "title": "OAuth 2.0 (3LO) apps",
+    "quote": "Reuse interval or leeway | 10 minutes | Within this period, the breach detection features don't apply when exchanging a refresh token multiple times.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:42:27.876Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f21",
+   "by": "approval",
+   "text": "All new publicly listed apps need to be approved by Atlassian.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developer.atlassian.com/platform/marketplace/app-approval-guidelines",
+    "title": "App approval guidelines",
+    "quote": "All new publicly listed apps need to be approved by Atlassian.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:42:33.852Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f22",
+   "by": "approval",
+   "text": "Approvals take 10-15 business days, but approval times vary depending on current volume and the Marketplace team’s availability.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://developer.atlassian.com/platform/marketplace/app-approval-guidelines",
+    "title": "App approval guidelines",
+    "quote": "Approvals take 10-15 business days, but approval times vary depending on current volume and the Marketplace team’s availability.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:42:33.853Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Independent pages confirm that Atlassian Marketplace app approvals take 10-15 business days depending on volume.",
+    "url": "https://www.forge-apps.com/blog/marketplace-approval-process-2026",
+    "quote": "The official “App approval guidelines” state a target of 10 to 15 business days, noting that actual duration shifts depending on current volume and the Marketplace team’s availability.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f23",
+   "by": "approval",
+   "text": "Platinum, Gold, and Silver status partners receive expedited SLAs.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://developer.atlassian.com/platform/marketplace/app-approval-guidelines",
+    "title": "App approval guidelines",
+    "quote": "Platinum, Gold, and Silver status partners receive expedited SLAs.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:42:33.853Z"
+   },
+   "second": {
+    "verdict": "unconfirmed",
+    "note": "The available independent pages detail Marketplace Partner Program benefits but do not state that Platinum, Gold, and Silver partners receive expedited SLAs for app approval.",
+    "url": "https://developer.atlassian.com/platform/marketplace/marketplace-partner-program",
+    "quote": null,
+    "quote_ok": false
+   }
+  },
+  {
+   "id": "f24",
+   "by": "approval",
+   "text": "Personal or generic domains (like Gmail or Yahoo) are not permitted for paid-via-Atlassian apps.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developer.atlassian.com/platform/marketplace/app-approval-guidelines",
+    "title": "App approval guidelines",
+    "quote": "Personal or generic domains (like Gmail or Yahoo) are not permitted for paid-via-Atlassian apps.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:42:33.854Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f25",
+   "by": "approval",
+   "text": "Atlassian has partnered with a third-party vendor to conduct Know Your Customer (KYC) and Know Your Business (KYB) verifications.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developer.atlassian.com/platform/marketplace/app-approval-security-workflow",
+    "title": "New Security Workflow for App Approval Process",
+    "quote": "Atlassian has partnered with a third-party vendor to conduct Know Your Customer (KYC) and Know Your Business (KYB) verifications.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:42:33.854Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f26",
+   "by": "approval",
+   "text": "Partners must complete an app-specific security questionnaire that covers security practices.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developer.atlassian.com/platform/marketplace/app-approval-security-workflow",
+    "title": "New Security Workflow for App Approval Process",
+    "quote": "Partners must complete an app-specific security questionnaire that covers:",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:42:33.854Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f27",
+   "by": "approval",
+   "text": "Partner verification takes 2-3 business days as a one-time process.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://developer.atlassian.com/platform/marketplace/app-approval-security-workflow",
+    "title": "New Security Workflow for App Approval Process",
+    "quote": "Partner verification: 2-3 business days (one-time process)",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "near",
+    "score": 1,
+    "checked_at": "2026-12-05T07:42:33.855Z"
+   },
+   "second": {
+    "verdict": "unconfirmed",
+    "note": "The documentation states partner verification is a one-time process via a Partner Verification ticket, but it does not specify a 2-3 business day duration.",
+    "url": "http://developer.atlassian.com/platform/marketplace/partner-due-diligence",
+    "quote": null,
+    "quote_ok": false
+   }
+  },
+  {
+   "id": "f28",
+   "by": "approval",
+   "text": "We intend to update security requirements annually in April to make sure our policies reflect the latest vulnerabilities, technology changes, and customer needs.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developer.atlassian.com/platform/marketplace/security-requirements-faq",
+    "title": "FAQ: Security requirements for cloud apps",
+    "quote": "We intend to update security requirements annually in April to make sure our policies reflect the latest vulnerabilities, technology changes, and customer needs.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:42:33.859Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f29",
+   "by": "approval",
+   "text": "Effective immediately, we will no longer permit any new apps or new functionality that involve the collection of Atlassian user API tokens.",
+   "kind": "gotcha",
+   "source": {
+    "url": "https://developer.atlassian.com/platform/marketplace/security-requirements-faq",
+    "title": "FAQ: Security requirements for cloud apps",
+    "quote": "Effective immediately, we will no longer permit any new apps or new functionality that involve the collection of Atlassian user API tokens.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:42:33.860Z"
+   },
+   "second": null
+  }
+ ],
+ "probes": [
+  {
+   "id": "p2",
+   "kind": "discovery",
+   "target": "https://id.atlassian.com/.well-known/oauth-authorization-server",
+   "method": "GET",
+   "at": "2026-12-05T07:42:16.952Z",
+   "status": null,
+   "ok": false,
+   "summary": "No OAuth/OIDC discovery document at the standard well-known paths.",
+   "facts": {},
+   "raw": "202 https://id.atlassian.com/.well-known/oauth-authorization-server\n202 https://id.atlassian.com/.well-known/openid-configuration"
+  },
+  {
+   "id": "p3",
+   "kind": "discovery",
+   "target": "https://auth.atlassian.com/.well-known/oauth-authorization-server",
+   "method": "GET",
+   "at": "2026-12-05T07:42:17.146Z",
+   "status": 200,
+   "ok": true,
+   "summary": "Discovery document found for auth.atlassian.com.",
+   "facts": {
+    "authorization_endpoint": "https://auth.atlassian.com/authorize",
+    "token_endpoint": "https://auth.atlassian.com/oauth/token",
+    "pkce": "S256",
+    "grant_types": "authorization_code, client_credentials, refresh_token, urn:ietf:params:oauth:grant-type:token-revoke, urn:ietf:params:oauth:grant-type:jwt-bearer, urn:ietf:params:oauth:grant-type:token-exchange",
+    "token_auth_methods": "none, client_secret_post, client_secret_basic, private_key_jwt",
+    "registration_endpoint": "https://auth.atlassian.com/oidc/register",
+    "scopes_listed": "14 (openid, profile, offline_access, name, given_name, family_name, nickname, email, …)",
+    "device_flow": "advertised",
+    "client_id_metadata_document": "supported"
+   },
+   "raw": "{\n \"authorization_endpoint\": \"https://auth.atlassian.com/authorize\",\n \"client_id_metadata_document_supported\": true,\n \"code_challenge_methods_supported\": [\n  \"S256\"\n ],\n \"grant_types_supported\": [\n  \"authorization_code\",\n  \"client_credentials\",\n  \"refresh_token\",\n  \"urn:ietf:params:oauth:grant-type:token-revoke\",\n  \"urn:ietf:params:oauth:grant-type:jwt-bearer\",\n  \"urn:ietf:params:oauth:grant-type:token-exchange\"\n ],\n \"issuer\": \"https://auth.atlassian.com\",\n \"jwks_uri\": \"https://auth.atlassian.com/.well-known/jwks.json\",\n \"pushed_authorization_request_endpoint\": \"https://auth.atlassian.com/oauth/par\",\n \"response_types_supported\": [\n  \"code\",\n  \"token\"\n ],\n \"revocation_endpoint\": \"https://auth.atlassian.com/oauth/revoke\",\n \"token_endpoint\": \"https://auth.atlassian.com/oauth/token\",\n \"token_endpoint_auth_methods_supported\": [\n  \"none\",\n  \"client_secret_post\",\n  \"client_secret_basic\",\n  \"private_key_jwt\"\n ],\n \"claims_supported\": [\n  \"aud\",\n  \"auth_time\",\n  \"created_at\",\n  \"email\",\n  \"email_verified\",\n  \"exp\",\n  \"family_name\",\n  \"given_name\",\n  \"iat\",\n  \"identities\",\n  \"iss\",\n  \"name\",\n  \"nickname\",\n  \"phone_number\",\n  \"picture\",\n  \"sub\"\n ],\n \"device_authorization_endpoint\": \"https://auth.atlassian.com/oauth/device/code\",\n \"id_token_signing_alg_values_supported\": [\n  \"HS256\",\n  \"RS256\"\n ],\n \"mfa_challenge_endpoint\": \"https://auth.atlassian.com/mfa/challenge\",\n \"registration_endpoint\": \"https://auth.atlassian.com/oidc/register\",\n \"request_parameter_supported\": false,\n \"request_uri_parameter_supported\": false,\n \"response_modes_supported\": [\n  \"query\",\n  \"fragment\",\n  \"form_post\"\n ],\n \"scopes_supported\": [\n  \"openid\",\n  \"profile\",\n  \"offline_access\",\n  \"name\",\n  \"given_name\",\n  \"family_name\",\n  \"nickname\",\n  \"email\",\n  \"email_verified\",\n  \"picture\",\n  \"created_at\",\n  \"identities\",\n  \"phone\",\n  \"address\"\n ],\n \"subject_types_supported\": [\n  \"public\"\n ],\n \"userinfo_endpoint\": \"https://auth.atlassian.com/userinfo\"\n}"
+  },
+  {
+   "id": "p4",
+   "kind": "registration",
+   "target": "https://auth.atlassian.com/oidc/register",
+   "method": "POST",
+   "at": "2026-12-05T07:42:17.182Z",
+   "status": 404,
+   "ok": false,
+   "summary": "Metadata advertises a registration endpoint, but it returned HTTP 404.",
+   "facts": {
+    "outcome": "missing",
+    "http_status": "404"
+   },
+   "raw": "{\"message\":\"Not found\",\"status\":404} "
+  },
+  {
+   "id": "p6",
+   "kind": "endpoint",
+   "target": "https://auth.atlassian.com/authorize",
+   "method": "GET",
+   "at": "2026-12-05T07:42:17.465Z",
+   "status": 302,
+   "ok": true,
+   "summary": "Authorize endpoint answered HTTP 302; token endpoint answered HTTP 400 (invalid_request) to deliberately invalid requests.",
+   "facts": {
+    "authorize_status": "302",
+    "token_status": "400",
+    "token_error": "invalid_request"
+   },
+   "raw": "{\"error\":\"invalid_request\",\"error_description\":\"client_id may not be blank\"}"
+  },
+  {
+   "id": "p1",
+   "kind": "discovery",
+   "target": "https://mcp.atlassian.com/.well-known/oauth-authorization-server",
+   "method": "GET",
+   "at": "2026-12-05T07:42:16.950Z",
+   "status": 200,
+   "ok": true,
+   "summary": "Discovery document found for mcp.atlassian.com.",
+   "facts": {
+    "authorization_endpoint": "https://mcp.atlassian.com/v1/authorize",
+    "token_endpoint": "https://mcp.atlassian.com/v1/token",
+    "pkce": "plain, S256",
+    "grant_types": "authorization_code, refresh_token",
+    "token_auth_methods": "client_secret_basic, client_secret_post, none",
+    "registration_endpoint": "https://mcp.atlassian.com/v1/register",
+    "scopes_listed": "none"
+   },
+   "raw": "{\n \"issuer\": \"https://mcp.atlassian.com\",\n \"authorization_endpoint\": \"https://mcp.atlassian.com/v1/authorize\",\n \"token_endpoint\": \"https://mcp.atlassian.com/v1/token\",\n \"registration_endpoint\": \"https://mcp.atlassian.com/v1/register\",\n \"response_types_supported\": [\n  \"code\"\n ],\n \"response_modes_supported\": [\n  \"query\"\n ],\n \"grant_types_supported\": [\n  \"authorization_code\",\n  \"refresh_token\"\n ],\n \"token_endpoint_auth_methods_supported\": [\n  \"client_secret_basic\",\n  \"client_secret_post\",\n  \"none\"\n ],\n \"revocation_endpoint\": \"https://mcp.atlassian.com/v1/token\",\n \"code_challenge_methods_supported\": [\n  \"plain\",\n  \"S256\"\n ]\n}"
+  },
+  {
+   "id": "p5",
+   "kind": "registration",
+   "target": "https://mcp.atlassian.com/v1/register",
+   "method": "POST",
+   "at": "2026-12-05T07:42:17.332Z",
+   "status": 201,
+   "ok": true,
+   "summary": "Anonymous client registration succeeded: we were issued a client_id.",
+   "facts": {
+    "outcome": "open",
+    "http_status": "201"
+   },
+   "raw": "{\"client_id\":\"<issued, discarded>\", ...}"
+  },
+  {
+   "id": "p7",
+   "kind": "endpoint",
+   "target": "https://mcp.atlassian.com/v1/authorize",
+   "method": "GET",
+   "at": "2026-12-05T07:42:17.587Z",
+   "status": 500,
+   "ok": false,
+   "summary": "Authorize endpoint answered HTTP 500; token endpoint answered HTTP 401 (invalid_client) to deliberately invalid requests.",
+   "facts": {
+    "authorize_status": "500",
+    "token_status": "401",
+    "token_error": "invalid_client"
+   },
+   "raw": "{\"error\":\"invalid_client\",\"error_description\":\"Client ID is required\"}"
+  }
+ ],
+ "clocks": [
+  {
+   "route_id": "r1",
+   "first_token": {
+    "hands_on_min": {
+     "min": 5,
+     "max": 10
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 5,
+     "max": 10
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 7,
+     "max": 15
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 7,
+     "max": 15
+    }
+   },
+   "grounded": 1
+  },
+  {
+   "route_id": "r2",
+   "first_token": {
+    "hands_on_min": {
+     "min": 5,
+     "max": 10
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 5,
+     "max": 10
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 37,
+     "max": 105
+    },
+    "wait_days": {
+     "min": 10,
+     "max": 15
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 37,
+     "max": 105
+    }
+   },
+   "grounded": 1
+  }
+ ],
+ "corrections": [
+  {
+   "kind": "dead_endpoint",
+   "what": "Advertised registration endpoint https://auth.atlassian.com/oidc/register",
+   "detail": "The provider's own metadata lists it, but it returned HTTP 404 when called. Caught by probing rather than trusting the metadata."
+  },
+  {
+   "kind": "quote_rejected",
+   "what": "When you create an OAuth 2.0 (3LO) app, it's private by default and only you can install and use it.",
+   "detail": "Attributed to https://community.atlassian.com/forums/discussion/1598875/how-to-use-my-app-oauth-2-0-3-for-other-users-to-access-jira-created-in-developer-atlassian-com with the quote “When you create an OAuth 2.0 (3LO) app, it's private by default. This means that only you can install and use it.”, which is not on that page (0% word overlap). The agent had already been given one chance to fix it, so the claim was dropped."
+  },
+  {
+   "kind": "quote_rejected",
+   "what": "To distribute an OAuth 2.0 (3LO) app to other people, you must go to the Developer Service Desk, select 3LO Apps > Distribute apps using Cloud APIs (3LO), and create a ticket to get approval to make it public.",
+   "detail": "Attributed to https://community.atlassian.com/forums/discussion/1598875/how-to-use-my-app-oauth-2-0-3-for-other-users-to-access-jira-created-in-developer-atlassian-com with the quote “If you want to distribute your app to other people, you must make it public.”, which is not on that page (0% word overlap). The agent had already been given one chance to fix it, so the claim was dropped."
+  },
+  {
+   "kind": "quote_rejected",
+   "what": "Listing an OAuth 2.0 (3LO) app on the Atlassian Marketplace is currently not supported.",
+   "detail": "Attributed to https://community.atlassian.com/forums/discussion/1598875/how-to-use-my-app-oauth-2-0-3-for-other-users-to-access-jira-created-in-developer-atlassian-com with the quote “Listing an OAuth 2.0 (3LO) app on the Atlassian Marketplace is currently not supported.”, which is not on that page (0% word overlap). The agent had already been given one chance to fix it, so the claim was dropped."
+  }
+ ],
+ "log": [
+  {
+   "ms": 1,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Checking Composio's managed-auth directory"
+  },
+  {
+   "ms": 2,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Planning the investigation"
+  },
+  {
+   "ms": 2656,
+   "lane": "system",
+   "kind": "note",
+   "text": "Plan: probe 2 auth hosts, run 6 searches, open 2 known docs pages."
+  },
+  {
+   "ms": 2656,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Probing live endpoints and searching"
+  },
+  {
+   "ms": 2658,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:developer.atlassian.com OAuth 2.0 integration guide 3LO  [atlassian.com only]"
+  },
+  {
+   "ms": 2659,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:developer.atlassian.com register app scopes configuration  [atlassian.com only]"
+  },
+  {
+   "ms": 2660,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:developer.atlassian.com app review distribution security requirements  [atlassian.com only]"
+  },
+  {
+   "ms": 2660,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:developer.atlassian.com marketplace approval process OAuth app"
+  },
+  {
+   "ms": 2661,
+   "lane": "field",
+   "kind": "search",
+   "text": "Atlassian OAuth app verification review process delay site:stackoverflow.com OR site:reddit.com"
+  },
+  {
+   "ms": 2661,
+   "lane": "field",
+   "kind": "search",
+   "text": "Jira 3LO OAuth token refresh issues site:github.com"
+  },
+  {
+   "ms": 2919,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "No OAuth/OIDC discovery document at the standard well-known paths.",
+   "url": "https://id.atlassian.com/.well-known/oauth-authorization-server",
+   "ok": false
+  },
+  {
+   "ms": 2919,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f1 id.atlassian.com publishes no OAuth discovery document at the standard well-known paths, so endpoints and capabilities have to come from its docs.",
+   "ok": true
+  },
+  {
+   "ms": 3333,
+   "lane": "setup",
+   "kind": "read",
+   "text": "OAuth 2.0 (3LO) apps",
+   "url": "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/",
+   "ok": true
+  },
+  {
+   "ms": 3433,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Discovery document found for auth.atlassian.com.",
+   "url": "https://auth.atlassian.com/.well-known/oauth-authorization-server",
+   "ok": true
+  },
+  {
+   "ms": 3433,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Metadata advertises a registration endpoint, but it returned HTTP 404.",
+   "url": "https://auth.atlassian.com/oidc/register",
+   "ok": false
+  },
+  {
+   "ms": 3433,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Authorize endpoint answered HTTP 302; token endpoint answered HTTP 400 (invalid_request) to deliberately invalid requests.",
+   "url": "https://auth.atlassian.com/authorize",
+   "ok": true
+  },
+  {
+   "ms": 3433,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f2 auth.atlassian.com serves a live OAuth discovery document. Authorization endpoint: https://auth.atlassian.com/authorize. Token endpoint: https://auth.atlassian.com/oauth/token.",
+   "ok": true
+  },
+  {
+   "ms": 3433,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f3 auth.atlassian.com advertises PKCE with S256.",
+   "ok": true
+  },
+  {
+   "ms": 3433,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f4 auth.atlassian.com advertises these grant types: authorization_code, client_credentials, refresh_token, urn:ietf:params:oauth:grant-type:token-revoke, urn:ietf:params:oauth:grant-type:jwt-bearer, urn:ietf:params:oauth:grant-type:token-exchange.",
+   "ok": true
+  },
+  {
+   "ms": 3433,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f5 auth.atlassian.com accepts public clients (token endpoint auth method \"none\"), so a client secret is not always required.",
+   "ok": true
+  },
+  {
+   "ms": 3433,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f6 auth.atlassian.com supports Client ID Metadata Documents: a client can identify itself by a URL it hosts instead of pre-registering an app.",
+   "ok": true
+  },
+  {
+   "ms": 3433,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f7 auth.atlassian.com's metadata advertises a registration endpoint (https://auth.atlassian.com/oidc/register) that returned HTTP 404 when called. The metadata overstates what works; do not plan on programmatic registration.",
+   "ok": true
+  },
+  {
+   "ms": 3433,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f8 Both OAuth endpoints for auth.atlassian.com are live: they answered deliberately invalid requests with HTTP 302 (authorize) and HTTP 400 (token).",
+   "ok": true
+  },
+  {
+   "ms": 3554,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Discovery document found for mcp.atlassian.com.",
+   "url": "https://mcp.atlassian.com/.well-known/oauth-authorization-server",
+   "ok": true
+  },
+  {
+   "ms": 3554,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Anonymous client registration succeeded: we were issued a client_id.",
+   "url": "https://mcp.atlassian.com/v1/register",
+   "ok": true
+  },
+  {
+   "ms": 3554,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Authorize endpoint answered HTTP 500; token endpoint answered HTTP 401 (invalid_client) to deliberately invalid requests.",
+   "url": "https://mcp.atlassian.com/v1/authorize",
+   "ok": false
+  },
+  {
+   "ms": 3554,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f9 mcp.atlassian.com serves a live OAuth discovery document. Authorization endpoint: https://mcp.atlassian.com/v1/authorize. Token endpoint: https://mcp.atlassian.com/v1/token.",
+   "ok": true
+  },
+  {
+   "ms": 3554,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f10 mcp.atlassian.com advertises PKCE with S256.",
+   "ok": true
+  },
+  {
+   "ms": 3554,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f11 mcp.atlassian.com advertises these grant types: authorization_code, refresh_token.",
+   "ok": true
+  },
+  {
+   "ms": 3554,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f12 mcp.atlassian.com accepts public clients (token endpoint auth method \"none\"), so a client secret is not always required.",
+   "ok": true
+  },
+  {
+   "ms": 3554,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f13 Dynamic client registration is open at https://mcp.atlassian.com/v1/register: our unauthenticated request was issued a client_id (HTTP 201). An agent can obtain OAuth client credentials here with no human step and no app review.",
+   "ok": true
+  },
+  {
+   "ms": 3554,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f14 Sent a made-up client, mcp.atlassian.com's authorize endpoint answered HTTP 500 and its token endpoint HTTP 401. A 404 or 5xx here can mean the URL in the provider's metadata is wrong, or only that this provider answers that way for an unknown client; the probe cannot tell which.",
+   "ok": true
+  },
+  {
+   "ms": 3611,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://docs.composio.dev/toolkits/jira.md",
+   "url": "https://docs.composio.dev/toolkits/jira.md",
+   "ok": true
+  },
+  {
+   "ms": 6649,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Not Found - Atlassian developer documentation",
+   "url": "https://developer.atlassian.com/cloud/jira/platform/security-for-integrations/",
+   "ok": true
+  },
+  {
+   "ms": 6649,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Choosing which pages are worth reading"
+  },
+  {
+   "ms": 9853,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Three investigators reading and recording findings"
+  },
+  {
+   "ms": 10787,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://developer.atlassian.com/cloud/oauth/getting-started/managing-oauth-apps",
+   "url": "https://developer.atlassian.com/cloud/oauth/getting-started/managing-oauth-apps",
+   "ok": true
+  },
+  {
+   "ms": 10937,
+   "lane": "field",
+   "kind": "read",
+   "text": "R3: Account-preserving Jira credential renewal and rotating-token lifecycle · Issue #436 · KAVentures/openworkgraph · GitHub",
+   "url": "https://github.com/KAVentures/openworkgraph/issues/436",
+   "ok": true
+  },
+  {
+   "ms": 11024,
+   "lane": "approval",
+   "kind": "read",
+   "text": "App approval guidelines",
+   "url": "https://developer.atlassian.com/platform/marketplace/app-approval-guidelines",
+   "ok": true
+  },
+  {
+   "ms": 11028,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Implementing the Authorization Code Flow",
+   "url": "https://developer.atlassian.com/cloud/oauth/getting-started/implementing-oauth-3lo",
+   "ok": true
+  },
+  {
+   "ms": 11036,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Marketplace Security Enforcement Policy",
+   "url": "https://developer.atlassian.com/platform/marketplace/marketplace-security-enforcement-policy",
+   "ok": true
+  },
+  {
+   "ms": 11043,
+   "lane": "approval",
+   "kind": "read",
+   "text": "New Security Workflow for App Approval Process",
+   "url": "https://developer.atlassian.com/platform/marketplace/app-approval-security-workflow",
+   "ok": true
+  },
+  {
+   "ms": 11090,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Enabling OAuth 2.0 3LO",
+   "url": "https://developer.atlassian.com/cloud/oauth/getting-started/enabling-oauth-3lo",
+   "ok": true
+  },
+  {
+   "ms": 11374,
+   "lane": "approval",
+   "kind": "read",
+   "text": "FAQ: Security requirements for cloud apps",
+   "url": "https://developer.atlassian.com/platform/marketplace/security-requirements-faq",
+   "ok": true
+  },
+  {
+   "ms": 11576,
+   "lane": "setup",
+   "kind": "read",
+   "text": "OAuth 2.0 (3LO) apps on AGC",
+   "url": "https://developer.atlassian.com/platform/framework/agc/guides/manage-3lo-apps",
+   "ok": true
+  },
+  {
+   "ms": 11642,
+   "lane": "field",
+   "kind": "read",
+   "text": "Access Token Expiry Not Triggering Refresh in Atlassian MCP Server · Issue #12 · atlassian/atlassian-mcp-server · GitHub",
+   "url": "https://github.com/atlassian/atlassian-mcp-server/issues/12",
+   "ok": true
+  },
+  {
+   "ms": 13769,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f15 Atlassian implements rotating refresh tokens in OAuth 2.0 3LO, where each token refresh issues a new refresh token and invalidates the old one.",
+   "ok": true
+  },
+  {
+   "ms": 13770,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f16 Atlassian 3LO OAuth features a default inactivity expiry of 90 days and a reuse leeway of 10 minutes.",
+   "ok": true
+  },
+  {
+   "ms": 13841,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f17 OAuth apps are called OAuth 2.0 (3LO) integrations at Atlassian and are created in the Atlassian developer console at https://developer.atlassian.com/console/myapps.",
+   "ok": true
+  },
+  {
+   "ms": 13842,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f18 When you create an OAuth 2.0 (3LO) app, it's private by default and only you can install and use it until you enable sharing.",
+   "ok": true
+  },
+  {
+   "ms": 13843,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f19 A rotating refresh token expires if the user is inactive for a default period of 90 days.",
+   "ok": true
+  },
+  {
+   "ms": 13844,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f20 The reuse interval or leeway for rotating refresh tokens is 10 minutes.",
+   "ok": true
+  },
+  {
+   "ms": 19820,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f21 All new publicly listed apps need to be approved by Atlassian.",
+   "ok": true
+  },
+  {
+   "ms": 19820,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f22 Approvals take 10-15 business days, but approval times vary depending on current volume and the Marketplace team’s availability.",
+   "ok": true
+  },
+  {
+   "ms": 19820,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f23 Platinum, Gold, and Silver status partners receive expedited SLAs.",
+   "ok": true
+  },
+  {
+   "ms": 19821,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f24 Personal or generic domains (like Gmail or Yahoo) are not permitted for paid-via-Atlassian apps.",
+   "ok": true
+  },
+  {
+   "ms": 19821,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f25 Atlassian has partnered with a third-party vendor to conduct Know Your Customer (KYC) and Know Your Business (KYB) verifications.",
+   "ok": true
+  },
+  {
+   "ms": 19822,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f26 Partners must complete an app-specific security questionnaire that covers security practices.",
+   "ok": true
+  },
+  {
+   "ms": 19826,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f27 Partner verification takes 2-3 business days as a one-time process.",
+   "ok": true
+  },
+  {
+   "ms": 19827,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f28 We intend to update security requirements annually in April to make sure our policies reflect the latest vulnerabilities, technology changes, and customer needs.",
+   "ok": true
+  },
+  {
+   "ms": 19827,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f29 Effective immediately, we will no longer permit any new apps or new functionality that involve the collection of Atlassian user API tokens.",
+   "ok": true
+  },
+  {
+   "ms": 19827,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Chasing follow-ups and returning rejected quotes"
+  },
+  {
+   "ms": 19828,
+   "lane": "approval",
+   "kind": "search",
+   "text": "Atlassian OAuth 2.0 3LO public distribution limits test users"
+  },
+  {
+   "ms": 19828,
+   "lane": "field",
+   "kind": "search",
+   "text": "Atlassian developer documentation OAuth 2.0 3LO rotating refresh tokens error 400 invalid_grant"
+  },
+  {
+   "ms": 22384,
+   "lane": "approval",
+   "kind": "read",
+   "text": "OAuth 2.0 (3LO) public distribution - How to get approval to make private app public? - #2 by danielwester - General Discussion - The Atlassian Developer Community",
+   "url": "https://community.developer.atlassian.com/t/oauth-2-0-3lo-public-distribution-how-to-get-approval-to-make-private-app-public/36168/2",
+   "ok": true
+  },
+  {
+   "ms": 22905,
+   "lane": "field",
+   "kind": "read",
+   "text": "Confluence OAuth refresh token invalid_grant — What it means & how to fix it | Nango Blog",
+   "url": "https://www.nango.dev/blog/confluence-oauth-refresh-token-invalid-grant",
+   "ok": true
+  },
+  {
+   "ms": 25972,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Not Found - Atlassian developer documentation",
+   "url": "https://developer.atlassian.com/platform/marketplace/due-diligence-business-and-identity-verification-for-marketplace-partners",
+   "ok": true
+  },
+  {
+   "ms": 31007,
+   "lane": "approval",
+   "kind": "read",
+   "text": "How to use my app(OAuth 2.0 (3) for other users to access Jira, created in \"developer.atlassian.com\"",
+   "url": "https://community.atlassian.com/forums/Jira-questions/How-to-use-my-app-OAuth-2-0-3-for-other-users-to-access-Jira/qaq-p/1598875",
+   "ok": true
+  },
+  {
+   "ms": 36069,
+   "lane": "approval",
+   "kind": "rejected",
+   "text": "quote not on page (0% overlap): When you create an OAuth 2.0 (3LO) app, it's private by default and only you can install and use it.",
+   "ok": false
+  },
+  {
+   "ms": 36070,
+   "lane": "approval",
+   "kind": "rejected",
+   "text": "quote not on page (0% overlap): To distribute an OAuth 2.0 (3LO) app to other people, you must go to the Developer Service Desk, select 3LO Apps > Distribute apps using Cloud APIs (3LO), and create a ticket to get approval to make it public.",
+   "ok": false
+  },
+  {
+   "ms": 36070,
+   "lane": "approval",
+   "kind": "rejected",
+   "text": "quote not on page (0% overlap): Listing an OAuth 2.0 (3LO) app on the Atlassian Marketplace is currently not supported.",
+   "ok": false
+  },
+  {
+   "ms": 37696,
+   "lane": "field",
+   "kind": "read",
+   "text": "How do you handle rotating OAuth 2.0 (3LO) refresh tokens in Bitbucket Pipelines?",
+   "url": "https://community.atlassian.com/forums/discussion/3257862/how-do-you-handle-rotating-oauth-2-0-3lo-refresh-tokens-in-bitbucket-pipelines",
+   "ok": true
+  },
+  {
+   "ms": 42678,
+   "lane": "system",
+   "kind": "stage",
+   "text": "A second checker tries to break the 4 claims that drive time and cost"
+  },
+  {
+   "ms": 44050,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Atlassian Marketplace app approval time business days"
+  },
+  {
+   "ms": 44051,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Atlassian Partner program Platinum Gold Silver expedited SLA marketplace review"
+  },
+  {
+   "ms": 44051,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Atlassian Marketplace partner verification time business days"
+  },
+  {
+   "ms": 44052,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Atlassian OAuth 2.0 3LO rotating refresh tokens invalidation"
+  },
+  {
+   "ms": 46906,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Due diligence business and identity verification for Marketplace Partners",
+   "url": "http://developer.atlassian.com/platform/marketplace/partner-due-diligence",
+   "ok": true
+  },
+  {
+   "ms": 47019,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "https://founderpath.com/blog/app-exchange-growth-tactics",
+   "url": "https://founderpath.com/blog/app-exchange-growth-tactics",
+   "ok": true
+  },
+  {
+   "ms": 47088,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "The Atlassian Marketplace Approval Process: What Forge Developers Should Expect in 2026",
+   "url": "https://www.forge-apps.com/blog/marketplace-approval-process-2026",
+   "ok": true
+  },
+  {
+   "ms": 47437,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Atlassian Marketplace Partner Program",
+   "url": "https://developer.atlassian.com/platform/marketplace/marketplace-partner-program",
+   "ok": true
+  },
+  {
+   "ms": 48954,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "July 2025: Updates to Marketplace Partner Program Membership Levels - Inside Atlassian",
+   "url": "https://www.atlassian.com/blog/developer/july-2025-updates-to-marketplace-partner-program-membership-levels",
+   "ok": true
+  },
+  {
+   "ms": 63304,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "How do you handle rotating OAuth 2.0 (3LO) refresh tokens in Bitbucket Pipelines?",
+   "url": "https://community.atlassian.com/forums/Jira-questions/How-do-you-handle-rotating-OAuth-2-0-3LO-refresh-tokens-in/qaq-p/3257862",
+   "ok": true
+  },
+  {
+   "ms": 63770,
+   "lane": "skeptic",
+   "kind": "note",
+   "text": "gemini-4-hydrogen did not answer (Daily free-tier quota for gemini-4-hydrogen is used up. It resets at midnight Pacific; or ). Trying the next model."
+  },
+  {
+   "ms": 70084,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f22 confirmed: Independent pages confirm that Atlassian Marketplace app approvals take 10-15 business days depending on volume."
+  },
+  {
+   "ms": 70084,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f23 unconfirmed: The available independent pages detail Marketplace Partner Program benefits but do not state that Platinum, Gold, and Silver partners receive expedited SLAs for app approval."
+  },
+  {
+   "ms": 70084,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f27 unconfirmed: The documentation states partner verification is a one-time process via a Partner Verification ticket, but it does not specify a 2-3 business day duration."
+  },
+  {
+   "ms": 70086,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f15 confirmed: Atlassian OAuth 2.0 (3LO) uses rotating refresh tokens where each refresh request issues a new token and invalidates the old one."
+  },
+  {
+   "ms": 70086,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Writing the guide from the findings"
+  },
+  {
+   "ms": 82567,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Assembling: evidence tiers, clocks, corrections"
+  }
+ ]
+}

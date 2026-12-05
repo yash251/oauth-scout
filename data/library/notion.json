@@ -1,0 +1,1616 @@
+{
+ "app_name": "Notion",
+ "website": "https://developers.notion.com",
+ "one_liner": "An OAuth app in Notion is called an 'Integration' created in the Notion Developer portal.",
+ "supports_oauth": "yes",
+ "archetype": "instant",
+ "headline": "You can get working OAuth tokens immediately. Public Notion integrations do not require manual review or approval for external end users to connect unless you submit for optional Marketplace listing.",
+ "who_sets_up": "you_once",
+ "who_sets_up_note": "You set up the public integration once in your developer portal and provide the Client ID and Secret to your application or platform.",
+ "agent_ceiling": "drafts_only",
+ "agent_summary": "An agent can draft all required settings, description, and redirect URIs for the Notion Developer portal. A human must log into the portal, create the integration, and copy out the credentials.",
+ "biggest_risk": "Setting the wrong workspace distribution scope upon creation, which cannot be changed later without creating a new integration.",
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Create integration in Notion Developer portal",
+   "actor": "you",
+   "detail": "Log into the Notion Developer portal at developers.notion.com and navigate to integrations. Click 'New integration', select your associated workspace, set the name, upload a logo, and save.",
+   "hands_on_minutes": {
+    "min": 5,
+    "max": 10
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "Agent can provide recommended app names, descriptions, and icon suggestions.",
+   "artifact": {
+    "title": "None",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f9"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s2",
+   "title": "Configure capabilities and distribution scope",
+   "actor": "you",
+   "detail": "Under the Capabilities tab, select the required content permissions (Read content, Update content, Insert content, Read user information). Under Distribution, select 'Public integration' to allow external workspaces to connect, or select specific allowed workspaces. Note that workspace distribution options cannot be changed after creation.",
+   "hands_on_minutes": {
+    "min": 5,
+    "max": 10
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "Agent can provide exact capability mappings based on requested agent features.",
+   "artifact": {
+    "title": "Notion Integration Settings Summary",
+    "format": "text",
+    "body": "Integration Type: Public\nCapabilities:\n- Read content: Enabled\n- Update content: Enabled\n- Insert content: Enabled\n- Read user information: Read user information including email addresses"
+   },
+   "blockers": [
+    {
+     "symptom": "Wrong distribution scope selected",
+     "fix": "Re-create the integration with 'Public integration' selected, as workspace distribution cannot be modified after creation."
+    }
+   ],
+   "finding_ids": [
+    "f10",
+    "f11",
+    "f15",
+    "f16"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s3",
+   "title": "Set redirect URIs and fetch client credentials",
+   "actor": "you",
+   "detail": "In the integration settings, configure your exact OAuth redirect URI. Copy the Client ID and Client Secret displayed on the Configuration tab and enter them into your agent framework.",
+   "hands_on_minutes": {
+    "min": 5,
+    "max": 10
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "Agent can output exact redirect URIs and authorization request configurations.",
+   "artifact": {
+    "title": "Redirect URI Configuration",
+    "format": "text",
+    "body": "Redirect URI: https://backend.composio.dev/api/v3/toolkits/auth/callback"
+   },
+   "blockers": [
+    {
+     "symptom": "OAuth redirect mismatch error during login flow",
+     "fix": "Ensure the redirect URI in the developer console matches the redirect_uri query parameter exactly."
+    }
+   ],
+   "finding_ids": [
+    "f12",
+    "f27"
+   ],
+   "milestone": "first_token"
+  },
+  {
+   "id": "s4",
+   "title": "Connect external users via standard OAuth flow",
+   "actor": "you",
+   "detail": "Share the standard authorization URL with any Notion user. Users across arbitrary workspaces can connect immediately without any app review or approval required from Notion.",
+   "hands_on_minutes": {
+    "min": 0,
+    "max": 5
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "reported",
+   "agent_assist": "Agent can construct test token exchange curl commands and authorization links.",
+   "artifact": {
+    "title": "Notion Token Exchange Curl Command",
+    "format": "bash",
+    "body": "curl -X POST https://api.notion.com/v1/oauth/token \\\n  -u \"<CLIENT_ID>:<CLIENT_SECRET>\" \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Notion-Version: 2022-06-28\" \\\n  -d '{\n    \"grant_type\": \"authorization_code\",\n    \"code\": \"<AUTHORIZATION_CODE>\",\n    \"redirect_uri\": \"https://backend.composio.dev/api/v3/toolkits/auth/callback\"\n  }'"
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f13",
+    "f15",
+    "f22",
+    "f23",
+    "f24",
+    "f25"
+   ],
+   "milestone": "production"
+  },
+  {
+   "id": "s5",
+   "title": "Submit for optional Notion Marketplace listing",
+   "actor": "you",
+   "detail": "If you wish for your connection to appear in Notion's public connections gallery, submit your public integration for Marketplace security review via the Developer portal.",
+   "hands_on_minutes": {
+    "min": 15,
+    "max": 30
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "Agent can draft submission descriptions and compliance details for Marketplace review.",
+   "artifact": {
+    "title": "Marketplace Review Submission Draft",
+    "format": "markdown",
+    "body": "# Integration Description\nThis integration connects AI agents to Notion to read, create, and update pages and databases based on user instructions.\n\n# Security & Access\nRequests use narrow capability grants and standard HTTPS endpoints."
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f15",
+    "f21",
+    "f22"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s6",
+   "title": "Wait for Notion Marketplace security review",
+   "actor": "provider",
+   "detail": "The Notion team reviews your submitted integration for Marketplace listing and security compliance.",
+   "hands_on_minutes": {
+    "min": 0,
+    "max": 0
+   },
+   "wait_days": {
+    "min": 7,
+    "max": 14
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "",
+   "artifact": {
+    "title": "None",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f20",
+    "f21"
+   ],
+   "milestone": "none"
+  }
+ ],
+ "routes": [
+  {
+   "id": "r1",
+   "label": "Public integration (Unlisted)",
+   "when": "Take this route to let external users in any Notion workspace connect to your app immediately.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "is_default": true,
+   "outcome": "Fully functional OAuth app accepting connections from any external Notion workspace without manual approval."
+  },
+  {
+   "id": "r2",
+   "label": "Public integration with Marketplace listing",
+   "when": "Take this route if you want your integration listed publicly in Notion's connections gallery.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6"
+   ],
+   "is_default": false,
+   "outcome": "OAuth app listed in Notion's public connections gallery after security review."
+  }
+ ],
+ "nuances": [
+  {
+   "title": "Workspace Scope Lock",
+   "detail": "Selecting whether an integration applies to selected workspaces or any workspace (Public) is permanent upon creation and cannot be edited later.",
+   "finding_ids": [
+    "f10"
+   ]
+  },
+  {
+   "title": "HTTP Basic Auth Header Requirement",
+   "detail": "Token exchange requests to https://api.notion.com/v1/oauth/token require an HTTP Basic Authorization header containing the base64-encoded Client ID and Client Secret.",
+   "finding_ids": [
+    "f24"
+   ]
+  },
+  {
+   "title": "Mandatory Notion-Version Header",
+   "detail": "All API requests to Notion must include a Notion-Version header (e.g., Notion-Version: 2022-06-28), otherwise requests will fail.",
+   "finding_ids": [
+    "f25"
+   ]
+  },
+  {
+   "title": "Token Lifetime Disagreements",
+   "detail": "Community sources disagree on token expiration: one reported access tokens last 1 hour with refresh token rotation, while another reported access tokens do not expire until explicitly revoked.",
+   "finding_ids": [
+    "f19",
+    "f26"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "What is the exact behavior and rotation schedule for Notion OAuth tokens?",
+   "why_it_matters": "Conflicting findings exist regarding whether access tokens expire in 1 hour or are long-lived.",
+   "how_to_find_out": "Perform a test token exchange and inspect the returned response for `expires_in` and `refresh_token` fields."
+  },
+  {
+   "question": "What are the exact technical requirements for passing the Marketplace security review?",
+   "why_it_matters": "If listing on the Marketplace, undisclosed security review criteria could delay approval.",
+   "how_to_find_out": "Consult Notion's developer support or submit a test application for feedback."
+  }
+ ],
+ "slug": "notion",
+ "query": "Notion",
+ "origin": "library",
+ "generated_at": "2026-12-05T07:36:20.813Z",
+ "model": "gemini-3.5-flash-lite + gemini-3.6-flash",
+ "run": {
+  "duration_ms": 86332,
+  "searches": 14,
+  "pages_read": 25,
+  "probes": 4,
+  "input_tokens": 49156,
+  "output_tokens": 6957,
+  "rejected_quotes": 0,
+  "model_calls": 11,
+  "search_backend": "tavily"
+ },
+ "composio": {
+  "status": "managed",
+  "slug": "NOTION",
+  "name": "Notion",
+  "toolkit_url": "https://docs.composio.dev/toolkits/notion",
+  "related": []
+ },
+ "findings": [
+  {
+   "id": "f1",
+   "by": "setup",
+   "text": "api.notion.com publishes no OAuth discovery document at the standard well-known paths, so endpoints and capabilities have to come from its docs.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p3",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:34:57.589Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f2",
+   "by": "setup",
+   "text": "mcp.notion.com serves a live OAuth discovery document. Authorization endpoint: https://mcp.notion.com/authorize. Token endpoint: https://mcp.notion.com/token.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:34:57.907Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f3",
+   "by": "setup",
+   "text": "mcp.notion.com advertises PKCE with S256.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:34:57.907Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f4",
+   "by": "setup",
+   "text": "mcp.notion.com advertises these grant types: authorization_code, refresh_token, urn:ietf:params:oauth:grant-type:jwt-bearer.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:34:57.907Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f5",
+   "by": "setup",
+   "text": "mcp.notion.com accepts public clients (token endpoint auth method \"none\"), so a client secret is not always required.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:34:57.907Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f6",
+   "by": "setup",
+   "text": "mcp.notion.com supports Client ID Metadata Documents: a client can identify itself by a URL it hosts instead of pre-registering an app.",
+   "kind": "automation",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:34:57.907Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f7",
+   "by": "setup",
+   "text": "Dynamic client registration is open at https://mcp.notion.com/register: our unauthenticated request was issued a client_id (HTTP 201). An agent can obtain OAuth client credentials here with no human step and no app review.",
+   "kind": "automation",
+   "source": null,
+   "probe_id": "p4",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:34:57.907Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f8",
+   "by": "setup",
+   "text": "Both OAuth endpoints for mcp.notion.com are live: they answered deliberately invalid requests with HTTP 400 (authorize) and HTTP 401 (token).",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p5",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:34:57.907Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f9",
+   "by": "setup",
+   "text": "Developers create a Notion OAuth integration via the Notion Developer portal.",
+   "kind": "setup",
+   "source": {
+    "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
+    "title": "Create a Notion OAuth integration for selected workspaces",
+    "quote": "Go to Developer connections in the Developer portal and select New connection .",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:35:08.351Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f10",
+   "by": "setup",
+   "text": "Notion OAuth integrations require selecting an installation scope of either Any workspace or Or select 1 or more workspaces, which cannot be changed after creation.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
+    "title": "Create a Notion OAuth integration for selected workspaces",
+    "quote": "Choose Or select 1 or more workspaces when creating your integration.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:35:08.353Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f11",
+   "by": "setup",
+   "text": "Notion uses capabilities instead of OAuth scopes, such as Read content, Update content, Insert content, and Read user information.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.composio.dev/toolkits/notion.md",
+    "title": "",
+    "quote": "Under Capabilities, select only what your integration needs, such as Read content, Update content, Insert content, and Read user information. Notion uses capabilities instead of OAuth scopes.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "near",
+    "score": 1,
+    "checked_at": "2026-12-05T07:35:08.353Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f12",
+   "by": "setup",
+   "text": "The Notion client ID and secret appear on the Configuration tab of the connection in the Developer portal.",
+   "kind": "setup",
+   "source": {
+    "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
+    "title": "Create a Notion OAuth integration for selected workspaces",
+    "quote": "Then copy your OAuth client ID and OAuth client secret from the same tab.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:35:08.375Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f13",
+   "by": "setup",
+   "text": "Notion's token endpoint for exchanging authorization codes and refresh tokens is https://api.notion.com/v1/oauth/token.",
+   "kind": "endpoint",
+   "source": {
+    "url": "https://developers.notion.com/docs/authorization",
+    "title": "Notion API authorization",
+    "quote": "Next, send the code as part of a POST request to Notion’s token endpoint: https://api.notion.com/v1/oauth/token .",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:35:08.375Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f14",
+   "by": "approval",
+   "text": "Use an OAuth integration to build an app for internal tools where each person authorizes their own access.",
+   "kind": "setup",
+   "source": {
+    "url": "https://developers.notion.com/guides/connections-and-tokens/overview",
+    "title": "Notion connections and personal access tokens",
+    "quote": "Use an OAuth integration for internal tools where each person authorizes their own access.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:35:09.637Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f15",
+   "by": "approval",
+   "text": "Use a public integration so users in any workspace can authorize your app through OAuth and optionally apply to list it on the Marketplace.",
+   "kind": "setup",
+   "source": {
+    "url": "https://developers.notion.com/guides/connections-and-tokens/overview",
+    "title": "Notion connections and personal access tokens",
+    "quote": "Use a public integration so users in any workspace can authorize your app through OAuth. You can also apply to list it on the Marketplace.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:35:09.638Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f16",
+   "by": "approval",
+   "text": "OAuth integrations are limited to selected workspaces, while public integrations are available to any workspace.",
+   "kind": "limit",
+   "source": {
+    "url": "https://developers.notion.com/guides/connections-and-tokens/overview",
+    "title": "Notion connections and personal access tokens",
+    "quote": "Here, OAuth integrations are limited to selected workspaces, while public integrations are available to any workspace.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:35:09.638Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "OAuth integrations can be limited to selected workspaces while public integrations are available to any workspace.",
+    "url": "https://www.lilachbullock.com/does-notion-have-an-api",
+    "quote": "The difference is reach: one is limited to selected workspaces, the other installs anywhere.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f17",
+   "by": "approval",
+   "text": "Only connections that anyone can install can be listed in the connections gallery, and a connection limited to selected workspaces will not show up there.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://www.com/help/create-integrations-with-notion-api",
+    "title": "",
+    "quote": "Only connections that anyone can install can be listed in the connections gallery. A connection that is limited to selected workspaces will not show up there.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "cited",
+   "check": {
+    "status": "unreadable",
+    "score": null,
+    "checked_at": "2026-12-05T07:35:09.638Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f18",
+   "by": "field",
+   "text": "Notion MCP server supports dynamic client registration (RFC 7591).",
+   "kind": "setup",
+   "source": {
+    "url": "https://github.com/makenotion/notion-cookbook/blob/main/docs/mcp-client-integration.md",
+    "title": "notion-cookbook/docs/mcp-client-integration.md at main · makenotion/notion-cookbook · GitHub",
+    "quote": "Notion MCP server supports dynamic client registration (RFC 7591).",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:35:11.531Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f19",
+   "by": "field",
+   "text": "Notion access tokens last approximately one hour, and every successful refresh rotates the refresh token.",
+   "kind": "limit",
+   "source": {
+    "url": "https://github.com/can1357/oh-my-pi/issues/5081",
+    "title": "Concurrent MCP OAuth refreshes can revoke rotating credentials and delete the winner · Issue #5081 · can1357/oh-my-pi · GitHub",
+    "quote": "Notion access tokens last approximately one hour, and every successful refresh rotates the refresh token.",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:35:11.533Z"
+   },
+   "second": {
+    "verdict": "disputed",
+    "note": "Notion access tokens do not expire after approximately one hour; they do not have a set expiration date.",
+    "url": "https://community.latenode.com/t/whats-the-expiration-period-for-notion-api-access-tokens/13405",
+    "quote": "From my experience, the tokens don’t have a set expiration date.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f20",
+   "by": "approval",
+   "text": "After submitting a Marketplace listing, expect to hear back from the Notion team within 5-10 business days via email.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+    "title": "List your connection on the Notion Marketplace",
+    "quote": "After submission, expect to hear back from our team within 5-10 business days via email.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:35:20.836Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Notion's Marketplace documentation explicitly states developers should expect a response via email within 5-10 business days.",
+    "url": "https://developers.notion.com/guides/get-started/publishing-integrations-to-notions-integration-gallery",
+    "quote": "After submission, expect to hear back from our team within 5-10 business days via email.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f21",
+   "by": "approval",
+   "text": "Public connections must undergo a Notion security review before being listed on the Marketplace.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+    "title": "Create a public Notion integration",
+    "quote": "Public connections must undergo a Notion security review before being listed on the Marketplace .",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:35:20.837Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f22",
+   "by": "approval",
+   "text": "Listing on the Marketplace is optional, and your public connection can be used via its OAuth flow without being listed.",
+   "kind": "limit",
+   "source": {
+    "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+    "title": "List your connection on the Notion Marketplace",
+    "quote": "Listing on the Marketplace is optional and helps your connection reach a wider audience, but your connection can be used via its OAuth flow without being listed.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:35:20.837Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f23",
+   "by": "setup",
+   "text": "Notion public integrations can be authorized immediately via OAuth link without manual review unless listed on the Marketplace.",
+   "kind": "setup",
+   "source": {
+    "url": "https://ai-agent-to-setup-integration.vercel.app/guides/notion",
+    "title": "Notion OAuth app setup · Integration Setup Agent",
+    "quote": "Public integrations can be authorized immediately via OAuth link without manual review unless listed on the Marketplace.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:35:31.727Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f24",
+   "by": "setup",
+   "text": "Requests to the Notion token endpoint must include an HTTP Basic Authorization header with base64 encoded client ID and secret.",
+   "kind": "endpoint",
+   "source": {
+    "url": "https://ai-agent-to-setup-integration.vercel.app/guides/notion",
+    "title": "Notion OAuth app setup · Integration Setup Agent",
+    "quote": "Requests to the token endpoint must include an HTTP Basic Authorization header with base64 encoded client ID and secret.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:35:31.728Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f25",
+   "by": "setup",
+   "text": "All Notion API requests must include a Notion-Version header such as Notion-Version: 2022-06-28.",
+   "kind": "endpoint",
+   "source": {
+    "url": "https://ai-agent-to-setup-integration.vercel.app/guides/notion",
+    "title": "Notion OAuth app setup · Integration Setup Agent",
+    "quote": "All API requests must include a Notion-Version header (e.g., Notion-Version: 2022-06-28), otherwise errors like invalid_request will be returned.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:35:31.728Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f26",
+   "by": "setup",
+   "text": "Notion does not use refresh tokens; access tokens are permanent until explicitly revoked by the user or integration owner.",
+   "kind": "limit",
+   "source": {
+    "url": "https://ai-agent-to-setup-integration.vercel.app/guides/notion",
+    "title": "Notion OAuth app setup · Integration Setup Agent",
+    "quote": "Notion does not use refresh tokens; access tokens are permanent until explicitly revoked by the user or integration owner.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:35:31.728Z"
+   },
+   "second": {
+    "verdict": "disputed",
+    "note": "Notion OAuth does use refresh tokens and rotates them upon every successful refresh.",
+    "url": "https://nango.dev/blog/notion-oauth-refresh-token-invalid-grant",
+    "quote": "Notion rotates refresh tokens: each successful refresh returns a new access token and a new refresh token, and the previous refresh token is invalidated.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f27",
+   "by": "setup",
+   "text": "Notion redirect URIs must match the redirect URI defined in integration settings exactly and must use HTTPS with localhost permitted for local development.",
+   "kind": "setup",
+   "source": {
+    "url": "https://ai-agent-to-setup-integration.vercel.app/guides/notion",
+    "title": "Notion OAuth app setup · Integration Setup Agent",
+    "quote": "Must match the redirect URI defined in integration settings exactly. Must use HTTPS (http://localhost is permitted for local development).",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:35:31.729Z"
+   },
+   "second": null
+  }
+ ],
+ "probes": [
+  {
+   "id": "p3",
+   "kind": "discovery",
+   "target": "https://api.notion.com/v1/oauth/authorize/.well-known/openid-configuration",
+   "method": "GET",
+   "at": "2026-12-05T07:34:57.589Z",
+   "status": null,
+   "ok": false,
+   "summary": "No OAuth/OIDC discovery document at the standard well-known paths.",
+   "facts": {},
+   "raw": "400 https://api.notion.com/v1/oauth/authorize/.well-known/openid-configuration\n400 https://api.notion.com/v1/oauth/authorize/.well-known/oauth-authorization-server\n400 https://api.notion.com/.well-known/oauth-authorization-server/v1/oauth/authorize\n400 https://api.notion.com/.well-known/oauth-authorization-server\n400 https://api.notion.com/.well-known/openid-configuration"
+  },
+  {
+   "id": "p2",
+   "kind": "discovery",
+   "target": "https://mcp.notion.com/.well-known/oauth-authorization-server",
+   "method": "GET",
+   "at": "2026-12-05T07:34:57.304Z",
+   "status": 200,
+   "ok": true,
+   "summary": "Discovery document found for mcp.notion.com.",
+   "facts": {
+    "authorization_endpoint": "https://mcp.notion.com/authorize",
+    "token_endpoint": "https://mcp.notion.com/token",
+    "pkce": "S256",
+    "grant_types": "authorization_code, refresh_token, urn:ietf:params:oauth:grant-type:jwt-bearer",
+    "token_auth_methods": "client_secret_basic, client_secret_post, none, private_key_jwt",
+    "registration_endpoint": "https://mcp.notion.com/register",
+    "scopes_listed": "2 (default, ema_issuer:manage)",
+    "client_id_metadata_document": "supported"
+   },
+   "raw": "{\n \"issuer\": \"https://mcp.notion.com\",\n \"authorization_endpoint\": \"https://mcp.notion.com/authorize\",\n \"token_endpoint\": \"https://mcp.notion.com/token\",\n \"protected_resources\": [\n  \"https://mcp.notion.com\",\n  \"https://mcp.notion.com/mcp\",\n  \"https://mcp.notion.com/sse\"\n ],\n \"registration_endpoint\": \"https://mcp.notion.com/register\",\n \"scopes_supported\": [\n  \"default\",\n  \"ema_issuer:manage\"\n ],\n \"response_types_supported\": [\n  \"code\"\n ],\n \"response_modes_supported\": [\n  \"query\"\n ],\n \"grant_types_supported\": [\n  \"authorization_code\",\n  \"refresh_token\",\n  \"urn:ietf:params:oauth:grant-type:jwt-bearer\"\n ],\n \"authorization_grant_profiles_supported\": [\n  \"urn:ietf:params:oauth:grant-profile:id-jag\"\n ],\n \"token_endpoint_auth_methods_supported\": [\n  \"client_secret_basic\",\n  \"client_secret_post\",\n  \"none\",\n  \"private_key_jwt\"\n ],\n \"token_endpoint_auth_signing_alg_values_supported\": [\n  \"RS256\",\n  \"ES256\"\n ],\n \"revocation_endpoint\": \"https://mcp.notion.com/token\",\n \"code_challenge_methods_supported\": [\n  \"S256\"\n ],\n \"authorization_response_iss_parameter_supported\": true,\n \"client_id_metadata_document_supported\": true,\n \"introspection_endpoint\": \"https://mcp.notion.com/introspect\",\n \"introspection_endpoint_auth_methods_supported\": [\n  \"client_secret_basic\",\n  \"client_secret_post\",\n  \"none\"\n ]\n}"
+  },
+  {
+   "id": "p4",
+   "kind": "registration",
+   "target": "https://mcp.notion.com/register",
+   "method": "POST",
+   "at": "2026-12-05T07:34:57.620Z",
+   "status": 201,
+   "ok": true,
+   "summary": "Anonymous client registration succeeded: we were issued a client_id.",
+   "facts": {
+    "outcome": "open",
+    "http_status": "201"
+   },
+   "raw": "{\"client_id\":\"<issued, discarded>\", ...}"
+  },
+  {
+   "id": "p5",
+   "kind": "endpoint",
+   "target": "https://mcp.notion.com/authorize",
+   "method": "GET",
+   "at": "2026-12-05T07:34:57.907Z",
+   "status": 400,
+   "ok": true,
+   "summary": "Authorize endpoint answered HTTP 400; token endpoint answered HTTP 401 (invalid_client) to deliberately invalid requests.",
+   "facts": {
+    "authorize_status": "400",
+    "token_status": "401",
+    "token_error": "invalid_client"
+   },
+   "raw": "{\"error\":\"invalid_client\",\"error_description\":\"Client ID is required\"}"
+  }
+ ],
+ "clocks": [
+  {
+   "route_id": "r1",
+   "first_token": {
+    "hands_on_min": {
+     "min": 15,
+     "max": 30
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 15,
+     "max": 30
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 15,
+     "max": 35
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 15,
+     "max": 35
+    }
+   },
+   "grounded": 1
+  },
+  {
+   "route_id": "r2",
+   "first_token": {
+    "hands_on_min": {
+     "min": 15,
+     "max": 30
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 15,
+     "max": 30
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 30,
+     "max": 65
+    },
+    "wait_days": {
+     "min": 7,
+     "max": 14
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 30,
+     "max": 65
+    }
+   },
+   "grounded": 1
+  }
+ ],
+ "corrections": [
+  {
+   "kind": "disputed",
+   "what": "Notion access tokens last approximately one hour, and every successful refresh rotates the refresh token.",
+   "detail": "An independent check disagreed: Notion access tokens do not expire after approximately one hour; they do not have a set expiration date. (https://community.latenode.com/t/whats-the-expiration-period-for-notion-api-access-tokens/13405)"
+  },
+  {
+   "kind": "disputed",
+   "what": "Notion does not use refresh tokens; access tokens are permanent until explicitly revoked by the user or integration owner.",
+   "detail": "An independent check disagreed: Notion OAuth does use refresh tokens and rotates them upon every successful refresh. (https://nango.dev/blog/notion-oauth-refresh-token-invalid-grant)"
+  }
+ ],
+ "log": [
+  {
+   "ms": 1,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Checking Composio's managed-auth directory"
+  },
+  {
+   "ms": 1,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Planning the investigation"
+  },
+  {
+   "ms": 2605,
+   "lane": "system",
+   "kind": "note",
+   "text": "Plan: probe 1 auth host, run 6 searches, open 2 known docs pages."
+  },
+  {
+   "ms": 2605,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Probing live endpoints and searching"
+  },
+  {
+   "ms": 2606,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:notion.so create integration oauth client  [notion.so, notion.com only]"
+  },
+  {
+   "ms": 2607,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:notion.com authorization code flow redirect uri  [notion.so, notion.com only]"
+  },
+  {
+   "ms": 2607,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:notion.so public integration verification requirements  [notion.so, notion.com only]"
+  },
+  {
+   "ms": 2608,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:notion.com publish integration app review"
+  },
+  {
+   "ms": 2608,
+   "lane": "field",
+   "kind": "search",
+   "text": "notion api oauth public integration verification delay site:reddit.com"
+  },
+  {
+   "ms": 2608,
+   "lane": "field",
+   "kind": "search",
+   "text": "notion integration OAuth token refresh issues site:github.com"
+  },
+  {
+   "ms": 3108,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "No OAuth/OIDC discovery document at the standard well-known paths.",
+   "url": "https://api.notion.com/v1/oauth/authorize/.well-known/openid-configuration",
+   "ok": false
+  },
+  {
+   "ms": 3108,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f1 api.notion.com publishes no OAuth discovery document at the standard well-known paths, so endpoints and capabilities have to come from its docs.",
+   "ok": true
+  },
+  {
+   "ms": 3371,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Notion API authorization",
+   "url": "https://developers.notion.com/docs/authorization",
+   "ok": true
+  },
+  {
+   "ms": 3426,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Discovery document found for mcp.notion.com.",
+   "url": "https://mcp.notion.com/.well-known/oauth-authorization-server",
+   "ok": true
+  },
+  {
+   "ms": 3426,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Anonymous client registration succeeded: we were issued a client_id.",
+   "url": "https://mcp.notion.com/register",
+   "ok": true
+  },
+  {
+   "ms": 3426,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Authorize endpoint answered HTTP 400; token endpoint answered HTTP 401 (invalid_client) to deliberately invalid requests.",
+   "url": "https://mcp.notion.com/authorize",
+   "ok": true
+  },
+  {
+   "ms": 3426,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f2 mcp.notion.com serves a live OAuth discovery document. Authorization endpoint: https://mcp.notion.com/authorize. Token endpoint: https://mcp.notion.com/token.",
+   "ok": true
+  },
+  {
+   "ms": 3426,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f3 mcp.notion.com advertises PKCE with S256.",
+   "ok": true
+  },
+  {
+   "ms": 3426,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f4 mcp.notion.com advertises these grant types: authorization_code, refresh_token, urn:ietf:params:oauth:grant-type:jwt-bearer.",
+   "ok": true
+  },
+  {
+   "ms": 3426,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f5 mcp.notion.com accepts public clients (token endpoint auth method \"none\"), so a client secret is not always required.",
+   "ok": true
+  },
+  {
+   "ms": 3426,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f6 mcp.notion.com supports Client ID Metadata Documents: a client can identify itself by a URL it hosts instead of pre-registering an app.",
+   "ok": true
+  },
+  {
+   "ms": 3426,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f7 Dynamic client registration is open at https://mcp.notion.com/register: our unauthenticated request was issued a client_id (HTTP 201). An agent can obtain OAuth client credentials here with no human step and no app review.",
+   "ok": true
+  },
+  {
+   "ms": 3427,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f8 Both OAuth endpoints for mcp.notion.com are live: they answered deliberately invalid requests with HTTP 400 (authorize) and HTTP 401 (token).",
+   "ok": true
+  },
+  {
+   "ms": 3462,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://docs.composio.dev/toolkits/notion.md",
+   "url": "https://docs.composio.dev/toolkits/notion.md",
+   "ok": true
+  },
+  {
+   "ms": 7664,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Page Not Found",
+   "url": "https://developers.notion.com/docs/security-and-integration-verification",
+   "ok": true
+  },
+  {
+   "ms": 7667,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Choosing which pages are worth reading"
+  },
+  {
+   "ms": 9629,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Three investigators reading and recording findings"
+  },
+  {
+   "ms": 9830,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Notion connections and personal access tokens",
+   "url": "https://developers.notion.com/guides/connections-and-tokens/overview",
+   "ok": true
+  },
+  {
+   "ms": 9839,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Notion API authorization",
+   "url": "https://developers.notion.com/guides/authorization/overview",
+   "ok": true
+  },
+  {
+   "ms": 9976,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Create a Notion OAuth integration for selected workspaces",
+   "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
+   "ok": true
+  },
+  {
+   "ms": 11000,
+   "lane": "field",
+   "kind": "read",
+   "text": "Concurrent MCP OAuth refreshes can revoke rotating credentials and delete the winner · Issue #5081 · can1357/oh-my-pi · GitHub",
+   "url": "https://github.com/can1357/oh-my-pi/issues/5081",
+   "ok": true
+  },
+  {
+   "ms": 11296,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Create integrations with the Notion API | Notion Help",
+   "url": "https://www.notion.com/help/create-integrations-with-the-notion-api",
+   "ok": true
+  },
+  {
+   "ms": 11390,
+   "lane": "field",
+   "kind": "read",
+   "text": "notion-cookbook/docs/mcp-client-integration.md at main · makenotion/notion-cookbook · GitHub",
+   "url": "https://github.com/makenotion/notion-cookbook/blob/main/docs/mcp-client-integration.md",
+   "ok": true
+  },
+  {
+   "ms": 13871,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f9 Developers create a Notion OAuth integration via the Notion Developer portal.",
+   "ok": true
+  },
+  {
+   "ms": 13872,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f10 Notion OAuth integrations require selecting an installation scope of either Any workspace or Or select 1 or more workspaces, which cannot be changed after creation.",
+   "ok": true
+  },
+  {
+   "ms": 13894,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f11 Notion uses capabilities instead of OAuth scopes, such as Read content, Update content, Insert content, and Read user information.",
+   "ok": true
+  },
+  {
+   "ms": 13894,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f12 The Notion client ID and secret appear on the Configuration tab of the connection in the Developer portal.",
+   "ok": true
+  },
+  {
+   "ms": 13895,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f13 Notion's token endpoint for exchanging authorization codes and refresh tokens is https://api.notion.com/v1/oauth/token.",
+   "ok": true
+  },
+  {
+   "ms": 15157,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f14 Use an OAuth integration to build an app for internal tools where each person authorizes their own access.",
+   "ok": true
+  },
+  {
+   "ms": 15157,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f15 Use a public integration so users in any workspace can authorize your app through OAuth and optionally apply to list it on the Marketplace.",
+   "ok": true
+  },
+  {
+   "ms": 15157,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f16 OAuth integrations are limited to selected workspaces, while public integrations are available to any workspace.",
+   "ok": true
+  },
+  {
+   "ms": 16963,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f17 Only connections that anyone can install can be listed in the connections gallery, and a connection limited to selected workspaces will not show up there.",
+   "ok": true
+  },
+  {
+   "ms": 17051,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f18 Notion MCP server supports dynamic client registration (RFC 7591).",
+   "ok": true
+  },
+  {
+   "ms": 17052,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f19 Notion access tokens last approximately one hour, and every successful refresh rotates the refresh token.",
+   "ok": true
+  },
+  {
+   "ms": 17053,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Chasing follow-ups and returning rejected quotes"
+  },
+  {
+   "ms": 17053,
+   "lane": "setup",
+   "kind": "search",
+   "text": "Notion OAuth client secret token lifetime refresh token expiration"
+  },
+  {
+   "ms": 17053,
+   "lane": "setup",
+   "kind": "search",
+   "text": "Notion developer account creation requirements admin plan business email"
+  },
+  {
+   "ms": 17054,
+   "lane": "approval",
+   "kind": "search",
+   "text": "Notion public integration review and verification requirements marketplace listing"
+  },
+  {
+   "ms": 17054,
+   "lane": "field",
+   "kind": "search",
+   "text": "Notion integration oauth app review timeline"
+  },
+  {
+   "ms": 19199,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Create a public Notion integration",
+   "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+   "ok": true
+  },
+  {
+   "ms": 19201,
+   "lane": "approval",
+   "kind": "read",
+   "text": "List your connection on the Notion Marketplace",
+   "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+   "ok": true
+  },
+  {
+   "ms": 19829,
+   "lane": "approval",
+   "kind": "read",
+   "text": "https://www.platformappstores.com/categories/productivity-collaboration-suites/notion-marketplace",
+   "url": "https://www.platformappstores.com/categories/productivity-collaboration-suites/notion-marketplace",
+   "ok": true
+  },
+  {
+   "ms": 20039,
+   "lane": "setup",
+   "kind": "read",
+   "text": "OAuth token expires too frequently — requires re-authentication 3+ times per week · Issue #225 · makenotion/notion-mcp-server · GitHub",
+   "url": "https://github.com/makenotion/notion-mcp-server/issues/225",
+   "ok": true
+  },
+  {
+   "ms": 20193,
+   "lane": "field",
+   "kind": "read",
+   "text": "Notion credentials | Nodes | n8n Docs",
+   "url": "https://docs.n8n.io/integrations/builtin/credentials/notion",
+   "ok": true
+  },
+  {
+   "ms": 20888,
+   "lane": "setup",
+   "kind": "read",
+   "text": "URL Source: https://www.reddit.com/r/Notion/comments/1s88bd0/just_found_out_notion_gives_access_to_ai_business",
+   "url": "https://www.reddit.com/r/Notion/comments/1s88bd0/just_found_out_notion_gives_access_to_ai_business",
+   "ok": true
+  },
+  {
+   "ms": 20923,
+   "lane": "field",
+   "kind": "read",
+   "text": "https://www.appreviewbot.com/platform/notion",
+   "url": "https://www.appreviewbot.com/platform/notion",
+   "ok": true
+  },
+  {
+   "ms": 20946,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Notion OAuth app setup · Integration Setup Agent",
+   "url": "https://ai-agent-to-setup-integration.vercel.app/guides/notion",
+   "ok": true
+  },
+  {
+   "ms": 26356,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f20 After submitting a Marketplace listing, expect to hear back from the Notion team within 5-10 business days via email.",
+   "ok": true
+  },
+  {
+   "ms": 26356,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f21 Public connections must undergo a Notion security review before being listed on the Marketplace.",
+   "ok": true
+  },
+  {
+   "ms": 26356,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f22 Listing on the Marketplace is optional, and your public connection can be used via its OAuth flow without being listed.",
+   "ok": true
+  },
+  {
+   "ms": 29234,
+   "lane": "setup",
+   "kind": "read",
+   "text": "How to Get Notion AI for Free in 2026？ (7 Proven Ways)",
+   "url": "https://www.gamsgo.com/blog/notion-ai-free",
+   "ok": true
+  },
+  {
+   "ms": 37247,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f23 Notion public integrations can be authorized immediately via OAuth link without manual review unless listed on the Marketplace.",
+   "ok": true
+  },
+  {
+   "ms": 37247,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f24 Requests to the Notion token endpoint must include an HTTP Basic Authorization header with base64 encoded client ID and secret.",
+   "ok": true
+  },
+  {
+   "ms": 37247,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f25 All Notion API requests must include a Notion-Version header such as Notion-Version: 2022-06-28.",
+   "ok": true
+  },
+  {
+   "ms": 37248,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f26 Notion does not use refresh tokens; access tokens are permanent until explicitly revoked by the user or integration owner.",
+   "ok": true
+  },
+  {
+   "ms": 37249,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f27 Notion redirect URIs must match the redirect URI defined in integration settings exactly and must use HTTPS with localhost permitted for local development.",
+   "ok": true
+  },
+  {
+   "ms": 37250,
+   "lane": "system",
+   "kind": "stage",
+   "text": "A second checker tries to break the 4 claims that drive time and cost"
+  },
+  {
+   "ms": 37251,
+   "lane": "skeptic",
+   "kind": "note",
+   "text": "Waiting 23s: pacing requests to stay inside the model's per-minute limit."
+  },
+  {
+   "ms": 62070,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Notion integrations marketplace review time business days"
+  },
+  {
+   "ms": 62071,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Notion API token expiration refresh token rotation"
+  },
+  {
+   "ms": 62071,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Notion API access tokens permanent revoke"
+  },
+  {
+   "ms": 62071,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Notion OAuth integrations internal public workspace limits"
+  },
+  {
+   "ms": 64954,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "What's the expiration period for Notion API access tokens? - Notion - Latenode Official Community",
+   "url": "https://community.latenode.com/t/whats-the-expiration-period-for-notion-api-access-tokens/13405",
+   "ok": true
+  },
+  {
+   "ms": 65140,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Create and manage Notion personal access tokens",
+   "url": "https://developers.notion.com/guides/get-started/personal-access-tokens",
+   "ok": true
+  },
+  {
+   "ms": 65221,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "List your connection on the Notion Marketplace",
+   "url": "https://developers.notion.com/guides/get-started/publishing-integrations-to-notions-integration-gallery",
+   "ok": true
+  },
+  {
+   "ms": 65937,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Notion OAuth refresh token invalid_grant — What it means & how to fix it | Nango Blog",
+   "url": "https://nango.dev/blog/notion-oauth-refresh-token-invalid-grant",
+   "ok": true
+  },
+  {
+   "ms": 66160,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Does Notion Have an API? Yes, Here's What It Covers",
+   "url": "https://www.lilachbullock.com/does-notion-have-an-api",
+   "ok": true
+  },
+  {
+   "ms": 69280,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Notion API Rate Limits: Documentation Walkthrough",
+   "url": "https://ones.com/blog/demystifying-notion-api-rate-limits-a-clear-documentation-walkthrough",
+   "ok": true
+  },
+  {
+   "ms": 69565,
+   "lane": "skeptic",
+   "kind": "note",
+   "text": "gemini-4-hydrogen did not answer (Daily free-tier quota for gemini-4-hydrogen is used up. It resets at midnight Pacific; or ). Trying the next model."
+  },
+  {
+   "ms": 72706,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f20 confirmed: Notion's Marketplace documentation explicitly states developers should expect a response via email within 5-10 business days."
+  },
+  {
+   "ms": 72710,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f19 disputed: Notion access tokens do not expire after approximately one hour; they do not have a set expiration date."
+  },
+  {
+   "ms": 72711,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f26 disputed: Notion OAuth does use refresh tokens and rotates them upon every successful refresh."
+  },
+  {
+   "ms": 72711,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f16 confirmed: OAuth integrations can be limited to selected workspaces while public integrations are available to any workspace."
+  },
+  {
+   "ms": 72711,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Writing the guide from the findings"
+  },
+  {
+   "ms": 86331,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Assembling: evidence tiers, clocks, corrections"
+  }
+ ]
+}

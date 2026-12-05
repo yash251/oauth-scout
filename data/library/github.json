@@ -1,0 +1,1358 @@
+{
+ "app_name": "GitHub",
+ "website": "https://github.com/settings/developers",
+ "one_liner": "An OAuth app at GitHub is called an OAuth App and is registered under developer settings on GitHub.com.",
+ "supports_oauth": "yes",
+ "archetype": "instant",
+ "headline": "You can issue working tokens immediately. GitHub requires zero verification or review to connect arbitrary end users.",
+ "who_sets_up": "you_once",
+ "who_sets_up_note": "You register the OAuth App once. Organization owners among your end users may need to approve the app if their org restricts third-party OAuth access.",
+ "agent_ceiling": "drafts_only",
+ "agent_summary": "An agent can draft all required metadata fields, generate the redirect URI list, and format initial requested scopes. The developer must log into GitHub manually to register the app and generate client credentials.",
+ "biggest_risk": "End-user organizations may block your app by default due to OAuth app access restrictions, or users may manually uncheck requested scopes during authorization.",
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Draft app registration details",
+   "actor": "you",
+   "detail": "Prepare the required fields for the GitHub Developer Settings form: Application Name, Homepage URL, Application Description, and Callback URL.",
+   "hands_on_minutes": {
+    "min": 2,
+    "max": 5
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "The agent can generate all metadata and provide a ready-to-copy set of parameters including standard Composio callback URIs.",
+   "artifact": {
+    "title": "GitHub OAuth App Metadata",
+    "format": "json",
+    "body": "{\n  \"application_name\": \"<YOUR_APP_NAME>\",\n  \"homepage_url\": \"https://example.com\",\n  \"application_description\": \"Integration for <YOUR_APP_NAME> via Composio.\",\n  \"authorization_callback_url\": \"https://backend.composio.dev/api/v3/toolkits/auth/callback\"\n}"
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f8"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s2",
+   "title": "Register OAuth app in Developer Settings",
+   "actor": "you",
+   "detail": "Log in to GitHub and navigate to Developer Settings > OAuth Apps > Register a new application. Fill in the parameters prepared in Step 1 and submit.",
+   "hands_on_minutes": {
+    "min": 3,
+    "max": 5
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "",
+   "artifact": {
+    "title": "none",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [
+    {
+     "symptom": "redirect_uri_mismatch: The redirect_uri MUST match the registered callback URL for this application.",
+     "fix": "Ensure the callback URL entered in GitHub Developer Settings exactly matches the URI passed in the authorization request."
+    }
+   ],
+   "finding_ids": [
+    "f6",
+    "f7",
+    "f8",
+    "f9",
+    "f16"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s3",
+   "title": "Generate client secret and test OAuth flow",
+   "actor": "you",
+   "detail": "On the app overview page in Developer Settings, copy the Client ID and click Generate a new client secret. Save the secret immediately and plug both into Composio.",
+   "hands_on_minutes": {
+    "min": 2,
+    "max": 5
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "",
+   "artifact": {
+    "title": "none",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f6",
+    "f12"
+   ],
+   "milestone": "first_token"
+  },
+  {
+   "id": "s4",
+   "title": "Connect external end users",
+   "actor": "you",
+   "detail": "Because GitHub requires no app verification or mandatory approval for external user connections, any GitHub user can now authorize your app immediately.",
+   "hands_on_minutes": {
+    "min": 1,
+    "max": 2
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "",
+   "artifact": {
+    "title": "none",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f12"
+   ],
+   "milestone": "production"
+  },
+  {
+   "id": "s5",
+   "title": "Request organization access approval",
+   "actor": "customer_admin",
+   "detail": "If an end user belongs to an organization with OAuth app restrictions enabled, an org owner must approve your OAuth App before private organization resources are granted.",
+   "hands_on_minutes": {
+    "min": 1,
+    "max": 5
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 3
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "reported",
+   "agent_assist": "",
+   "artifact": {
+    "title": "none",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f14"
+   ],
+   "milestone": "none"
+  }
+ ],
+ "routes": [
+  {
+   "id": "r1",
+   "label": "Instant Public OAuth Setup",
+   "when": "Take this route to connect any external GitHub user account without submitting for review.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5"
+   ],
+   "is_default": true,
+   "outcome": "Fully functional OAuth app issuing 8-hour access tokens with 6-month refresh tokens to any external user."
+  }
+ ],
+ "nuances": [
+  {
+   "title": "Token Expiration Policies",
+   "detail": "Since August 2026, new GitHub OAuth Apps issue 8-hour access tokens with 6-month refresh tokens. Starting January 5, 2027, all newly registered OAuth apps strictly enforce expiring tokens.",
+   "finding_ids": [
+    "f11",
+    "f13",
+    "f22",
+    "f23"
+   ]
+  },
+  {
+   "title": "User-Editable Scopes",
+   "detail": "During the OAuth prompt, end users can uncheck individual scopes. Your backend must check the returned 'X-OAuth-Scopes' header to verify granted access.",
+   "finding_ids": [
+    "f18",
+    "f20"
+   ]
+  },
+  {
+   "title": "Organization OAuth Restrictions",
+   "detail": "New GitHub organizations restrict third-party OAuth access by default. Users authorizing your app will not see private org repos until their org owner approves the app.",
+   "finding_ids": [
+    "f14"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "Does GitHub impose user-count rate caps on unverified OAuth Apps prior to Marketplace listing?",
+   "why_it_matters": "Determines if high-volume agent usage requires an optional GitHub Marketplace review.",
+   "how_to_find_out": "Check GitHub Developer Support documentation or test connecting more than 100 distinct accounts."
+  }
+ ],
+ "slug": "github",
+ "query": "GitHub",
+ "origin": "library",
+ "generated_at": "2026-12-05T07:39:48.954Z",
+ "model": "gemini-3.5-flash-lite + gemini-3.6-flash",
+ "run": {
+  "duration_ms": 43467,
+  "searches": 16,
+  "pages_read": 23,
+  "probes": 2,
+  "input_tokens": 46144,
+  "output_tokens": 6388,
+  "rejected_quotes": 0,
+  "model_calls": 11,
+  "search_backend": "tavily"
+ },
+ "composio": {
+  "status": "managed",
+  "slug": "GITHUB",
+  "name": "GitHub",
+  "toolkit_url": "https://docs.composio.dev/toolkits/github",
+  "related": []
+ },
+ "findings": [
+  {
+   "id": "f1",
+   "by": "setup",
+   "text": "github.com serves a live OAuth discovery document. Authorization endpoint: https://github.com/login/oauth/authorize. Token endpoint: https://github.com/login/oauth/access_token.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p3",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:39:09.923Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f2",
+   "by": "setup",
+   "text": "github.com advertises PKCE with S256.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p3",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:39:09.923Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f3",
+   "by": "setup",
+   "text": "github.com advertises these grant types: authorization_code, refresh_token, urn:ietf:params:oauth:grant-type:device_code.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p3",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:39:09.923Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f4",
+   "by": "setup",
+   "text": "github.com advertises no dynamic client registration endpoint, so an OAuth client cannot be created through the OAuth protocol itself.",
+   "kind": "automation",
+   "source": null,
+   "probe_id": "p3",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:39:09.923Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f5",
+   "by": "setup",
+   "text": "Sent a made-up client, github.com's authorize endpoint answered HTTP 302 and its token endpoint HTTP 404. A 404 or 5xx here can mean the URL in the provider's metadata is wrong, or only that this provider answers that way for an unknown client; the probe cannot tell which.",
+   "kind": "gotcha",
+   "source": null,
+   "probe_id": "p4",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:39:09.923Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f6",
+   "by": "setup",
+   "text": "The GitHub OAuth App is called an OAuth App and is created at https://github.com/settings/developers.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+    "title": "Creating an OAuth app - GitHub Docs",
+    "quote": "In the left sidebar, click Developer settings .\n-\nIn the left sidebar, click OAuth apps .\n-\nClick New OAuth App .",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:39:17.076Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f7",
+   "by": "setup",
+   "text": "You can create and register an OAuth app under your personal account or under any organization you have administrative access to.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+    "title": "Creating an OAuth app - GitHub Docs",
+    "quote": "You can create and register an OAuth app under your personal account or under any organization you have administrative access to.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:39:17.077Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f8",
+   "by": "setup",
+   "text": "The OAuth app registration form asks for Application name, Homepage URL, Application description, and Authorization callback URL.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+    "title": "Creating an OAuth app - GitHub Docs",
+    "quote": "In \"Application name\", type the name of your app.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:39:17.078Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f9",
+   "by": "setup",
+   "text": "You can enter up to 10 callback URLs in the Authorization callback URL field.",
+   "kind": "limit",
+   "source": {
+    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+    "title": "Creating an OAuth app - GitHub Docs",
+    "quote": "You can enter up to 10 callback URLs. To add additional callback URLs, click Add callback URL .",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:39:17.078Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f10",
+   "by": "setup",
+   "text": "A user or organization can own up to 100 OAuth apps.",
+   "kind": "limit",
+   "source": {
+    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+    "title": "Creating an OAuth app - GitHub Docs",
+    "quote": "A user or organization can own up to 100 OAuth apps.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:39:17.078Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f11",
+   "by": "setup",
+   "text": "Starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user access tokens.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+    "title": "Creating an OAuth app - GitHub Docs",
+    "quote": "Starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user access tokens.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:39:17.078Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "GitHub announced that starting January 5, 2027, newly registered GitHub Apps and OAuth apps will only support expiring user access tokens.",
+    "url": "https://daily.dev/posts/new-github-apps-and-oauth-apps-require-expiring-user-tokens-n1n4px0du",
+    "quote": "From January 5, 2027, new GitHub Apps and OAuth apps can only issue expiring user access tokens.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f12",
+   "by": "field",
+   "text": "GitHub has no verification or approval step for registering an OAuth App, allowing developers to register and connect right away.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://ai-agent-to-setup-integration.vercel.app/guides/github",
+    "title": "GitHub OAuth app setup · Integration Setup Agent",
+    "quote": "Any GitHub user or org can register an OAuth App or GitHub App and use it with any user immediately. There is no verification or approval step from GitHub.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:39:21.691Z"
+   },
+   "second": {
+    "verdict": "unconfirmed",
+    "note": "The provided pages discuss requesting organization approval for OAuth apps, but do not state that registering a new OAuth App has no verification or approval step.",
+    "url": "https://docs.github.com/ja/account-and-profile/how-tos/setting-up-and-managing-your-personal-account-on-github/managing-your-membership-in-organizations/requesting-organization-approval-for-oauth-apps",
+    "quote": "OAuth apps が organization のリソースにアクセスすることの承認を要求できます。",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f13",
+   "by": "field",
+   "text": "Since August 2026, new GitHub OAuth Apps issue 8-hour access tokens with 6-month refresh tokens by default and allow up to 10 callback URLs.",
+   "kind": "limit",
+   "source": {
+    "url": "https://ai-agent-to-setup-integration.vercel.app/guides/github",
+    "title": "GitHub OAuth app setup · Integration Setup Agent",
+    "quote": "Since August 2026, new OAuth Apps issue 8-hour tokens with refresh tokens by default and allow up to 10 callback URLs.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:39:21.693Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Since the August 14, 2026 update, new GitHub OAuth Apps issue 8-hour access tokens with 6-month refresh tokens by default and allow up to 10 callback URLs.",
+    "url": "https://blog.openreplay.com/add-github-sign-in",
+    "quote": "Since GitHub’s August 14, 2026 update, an OAuth app can register up to 10 redirect URIs, and new apps issue 8-hour access tokens with 6-month refresh tokens by default.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f14",
+   "by": "field",
+   "text": "New GitHub organizations have OAuth app access restrictions enabled by default, requiring an owner to approve the app before private org resources are visible.",
+   "kind": "setup",
+   "source": {
+    "url": "https://ai-agent-to-setup-integration.vercel.app/guides/github",
+    "title": "GitHub OAuth app setup · Integration Setup Agent",
+    "quote": "OAuth app access restrictions are on by default for new orgs.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:39:21.694Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f15",
+   "by": "field",
+   "text": "GitHub Marketplace app reviews typically take 1 to 3 weeks, but can extend to 3 to 5 weeks or longer depending on review backlog and app complexity.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://github.com/orgs/community/discussions/169005",
+    "title": "How long does GitHub take to review an app for publishing? · community · Discussion #169005 · GitHub",
+    "quote": "GitHub's review process for apps submitted to the GitHub Marketplace typically takes: 1–3 weeks, depending on the complexity of your app and the current review backlog. However, based on community feedback and real-world cases, it’s not uncommon for reviews to take: 3–5 weeks or even longer",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:39:21.695Z"
+   },
+   "second": {
+    "verdict": "disputed",
+    "note": "Community reports show review times are roughly 2 to 6 weeks, official docs state up to 4 weeks, and edge cases take 6-8+ weeks or 1-2 months.",
+    "url": "https://devactivity.com/insights/navigating-github-marketplace-app-submissions-understanding-review-timelines-and-support-a-devactivity-insight",
+    "quote": "Community Reports: Roughly 2 to 6 weeks.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f16",
+   "by": "field",
+   "text": "OAuth App token request errors include redirect_uri_mismatch with text 'The redirect_uri MUST match the registered callback URL for this application.'",
+   "kind": "setup",
+   "source": {
+    "url": "https://ai-agent-to-setup-integration.vercel.app/guides/github",
+    "title": "GitHub OAuth app setup · Integration Setup Agent",
+    "quote": "redirect_uri_mismatch : \"The redirect_uri MUST match the registered callback URL for this application.\"",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:39:21.696Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f17",
+   "by": "approval",
+   "text": "When a user submits the verification code on the browser, there is a rate limit of 50 submissions in an hour per application.",
+   "kind": "limit",
+   "source": {
+    "url": "https://github.com/github/docs/blob/main/content/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps.md",
+    "title": "docs/content/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps.md at main · github/docs · GitHub",
+    "quote": "When a user submits the verification code on the browser, there is a rate limit of 50 submissions in an hour per application.",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:39:25.434Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f18",
+   "by": "setup",
+   "text": "When setting up an OAuth app on GitHub, requested scopes are displayed to the user on the authorization form.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.github.com/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+    "title": "Scopes for OAuth apps - GitHub Docs",
+    "quote": "When setting up an OAuth app on GitHub, requested scopes are displayed to the user on the authorization form.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:39:28.161Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f19",
+   "by": "setup",
+   "text": "Your OAuth app can request the scopes in the initial authorization request by specifying multiple scopes separated by a space using %20.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.github.com/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+    "title": "Scopes for OAuth apps - GitHub Docs",
+    "quote": "Your OAuth app can request the scopes in the initial authorization request. You can specify multiple scopes by separating them with a space using %20 :",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:39:28.162Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f20",
+   "by": "setup",
+   "text": "Users can edit their scopes, effectively granting your application less access than you originally requested, and can edit token scopes after the OAuth flow is completed.",
+   "kind": "gotcha",
+   "source": {
+    "url": "https://docs.github.com/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+    "title": "Scopes for OAuth apps - GitHub Docs",
+    "quote": "However, users can edit their scopes, effectively granting your application less access than you originally requested. Also, users can edit token scepes after the OAuth flow is completed.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "near",
+    "score": 0.84,
+    "checked_at": "2026-12-05T07:39:28.162Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f21",
+   "by": "setup",
+   "text": "When requesting multiple scopes, the token is saved with a normalized list of scopes, discarding those that are implicitly included by another requested scope.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.github.com/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+    "title": "Scopes for OAuth apps - GitHub Docs",
+    "quote": "When requesting multiple scopes, the token is saved with a normalized list of scopes, discarding those that are implicitly included by another requested scope.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:39:28.165Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f22",
+   "by": "setup",
+   "text": "A GitHub App refresh token is issued together with a user access token when a user authorizes a GitHub App that has user access token expiration enabled.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.gitguardian.com/fr/secrets-detection/secrets-detection-engine/detectors/specifics/github_refresh_token",
+    "title": "GitHub App Refresh Token | GitGuardian documentation",
+    "quote": "A GitHub App refresh token is issued together with a user access token when a user authorizes a GitHub App that has user access token expiration enabled.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:39:28.165Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f23",
+   "by": "setup",
+   "text": "Standard GitHub user access tokens expire after 8 hours, but the refresh token lives for 6 months.",
+   "kind": "limit",
+   "source": {
+    "url": "https://docs.gitguardian.com/fr/secrets-detection/secrets-detection-engine/detectors/specifics/github_refresh_token",
+    "title": "GitHub App Refresh Token | GitGuardian documentation",
+    "quote": "The user access token expires after 8 hours, but the refresh token lives for 6 months.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:39:28.166Z"
+   },
+   "second": null
+  }
+ ],
+ "probes": [
+  {
+   "id": "p3",
+   "kind": "discovery",
+   "target": "https://github.com/login/oauth/.well-known/openid-configuration",
+   "method": "GET",
+   "at": "2026-12-05T07:39:09.557Z",
+   "status": 200,
+   "ok": true,
+   "summary": "Discovery document found for github.com.",
+   "facts": {
+    "authorization_endpoint": "https://github.com/login/oauth/authorize",
+    "token_endpoint": "https://github.com/login/oauth/access_token",
+    "pkce": "S256",
+    "grant_types": "authorization_code, refresh_token, urn:ietf:params:oauth:grant-type:device_code",
+    "token_auth_methods": "not listed",
+    "registration_endpoint": "none",
+    "scopes_listed": "2 (openid, offline_access)",
+    "device_flow": "advertised"
+   },
+   "raw": "{\n \"issuer\": \"https://github.com/login/oauth\",\n \"jwks_uri\": \"https://github.com/login/oauth/.well-known/jwks\",\n \"subject_types_supported\": [\n  \"public\"\n ],\n \"response_types_supported\": [\n  \"code\"\n ],\n \"claims_supported\": [\n  \"sub\",\n  \"aud\",\n  \"exp\",\n  \"nbf\",\n  \"iat\",\n  \"iss\",\n  \"act\"\n ],\n \"id_token_signing_alg_values_supported\": [\n  \"RS256\"\n ],\n \"scopes_supported\": [\n  \"openid\",\n  \"offline_access\"\n ],\n \"authorization_endpoint\": \"https://github.com/login/oauth/authorize\",\n \"token_endpoint\": \"https://github.com/login/oauth/access_token\",\n \"response_modes_supported\": [\n  \"query\"\n ],\n \"grant_types_supported\": [\n  \"authorization_code\",\n  \"refresh_token\",\n  \"urn:ietf:params:oauth:grant-type:device_code\"\n ],\n \"device_authorization_endpoint\": \"https://github.com/login/device/code\",\n \"service_documentation\": \"https://docs.github.com/apps/creating-github-apps/registering-a-github-app/registering-a-github-app\",\n \"code_challenge_methods_supported\": [\n  \"S256\"\n ],\n \"authorization_response_iss_parameter_supported\": true\n}"
+  },
+  {
+   "id": "p4",
+   "kind": "endpoint",
+   "target": "https://github.com/login/oauth/authorize",
+   "method": "GET",
+   "at": "2026-12-05T07:39:09.923Z",
+   "status": 302,
+   "ok": false,
+   "summary": "Authorize endpoint answered HTTP 302; token endpoint answered HTTP 404 to deliberately invalid requests.",
+   "facts": {
+    "authorize_status": "302",
+    "token_status": "404"
+   },
+   "raw": " <!DOCTYPE html> <html lang=\"en\" data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\" data-a11y-animated-images=\"system\" data-a11y-link-underlines=\"true\" data-css-features=\"site_disable_smooth_scrolling\" > <head> <meta charset=\"utf-8\"> <link rel=\"dns-prefetch\" href=\"https://github."
+  }
+ ],
+ "clocks": [
+  {
+   "route_id": "r1",
+   "first_token": {
+    "hands_on_min": {
+     "min": 7,
+     "max": 15
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 7,
+     "max": 15
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 9,
+     "max": 22
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 3
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 9,
+     "max": 22
+    }
+   },
+   "grounded": 1
+  }
+ ],
+ "corrections": [
+  {
+   "kind": "disputed",
+   "what": "GitHub Marketplace app reviews typically take 1 to 3 weeks, but can extend to 3 to 5 weeks or longer depending on review backlog and app complexity.",
+   "detail": "An independent check disagreed: Community reports show review times are roughly 2 to 6 weeks, official docs state up to 4 weeks, and edge cases take 6-8+ weeks or 1-2 months. (https://devactivity.com/insights/navigating-github-marketplace-app-submissions-understanding-review-timelines-and-support-a-devactivity-insight)"
+  }
+ ],
+ "log": [
+  {
+   "ms": 0,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Checking Composio's managed-auth directory"
+  },
+  {
+   "ms": 1,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Planning the investigation"
+  },
+  {
+   "ms": 3107,
+   "lane": "system",
+   "kind": "note",
+   "text": "Plan: probe 1 auth host, run 7 searches, open 2 known docs pages."
+  },
+  {
+   "ms": 3107,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Probing live endpoints and searching"
+  },
+  {
+   "ms": 3108,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:docs.github.com creating an oauth app  [github.com, github.dev only]"
+  },
+  {
+   "ms": 3109,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:docs.github.com authorising oauth apps web application flow  [github.com, github.dev only]"
+  },
+  {
+   "ms": 3109,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:docs.github.com app verification requirements rate limits  [github.com, github.dev only]"
+  },
+  {
+   "ms": 3110,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:docs.github.com transferring ownership oauth app production"
+  },
+  {
+   "ms": 3110,
+   "lane": "field",
+   "kind": "search",
+   "text": "github oauth app verification process reddit 2025 2026"
+  },
+  {
+   "ms": 3110,
+   "lane": "field",
+   "kind": "search",
+   "text": "github oauth token limit issues site:stackoverflow.com"
+  },
+  {
+   "ms": 3111,
+   "lane": "field",
+   "kind": "search",
+   "text": "github app review waiting time developer experience hacker news"
+  },
+  {
+   "ms": 3367,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Creating an OAuth app - GitHub Docs",
+   "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+   "ok": true
+  },
+  {
+   "ms": 4436,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Discovery document found for github.com.",
+   "url": "https://github.com/login/oauth/.well-known/openid-configuration",
+   "ok": true
+  },
+  {
+   "ms": 4436,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Authorize endpoint answered HTTP 302; token endpoint answered HTTP 404 to deliberately invalid requests.",
+   "url": "https://github.com/login/oauth/authorize",
+   "ok": false
+  },
+  {
+   "ms": 4436,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f1 github.com serves a live OAuth discovery document. Authorization endpoint: https://github.com/login/oauth/authorize. Token endpoint: https://github.com/login/oauth/access_token.",
+   "ok": true
+  },
+  {
+   "ms": 4436,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f2 github.com advertises PKCE with S256.",
+   "ok": true
+  },
+  {
+   "ms": 4436,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f3 github.com advertises these grant types: authorization_code, refresh_token, urn:ietf:params:oauth:grant-type:device_code.",
+   "ok": true
+  },
+  {
+   "ms": 4436,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f4 github.com advertises no dynamic client registration endpoint, so an OAuth client cannot be created through the OAuth protocol itself.",
+   "ok": true
+  },
+  {
+   "ms": 4436,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f5 Sent a made-up client, github.com's authorize endpoint answered HTTP 302 and its token endpoint HTTP 404. A 404 or 5xx here can mean the URL in the provider's metadata is wrong, or only that this provider answers that way for an unknown client; the probe cannot tell which.",
+   "ok": true
+  },
+  {
+   "ms": 4566,
+   "lane": "approval",
+   "kind": "read",
+   "text": "404 - GitHub Docs",
+   "url": "https://docs.github.com/en/apps/sharing-oauth-apps",
+   "ok": true
+  },
+  {
+   "ms": 5732,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://docs.composio.dev/toolkits/github.md",
+   "url": "https://docs.composio.dev/toolkits/github.md",
+   "ok": true
+  },
+  {
+   "ms": 6741,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Choosing which pages are worth reading"
+  },
+  {
+   "ms": 8629,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Three investigators reading and recording findings"
+  },
+  {
+   "ms": 9456,
+   "lane": "field",
+   "kind": "read",
+   "text": "How long does GitHub take to review an app for publishing? · community · Discussion #169005 · GitHub",
+   "url": "https://github.com/orgs/community/discussions/169005",
+   "ok": true
+  },
+  {
+   "ms": 9553,
+   "lane": "field",
+   "kind": "read",
+   "text": "GitHub OAuth app setup · Integration Setup Agent",
+   "url": "https://ai-agent-to-setup-integration.vercel.app/guides/github",
+   "ok": true
+  },
+  {
+   "ms": 11590,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f6 The GitHub OAuth App is called an OAuth App and is created at https://github.com/settings/developers.",
+   "ok": true
+  },
+  {
+   "ms": 11591,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f7 You can create and register an OAuth app under your personal account or under any organization you have administrative access to.",
+   "ok": true
+  },
+  {
+   "ms": 11591,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f8 The OAuth app registration form asks for Application name, Homepage URL, Application description, and Authorization callback URL.",
+   "ok": true
+  },
+  {
+   "ms": 11591,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f9 You can enter up to 10 callback URLs in the Authorization callback URL field.",
+   "ok": true
+  },
+  {
+   "ms": 11591,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f10 A user or organization can own up to 100 OAuth apps.",
+   "ok": true
+  },
+  {
+   "ms": 11591,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f11 Starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user access tokens.",
+   "ok": true
+  },
+  {
+   "ms": 12360,
+   "lane": "field",
+   "kind": "read",
+   "text": "GitHub App vs OAuth App: Key Differences (2026) — Deviera Blog",
+   "url": "https://deviera.dev/blog/github-app-vs-oauth",
+   "ok": true
+  },
+  {
+   "ms": 16206,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f12 GitHub has no verification or approval step for registering an OAuth App, allowing developers to register and connect right away.",
+   "ok": true
+  },
+  {
+   "ms": 16207,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f13 Since August 2026, new GitHub OAuth Apps issue 8-hour access tokens with 6-month refresh tokens by default and allow up to 10 callback URLs.",
+   "ok": true
+  },
+  {
+   "ms": 16208,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f14 New GitHub organizations have OAuth app access restrictions enabled by default, requiring an owner to approve the app before private org resources are visible.",
+   "ok": true
+  },
+  {
+   "ms": 16209,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f15 GitHub Marketplace app reviews typically take 1 to 3 weeks, but can extend to 3 to 5 weeks or longer depending on review backlog and app complexity.",
+   "ok": true
+  },
+  {
+   "ms": 16210,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f16 OAuth App token request errors include redirect_uri_mismatch with text 'The redirect_uri MUST match the registered callback URL for this application.'",
+   "ok": true
+  },
+  {
+   "ms": 16210,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Chasing follow-ups and returning rejected quotes"
+  },
+  {
+   "ms": 16210,
+   "lane": "setup",
+   "kind": "search",
+   "text": "github oauth app scopes documentation"
+  },
+  {
+   "ms": 16211,
+   "lane": "setup",
+   "kind": "search",
+   "text": "github oauth app client id secret refresh token lifetime"
+  },
+  {
+   "ms": 16211,
+   "lane": "approval",
+   "kind": "search",
+   "text": "GitHub OAuth app verification requirements limits"
+  },
+  {
+   "ms": 16211,
+   "lane": "field",
+   "kind": "search",
+   "text": "github oauth app verification requirements 2026"
+  },
+  {
+   "ms": 16211,
+   "lane": "field",
+   "kind": "search",
+   "text": "github oauth app rejection reasons policy"
+  },
+  {
+   "ms": 17851,
+   "lane": "approval",
+   "kind": "read",
+   "text": "docs/content/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps.md at main · github/docs · GitHub",
+   "url": "https://github.com/github/docs/blob/main/content/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps.md",
+   "ok": true
+  },
+  {
+   "ms": 17931,
+   "lane": "field",
+   "kind": "read",
+   "text": "Authorizing OAuth apps - GitHub Docs",
+   "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+   "ok": true
+  },
+  {
+   "ms": 18011,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Scopes for OAuth apps - GitHub Enterprise Server 3.6 Docs",
+   "url": "https://docs.github.com/en/enterprise-server@3.6/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+   "ok": true
+  },
+  {
+   "ms": 18050,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Scopes for OAuth apps - GitHub Docs",
+   "url": "https://docs.github.com/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+   "ok": true
+  },
+  {
+   "ms": 18129,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Apps: Increased API Limits for GitHub and OAuth apps · Issue #65 · github/roadmap · GitHub",
+   "url": "https://github.com/github/roadmap/issues/65",
+   "ok": true
+  },
+  {
+   "ms": 18411,
+   "lane": "field",
+   "kind": "read",
+   "text": "GitHub - roscodetech/google-verification-checker: Claude Code plugin that audits a web app's site, OAuth config, and demo video against Google's OAuth verification requirements — pass first time. · GitHub",
+   "url": "https://github.com/roscodetech/google-verification-checker",
+   "ok": true
+  },
+  {
+   "ms": 18437,
+   "lane": "setup",
+   "kind": "read",
+   "text": "oauth/docs/token-refresh-and-sessions.md at main · HarperFast/oauth · GitHub",
+   "url": "https://github.com/HarperFast/oauth/blob/main/docs/token-refresh-and-sessions.md",
+   "ok": true
+  },
+  {
+   "ms": 18507,
+   "lane": "field",
+   "kind": "read",
+   "text": "Authorizing OAuth apps - GitHub Enterprise Cloud Docs",
+   "url": "https://docs.github.com/enterprise-cloud@latest/apps/oauth-apps/using-oauth-apps/authorizing-oauth-apps",
+   "ok": true
+  },
+  {
+   "ms": 18510,
+   "lane": "setup",
+   "kind": "read",
+   "text": "GitHub App Refresh Token | GitGuardian documentation",
+   "url": "https://docs.gitguardian.com/fr/secrets-detection/secrets-detection-engine/detectors/specifics/github_refresh_token",
+   "ok": true
+  },
+  {
+   "ms": 19510,
+   "lane": "field",
+   "kind": "read",
+   "text": "GitHub OAuth app: setup guide · verapli",
+   "url": "https://verapli.com/guides/github/oauth-app",
+   "ok": true
+  },
+  {
+   "ms": 19948,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f17 When a user submits the verification code on the browser, there is a rate limit of 50 submissions in an hour per application.",
+   "ok": true
+  },
+  {
+   "ms": 22674,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f18 When setting up an OAuth app on GitHub, requested scopes are displayed to the user on the authorization form.",
+   "ok": true
+  },
+  {
+   "ms": 22675,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f19 Your OAuth app can request the scopes in the initial authorization request by specifying multiple scopes separated by a space using %20.",
+   "ok": true
+  },
+  {
+   "ms": 22678,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f20 Users can edit their scopes, effectively granting your application less access than you originally requested, and can edit token scopes after the OAuth flow is completed.",
+   "ok": true
+  },
+  {
+   "ms": 22678,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f21 When requesting multiple scopes, the token is saved with a normalized list of scopes, discarding those that are implicitly included by another requested scope.",
+   "ok": true
+  },
+  {
+   "ms": 22679,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f22 A GitHub App refresh token is issued together with a user access token when a user authorizes a GitHub App that has user access token expiration enabled.",
+   "ok": true
+  },
+  {
+   "ms": 22679,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f23 Standard GitHub user access tokens expire after 8 hours, but the refresh token lives for 6 months.",
+   "ok": true
+  },
+  {
+   "ms": 22679,
+   "lane": "system",
+   "kind": "stage",
+   "text": "A second checker tries to break the 4 claims that drive time and cost"
+  },
+  {
+   "ms": 23946,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "GitHub OAuth App registration verification process approval required"
+  },
+  {
+   "ms": 23947,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "GitHub Marketplace app review time duration backlog"
+  },
+  {
+   "ms": 23947,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "GitHub expiring user access tokens January 5 2027 newly registered apps"
+  },
+  {
+   "ms": 23947,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "GitHub OAuth Apps default token lifespan August 2026 callback URLs"
+  },
+  {
+   "ms": 26210,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "New GitHub Apps and OAuth apps require expiring user tokens",
+   "url": "https://daily.dev/posts/new-github-apps-and-oauth-apps-require-expiring-user-tokens-n1n4px0du",
+   "ok": true
+  },
+  {
+   "ms": 26494,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "GitHub Expiring User Tokens Become Mandatory for New GitHub Apps and OAuth Apps • Vinish.Dev",
+   "url": "https://vinish.dev/github-apps-oauth-apps-require-expiring-user-tokens",
+   "ok": true
+  },
+  {
+   "ms": 26694,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "OAuth アプリの組織承認を要求する - GitHubドキュメント",
+   "url": "https://docs.github.com/ja/account-and-profile/how-tos/setting-up-and-managing-your-personal-account-on-github/managing-your-membership-in-organizations/requesting-organization-approval-for-oauth-apps",
+   "ok": true
+  },
+  {
+   "ms": 26722,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Solicitar aprovação da organização para aplicativos OAuth - Documentos do GitHub",
+   "url": "https://docs.github.com/pt/account-and-profile/how-tos/setting-up-and-managing-your-personal-account-on-github/managing-your-membership-in-organizations/requesting-organization-approval-for-oauth-apps",
+   "ok": true
+  },
+  {
+   "ms": 26725,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "GitHub’s OAuth apps get short-lived tokens, multiple callbacks — and a wildcard setting worth auditing | Beyond the News",
+   "url": "https://beyondthe.news/dossiers/github-oauth-short-lived-tokens-multiple-callbacks-wildcard-audit",
+   "ok": true
+  },
+  {
+   "ms": 27097,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "How to Add Sign in with GitHub",
+   "url": "https://blog.openreplay.com/add-github-sign-in",
+   "ok": true
+  },
+  {
+   "ms": 27832,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "GitHub Marketplace App Review Times & Support | DevActivity Insight",
+   "url": "https://devactivity.com/insights/navigating-github-marketplace-app-submissions-understanding-review-timelines-and-support-a-devactivity-insight",
+   "ok": true
+  },
+  {
+   "ms": 28014,
+   "lane": "skeptic",
+   "kind": "note",
+   "text": "gemini-4-hydrogen did not answer (Daily free-tier quota for gemini-4-hydrogen is used up. It resets at midnight Pacific; or ). Trying the next model."
+  },
+  {
+   "ms": 34270,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f12 unconfirmed: The provided pages discuss requesting organization approval for OAuth apps, but do not state that registering a new OAuth App has no verification or approval step."
+  },
+  {
+   "ms": 34271,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f15 disputed: Community reports show review times are roughly 2 to 6 weeks, official docs state up to 4 weeks, and edge cases take 6-8+ weeks or 1-2 months."
+  },
+  {
+   "ms": 34271,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f11 confirmed: GitHub announced that starting January 5, 2027, newly registered GitHub Apps and OAuth apps will only support expiring user access tokens."
+  },
+  {
+   "ms": 34271,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f13 confirmed: Since the August 14, 2026 update, new GitHub OAuth Apps issue 8-hour access tokens with 6-month refresh tokens by default and allow up to 10 callback URLs."
+  },
+  {
+   "ms": 34271,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Writing the guide from the findings"
+  },
+  {
+   "ms": 43466,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Assembling: evidence tiers, clocks, corrections"
+  }
+ ]
+}

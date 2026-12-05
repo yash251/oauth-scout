@@ -1,0 +1,1181 @@
+{
+ "app_name": "QuickBooks",
+ "website": "https://developer.intuit.com",
+ "one_liner": "An OAuth app is called an Intuit Developer App and is created on developer.intuit.com.",
+ "supports_oauth": "yes",
+ "archetype": "scope_review",
+ "headline": "You can get a working sandbox token in 15 minutes. Connecting arbitrary end users in production requires submitting a mandatory self-assessment questionnaire, which takes 6 weeks to 6+ months in real-world waiting time.",
+ "who_sets_up": "you_once",
+ "who_sets_up_note": "You create the OAuth app once in the Intuit Developer Portal and obtain approval. End users simply connect their QuickBooks Online companies via standard OAuth consent.",
+ "agent_ceiling": "drafts_only",
+ "agent_summary": "An agent can draft your application manifest, redirect URIs, scope selections, and self-assessment questionnaire answers. The human must log into the Intuit console, paste the configuration, complete identity verification, and submit the questionnaire for review.",
+ "biggest_risk": "Submitting incomplete or incorrect answers on the production self-assessment questionnaire will block new company connections and trigger a 6-week to 6+-month review wait.",
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Create Intuit App in Developer Portal",
+   "actor": "you",
+   "detail": "Log into developer.intuit.com with your Intuit account. Navigate to My Apps and create a new app using the QuickBooks Online Accounting API. This instantly yields sandbox Client ID and Client Secret credentials.",
+   "hands_on_minutes": {
+    "min": 10,
+    "max": 15
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "The agent can generate the exact standard app setting field inputs and JSON manifest configuration.",
+   "artifact": {
+    "title": "QuickBooks App Sandbox Configuration",
+    "format": "json",
+    "body": "{\n  \"app_name\": \"<YOUR_APP_NAME>\",\n  \"api_type\": \"QuickBooks Online Accounting\",\n  \"redirect_uris\": [\n    \"https://backend.composio.dev/api/v3/toolkits/auth/callback\"\n  ]\n}"
+   },
+   "blockers": [
+    {
+     "symptom": "Intuit developer portal registration or login fails.",
+     "fix": "Ensure you are using a verified Intuit account login at developer.intuit.com."
+    }
+   ],
+   "finding_ids": [
+    "f13"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s2",
+   "title": "Configure Redirect URIs and Reconnect URL",
+   "actor": "you",
+   "detail": "In the app settings panel under Keys & OAuth, set your Redirect URI to https://backend.composio.dev/api/v3/toolkits/auth/callback. Configure the required Reconnect URL where users will be sent if re-authentication is needed. Note that HTTP and IP addresses are rejected for production keys.",
+   "hands_on_minutes": {
+    "min": 5,
+    "max": 10
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "The agent can validate that your target production redirect URIs strictly start with https:// and do not use localhost or raw IPs.",
+   "artifact": {
+    "title": "App URI Configuration List",
+    "format": "text",
+    "body": "Redirect URI: https://backend.composio.dev/api/v3/toolkits/auth/callback\nReconnect URL: https://<YOUR_APP_DOMAIN>/auth/quickbooks/reconnect"
+   },
+   "blockers": [
+    {
+     "symptom": "QuickBooks rejects http://localhost or IP address as a redirect URI for production.",
+     "fix": "Use an HTTPS URL with a valid domain name (e.g., https://backend.composio.dev/api/v3/toolkits/auth/callback)."
+    }
+   ],
+   "finding_ids": [
+    "f9",
+    "f10",
+    "f14"
+   ],
+   "milestone": "first_token"
+  },
+  {
+   "id": "s3",
+   "title": "Prepare Production Self-Assessment Questionnaire",
+   "actor": "you",
+   "detail": "Gather required compliance, security, and app architecture data to request production keys. Intuit requires a self-assessment questionnaire to evaluate app security and data usage compliance.",
+   "hands_on_minutes": {
+    "min": 30,
+    "max": 40
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "The agent can draft structured answers for security posture, scope justification, and data flow descriptions.",
+   "artifact": {
+    "title": "Self-Assessment Response Draft",
+    "format": "markdown",
+    "body": "### Production Request Details\n- **App Name**: <YOUR_APP_NAME>\n- **Data Usage**: Reads and writes accounting transactions strictly for AI agent automation on behalf of the user.\n- **Security Controls**: TLS 1.2+ encryption in transit, AES-256 encryption at rest, secure refresh token rotation handling."
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f2",
+    "f5"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s4",
+   "title": "Submit Production Assessment Request",
+   "actor": "you",
+   "detail": "Submit the completed self-assessment questionnaire via the Production Settings section in developer.intuit.com.",
+   "hands_on_minutes": {
+    "min": 10,
+    "max": 15
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "",
+   "artifact": {
+    "title": "none",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [
+    {
+     "symptom": "Submission rejected due to incomplete fields.",
+     "fix": "Ensure all questionnaire fields, including company support contact and privacy policy links, are fully populated."
+    }
+   ],
+   "finding_ids": [
+    "f2"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s5",
+   "title": "Wait for Intuit Review Approval",
+   "actor": "provider",
+   "detail": "Wait for Intuit's compliance team to process your production application self-assessment. While official guidance suggests faster turnaround, real-world community experience ranges from 6 weeks to over 6 months.",
+   "hands_on_minutes": {
+    "min": 0,
+    "max": 0
+   },
+   "wait_days": {
+    "min": 42,
+    "max": 180
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "reported",
+   "agent_assist": "",
+   "artifact": {
+    "title": "none",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [
+    {
+     "symptom": "Assessment questionnaire rejected; app unable to add new connections.",
+     "fix": "Respond promptly to Intuit reviewer feedback and re-submit updated answers."
+    }
+   ],
+   "finding_ids": [
+    "f6",
+    "f8"
+   ],
+   "milestone": "production"
+  }
+ ],
+ "routes": [
+  {
+   "id": "r1",
+   "label": "Production OAuth Integration",
+   "when": "Take this path to allow external customer accounts to connect to your OAuth app in production.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5"
+   ],
+   "is_default": true,
+   "outcome": "Approved production app credentials capable of connecting any external QuickBooks Online company."
+  }
+ ],
+ "nuances": [
+  {
+   "title": "Refresh Token Rotation",
+   "detail": "Although a refresh token has a 100-day overall expiry, Intuit rotates the refresh token every 24-26 hours. Your auth storage must save and update the new refresh token received in each token response.",
+   "finding_ids": [
+    "f7",
+    "f16"
+   ]
+  },
+  {
+   "title": "Annual Security Review at 500 Companies",
+   "detail": "Once your application reaches 500 connected QuickBooks companies (or if you list on the QuickBooks App Store), Intuit mandates an annual security review conducted by an external vendor.",
+   "finding_ids": [
+    "f3",
+    "f4"
+   ]
+  },
+  {
+   "title": "Strict Rate Limits and Token Expiry",
+   "detail": "Access tokens expire in exactly 60 minutes. API calls are capped at 10 requests per second per realm ID and app.",
+   "finding_ids": [
+    "f12",
+    "f15"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "What is the exact pricing tier and vendor cost for the 500-company external vendor security review?",
+   "why_it_matters": "Scaling past 500 companies introduces an annual third-party vendor review that may carry substantial cost.",
+   "how_to_find_out": "Check Intuit developer security review docs or ask Intuit Developer Support prior to hitting 500 connections."
+  }
+ ],
+ "slug": "quickbooks",
+ "query": "QuickBooks",
+ "origin": "library",
+ "generated_at": "2026-12-05T07:39:00.926Z",
+ "model": "gemini-3.5-flash-lite + gemini-3.6-flash",
+ "run": {
+  "duration_ms": 159736,
+  "searches": 14,
+  "pages_read": 25,
+  "probes": 1,
+  "input_tokens": 42897,
+  "output_tokens": 6308,
+  "rejected_quotes": 1,
+  "model_calls": 10,
+  "search_backend": "tavily"
+ },
+ "composio": {
+  "status": "managed",
+  "slug": "QUICKBOOKS",
+  "name": "QuickBooks",
+  "toolkit_url": "https://docs.composio.dev/toolkits/quickbooks",
+  "related": []
+ },
+ "findings": [
+  {
+   "id": "f1",
+   "by": "setup",
+   "text": "appcenter.intuit.com publishes no OAuth discovery document at the standard well-known paths, so endpoints and capabilities have to come from its docs.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:36:25.887Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f2",
+   "by": "approval",
+   "text": "When you request production credentials, you will be asked to complete a self-assessment questionnaire to help Intuit better understand what your app does and how it meets platform requirements.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developer.intuit.com/app/developer/qbo/docs/go-live/publish-app/platform-requirements",
+    "title": "Publishing requirements and guidelines · QuickBooks Online",
+    "quote": "When you request production credentials (i.e., client ID and client secret), you will be asked to complete a self-assessment questionnaire.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:36:52.893Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f3",
+   "by": "approval",
+   "text": "In addition to baseline requirements, apps also need to undergo an annual security assessment to ensure that all apps on the platform continue to keep Intuit customers' data secure.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developer.intuit.com/app/developer/qbo/docs/go-live/publish-app/platform-requirements",
+    "title": "Publishing requirements and guidelines · QuickBooks Online",
+    "quote": "In addition to these requirements, apps also need to undergo an annual security assessment.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:36:52.894Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f4",
+   "by": "approval",
+   "text": "Once a QuickBooks Online integration passes 500 connected QuickBooks companies, or is listed on the QuickBooks App Store, Intuit requires an annual QuickBooks security review run by an external vendor.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://www.apideck.com/blog/quickbooks-security-review",
+    "title": "",
+    "quote": "Once a QuickBooks Online integration passes 500 connected QuickBooks companies, or is listed on the QuickBooks App Store, Intuit's security bar for it includes an annual QuickBooks security review run by an external vendor.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:36:52.895Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f5",
+   "by": "approval",
+   "text": "Intuit's self-assessment questionnaire takes about 40 minutes to complete once you have the information ready.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://www.apideck.com/blog/quickbooks-security-review",
+    "title": "",
+    "quote": "Intuit estimates it takes about 40 minutes once you have the information ready.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:36:52.896Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Intuit official guidance indicates the assessment takes 30-40 minutes to complete once information is ready.",
+    "url": "https://help.railz.ai/en/articles/6289296-how-to-request-quickbooks-online-production-access",
+    "quote": "Quickbooks has mentioned that this assessment might take 30-40 minutes to complete",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f6",
+   "by": "approval",
+   "text": "If an app assessment questionnaire is rejected, the app cannot add new QuickBooks connections until Intuit has reviewed its answers.",
+   "kind": "limit",
+   "source": {
+    "url": "https://www.apideck.com/blog/quickbooks-security-review",
+    "title": "",
+    "quote": "If an app is rejected, it cannot add new QuickBooks connections until Intuit has reviewed its answers.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:36:52.896Z"
+   },
+   "second": {
+    "verdict": "unconfirmed",
+    "note": "None of the provided pages mention that rejected app assessment questionnaires block an app from adding new QuickBooks connections.",
+    "url": null,
+    "quote": null,
+    "quote_ok": false
+   }
+  },
+  {
+   "id": "f7",
+   "by": "field",
+   "text": "Even though the refresh token is valid for 100 days, the value of refresh token can change every 24-26 hour period.",
+   "kind": "limit",
+   "source": {
+    "url": "https://stackoverflow.com/questions/55337369/refresh-token-expire-in-2-days-in-quickbook",
+    "title": "Refresh token expire in 2 days in quickbook",
+    "quote": "Even though the refresh token is valid for 100 days, the value of refresh token can change every 24-26 hour period.",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:36:55.305Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "While the refresh token is valid for 100 days, Intuit rotates and returns a new refresh token after about 24 to 26 hours.",
+    "url": "https://www.topstep.tech/blog/quickbase-pipelines-quickbooks-online-token-refresh",
+    "quote": "After about 24 to 26 hours, the next refresh returns a new one, and once a new refresh token is returned the previous one is expired.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f8",
+   "by": "field",
+   "text": "The real-world timeline for QuickBooks app review is typically 6 weeks to 6+ months, significantly longer than the official estimate.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://satvasolutions.com/blog/quickbooks-online-app-using-intuit-developer-portal",
+    "title": "",
+    "quote": "However, the real-world timeline is typically **6 weeks to 6+ months**.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:37:15.648Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Developer experiences report real-world approval timelines ranging from 6 weeks to 6+ months.",
+    "url": "https://satvasolutions.com/blog/intuit-app-store-approval-timeline-developer-guide",
+    "quote": "The process can take anywhere from 6 weeks to 6+ months, depending on factors like app complexity, security requirements, and responsiveness in fixing issues.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f9",
+   "by": "field",
+   "text": "QuickBooks rejects http://localhost as a redirect URI for production API keys because Intuit cannot verify ownership of a local address.",
+   "kind": "setup",
+   "source": {
+    "url": "https://www.zioadvertising.com/articles/quickbooks-redirect-uri-localhost",
+    "title": "QuickBooks Redirect URI: Why Localhost Gets Rejected",
+    "quote": "QuickBooks rejects http://localhost as a redirect URI for production API keys because Intuit can't verify ownership of a local address.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:37:15.649Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f10",
+   "by": "field",
+   "text": "Since January 2026, a mandatory Reconnect URL field is required in app settings for customers to re-authenticate when tokens expire.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://satvasolutions.com/blog/quickbooks-online-app-using-intuit-developer-portal",
+    "title": "",
+    "quote": "Since **January 2026**, a mandatory **“Reconnect URL”** field is required in app settings a link where customers can re-authenticate when tokens expire.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:37:15.650Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f11",
+   "by": "field",
+   "text": "All refresh tokens now have a maximum validity period of five years, enforcing regular token rotation.",
+   "kind": "limit",
+   "source": {
+    "url": "https://satvasolutions.com/blog/quickbooks-online-app-using-intuit-developer-portal",
+    "title": "",
+    "quote": "All refresh tokens now have a maximum validity period of five years, enforcing regular token rotation.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "near",
+    "score": 1,
+    "checked_at": "2026-12-05T07:37:15.650Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f12",
+   "by": "field",
+   "text": "Accounting API calls are throttled at 10 requests per second per realm ID and app.",
+   "kind": "limit",
+   "source": {
+    "url": "https://satvasolutions.com/blog/quickbooks-online-app-using-intuit-developer-portal",
+    "title": "",
+    "quote": "Rate limits: Accounting API calls are now throttled at **10 requests per second per realm ID & app**.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:37:15.655Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f13",
+   "by": "setup",
+   "text": "The Intuit Developer Portal console URL is developer.intuit.com where developers create an app.",
+   "kind": "setup",
+   "source": {
+    "url": "https://static.developer.intuit.com/output_html/qbo/docs/develop/authentication-and-authorization/faq.html",
+    "title": "",
+    "quote": "The first step is to create an app on the Intuit Developer Platform.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:37:31.262Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f14",
+   "by": "setup",
+   "text": "HTTP redirect URIs must begin with https and IP addresses are not allowed.",
+   "kind": "setup",
+   "source": {
+    "url": "https://static.developer.intuit.com/output_html/qbo/docs/develop/authentication-and-authorization/faq.html",
+    "title": "",
+    "quote": "The Intuit OAuth 2.0 Server can only redirect to URIs beginning with https .",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:37:31.262Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f15",
+   "by": "setup",
+   "text": "Access tokens expire exactly 60 minutes after issue.",
+   "kind": "limit",
+   "source": {
+    "url": "https://www.finlens.app/guides/quickbooks-online-api-guide",
+    "title": "The QuickBooks Online API guide for developers (2026) | Finlens",
+    "quote": "Access tokens expire exactly 60 minutes after issue.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:37:31.263Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f16",
+   "by": "setup",
+   "text": "Refresh tokens expire 100 days after the last use if unused.",
+   "kind": "limit",
+   "source": {
+    "url": "https://www.finlens.app/guides/quickbooks-online-api-guide",
+    "title": "The QuickBooks Online API guide for developers (2026) | Finlens",
+    "quote": "Refresh tokens expire 100 days after the last use.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:37:31.264Z"
+   },
+   "second": null
+  }
+ ],
+ "probes": [
+  {
+   "id": "p2",
+   "kind": "discovery",
+   "target": "https://appcenter.intuit.com/connect/oauth2/.well-known/openid-configuration",
+   "method": "GET",
+   "at": "2026-12-05T07:36:25.886Z",
+   "status": null,
+   "ok": false,
+   "summary": "No OAuth/OIDC discovery document at the standard well-known paths.",
+   "facts": {},
+   "raw": "301 https://appcenter.intuit.com/connect/oauth2/.well-known/openid-configuration\n301 https://appcenter.intuit.com/connect/oauth2/.well-known/oauth-authorization-server\n403 https://appcenter.intuit.com/.well-known/oauth-authorization-server/connect/oauth2\n403 https://appcenter.intuit.com/.well-known/oauth-authorization-server\n403 https://appcenter.intuit.com/.well-known/openid-configuration"
+  }
+ ],
+ "clocks": [
+  {
+   "route_id": "r1",
+   "first_token": {
+    "hands_on_min": {
+     "min": 15,
+     "max": 25
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 15,
+     "max": 25
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 55,
+     "max": 80
+    },
+    "wait_days": {
+     "min": 42,
+     "max": 180
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 55,
+     "max": 80
+    }
+   },
+   "grounded": 1
+  }
+ ],
+ "corrections": [
+  {
+   "kind": "quote_rejected",
+   "what": "The developer registers an app once in the Intuit Developer Portal to obtain a Client ID and Client Secret for all customers.",
+   "detail": "Attributed to https://satvasolutions.com/blog/quickbooks-online-api-guide.md with the quote “you register an app at developer.intuit.com/app/developer/homepage to get OAuth 2.0 Client ID and Client Secret credentials.”, which is not on that page (63% word overlap). The agent had already been given one chance to fix it, so the claim was dropped."
+  }
+ ],
+ "log": [
+  {
+   "ms": 1,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Checking Composio's managed-auth directory"
+  },
+  {
+   "ms": 2,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Planning the investigation"
+  },
+  {
+   "ms": 2898,
+   "lane": "system",
+   "kind": "note",
+   "text": "Plan: probe 1 auth host, run 6 searches, open 2 known docs pages."
+  },
+  {
+   "ms": 2898,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Probing live endpoints and searching"
+  },
+  {
+   "ms": 2899,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:developer.intuit.com OAuth 2.0 app creation get tokens guide  [intuit.com only]"
+  },
+  {
+   "ms": 2900,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:developer.intuit.com quickbooks api keys redirect uri configuration  [intuit.com only]"
+  },
+  {
+   "ms": 2900,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:developer.intuit.com production app assessment compliance review requirements  [intuit.com only]"
+  },
+  {
+   "ms": 2900,
+   "lane": "approval",
+   "kind": "search",
+   "text": "quickbooks app store review process security requirements data protection"
+  },
+  {
+   "ms": 2901,
+   "lane": "field",
+   "kind": "search",
+   "text": "site:stackoverflow.com quickbooks oauth production token expired refresh token issues"
+  },
+  {
+   "ms": 2901,
+   "lane": "field",
+   "kind": "search",
+   "text": "site:github.com quickbooks api oauth app verification rejection reasons"
+  },
+  {
+   "ms": 3904,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://docs.composio.dev/toolkits/quickbooks.md",
+   "url": "https://docs.composio.dev/toolkits/quickbooks.md",
+   "ok": true
+  },
+  {
+   "ms": 4696,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "No OAuth/OIDC discovery document at the standard well-known paths.",
+   "url": "https://appcenter.intuit.com/connect/oauth2/.well-known/openid-configuration",
+   "ok": false
+  },
+  {
+   "ms": 4697,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f1 appcenter.intuit.com publishes no OAuth discovery document at the standard well-known paths, so endpoints and capabilities have to come from its docs.",
+   "ok": true
+  },
+  {
+   "ms": 10165,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Intuit Developer",
+   "url": "https://developer.intuit.com/app/developer/qbo/docs/go-live",
+   "ok": true
+  },
+  {
+   "ms": 22271,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Intuit Developer",
+   "url": "https://developer.intuit.com/app/developer/qbo/docs/get-started",
+   "ok": true
+  },
+  {
+   "ms": 22272,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Choosing which pages are worth reading"
+  },
+  {
+   "ms": 24747,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Three investigators reading and recording findings"
+  },
+  {
+   "ms": 25633,
+   "lane": "approval",
+   "kind": "read",
+   "text": "https://www.apideck.com/blog/quickbooks-security-review",
+   "url": "https://www.apideck.com/blog/quickbooks-security-review",
+   "ok": true
+  },
+  {
+   "ms": 25663,
+   "lane": "field",
+   "kind": "read",
+   "text": "GitHub - intuit/oauth-jsclient: Intuit's NodeJS OAuth client provides a set of methods to make it easier to work with OAuth2.0 and Open ID · GitHub",
+   "url": "https://github.com/intuit/oauth-jsclient",
+   "ok": true
+  },
+  {
+   "ms": 28474,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Publishing requirements and guidelines · QuickBooks Online",
+   "url": "https://developer.intuit.com/app/developer/qbo/docs/go-live/publish-app/platform-requirements",
+   "ok": true
+  },
+  {
+   "ms": 31095,
+   "lane": "field",
+   "kind": "read",
+   "text": "Refresh token expire in 2 days in quickbook",
+   "url": "https://stackoverflow.com/questions/55337369/refresh-token-expire-in-2-days-in-quickbook",
+   "ok": true
+  },
+  {
+   "ms": 31704,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f2 When you request production credentials, you will be asked to complete a self-assessment questionnaire to help Intuit better understand what your app does and how it meets platform requirements.",
+   "ok": true
+  },
+  {
+   "ms": 31705,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f3 In addition to baseline requirements, apps also need to undergo an annual security assessment to ensure that all apps on the platform continue to keep Intuit customers' data secure.",
+   "ok": true
+  },
+  {
+   "ms": 31706,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f4 Once a QuickBooks Online integration passes 500 connected QuickBooks companies, or is listed on the QuickBooks App Store, Intuit requires an annual QuickBooks security review run by an external vendor.",
+   "ok": true
+  },
+  {
+   "ms": 31706,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f5 Intuit's self-assessment questionnaire takes about 40 minutes to complete once you have the information ready.",
+   "ok": true
+  },
+  {
+   "ms": 31707,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f6 If an app assessment questionnaire is rejected, the app cannot add new QuickBooks connections until Intuit has reviewed its answers.",
+   "ok": true
+  },
+  {
+   "ms": 34117,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f7 Even though the refresh token is valid for 100 days, the value of refresh token can change every 24-26 hour period.",
+   "ok": true
+  },
+  {
+   "ms": 43425,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Intuit Developer",
+   "url": "https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/oauth-2.0",
+   "ok": true
+  },
+  {
+   "ms": 43759,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Intuit Developer",
+   "url": "https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/set-redirect-uri",
+   "ok": true
+  },
+  {
+   "ms": 46117,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Chasing follow-ups and returning rejected quotes"
+  },
+  {
+   "ms": 46117,
+   "lane": "setup",
+   "kind": "search",
+   "text": "Intuit developer account app creation redirect uri scope rules"
+  },
+  {
+   "ms": 46118,
+   "lane": "setup",
+   "kind": "search",
+   "text": "QuickBooks API token lifetime and refresh token expiration"
+  },
+  {
+   "ms": 46118,
+   "lane": "field",
+   "kind": "search",
+   "text": "quickbooks developer oauth app review timeline rejection reasons"
+  },
+  {
+   "ms": 46118,
+   "lane": "field",
+   "kind": "search",
+   "text": "quickbooks developer redirect_uri error mismatch setup"
+  },
+  {
+   "ms": 48166,
+   "lane": "field",
+   "kind": "read",
+   "text": "QuickBooks Redirect URI: Why Localhost Gets Rejected",
+   "url": "https://www.zioadvertising.com/articles/quickbooks-redirect-uri-localhost",
+   "ok": true
+  },
+  {
+   "ms": 48321,
+   "lane": "setup",
+   "kind": "read",
+   "text": "The QuickBooks Online API guide for developers (2026) | Finlens",
+   "url": "https://www.finlens.app/guides/quickbooks-online-api-guide",
+   "ok": true
+  },
+  {
+   "ms": 48869,
+   "lane": "setup",
+   "kind": "read",
+   "text": "GitHub - IntuitDeveloper/oauth2-nodejs: Sample App acting as an OAuth2 client using Intuit APIs · GitHub",
+   "url": "https://github.com/IntuitDeveloper/oauth2-nodejs",
+   "ok": true
+  },
+  {
+   "ms": 49337,
+   "lane": "field",
+   "kind": "read",
+   "text": "https://satvasolutions.com/blog/learn-why-quickbooks-app-was-rejected.md",
+   "url": "https://satvasolutions.com/blog/learn-why-quickbooks-app-was-rejected.md",
+   "ok": true
+  },
+  {
+   "ms": 49523,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://static.developer.intuit.com/output_html/qbo/docs/develop/authentication-and-authorization/faq.html",
+   "url": "https://static.developer.intuit.com/output_html/qbo/docs/develop/authentication-and-authorization/faq.html",
+   "ok": true
+  },
+  {
+   "ms": 49907,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://satvasolutions.com/blog/quickbooks-online-api-guide.md",
+   "url": "https://satvasolutions.com/blog/quickbooks-online-api-guide.md",
+   "ok": true
+  },
+  {
+   "ms": 50251,
+   "lane": "field",
+   "kind": "read",
+   "text": "https://satvasolutions.com/blog/quickbooks-online-app-using-intuit-developer-portal",
+   "url": "https://satvasolutions.com/blog/quickbooks-online-app-using-intuit-developer-portal",
+   "ok": true
+  },
+  {
+   "ms": 51148,
+   "lane": "field",
+   "kind": "read",
+   "text": "https://satvasolutions.com/blog/build-quickbooks-online-app-intuit-developer-guide",
+   "url": "https://satvasolutions.com/blog/build-quickbooks-online-app-intuit-developer-guide",
+   "ok": true
+  },
+  {
+   "ms": 54459,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f8 The real-world timeline for QuickBooks app review is typically 6 weeks to 6+ months, significantly longer than the official estimate.",
+   "ok": true
+  },
+  {
+   "ms": 54460,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f9 QuickBooks rejects http://localhost as a redirect URI for production API keys because Intuit cannot verify ownership of a local address.",
+   "ok": true
+  },
+  {
+   "ms": 54460,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f10 Since January 2026, a mandatory Reconnect URL field is required in app settings for customers to re-authenticate when tokens expire.",
+   "ok": true
+  },
+  {
+   "ms": 54464,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f11 All refresh tokens now have a maximum validity period of five years, enforcing regular token rotation.",
+   "ok": true
+  },
+  {
+   "ms": 54465,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f12 Accounting API calls are throttled at 10 requests per second per realm ID and app.",
+   "ok": true
+  },
+  {
+   "ms": 67102,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Intuit Developer",
+   "url": "https://developer.intuit.com/app/developer/qbo/docs/get-started/create-an-app",
+   "ok": true
+  },
+  {
+   "ms": 70072,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f13 The Intuit Developer Portal console URL is developer.intuit.com where developers create an app.",
+   "ok": true
+  },
+  {
+   "ms": 70073,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f14 HTTP redirect URIs must begin with https and IP addresses are not allowed.",
+   "ok": true
+  },
+  {
+   "ms": 70074,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f15 Access tokens expire exactly 60 minutes after issue.",
+   "ok": true
+  },
+  {
+   "ms": 70075,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f16 Refresh tokens expire 100 days after the last use if unused.",
+   "ok": true
+  },
+  {
+   "ms": 70080,
+   "lane": "setup",
+   "kind": "rejected",
+   "text": "quote not on page (63% overlap): The developer registers an app once in the Intuit Developer Portal to obtain a Client ID and Client Secret for all customers.",
+   "ok": false
+  },
+  {
+   "ms": 70080,
+   "lane": "system",
+   "kind": "stage",
+   "text": "A second checker tries to break the 4 claims that drive time and cost"
+  },
+  {
+   "ms": 72395,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Intuit QuickBooks self-assessment questionnaire completion time"
+  },
+  {
+   "ms": 72396,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "QuickBooks app review process real world timeline weeks months"
+  },
+  {
+   "ms": 72397,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "QuickBooks app assessment questionnaire rejected new connections blocked"
+  },
+  {
+   "ms": 72397,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "QuickBooks OAuth refresh token rotation 24 26 hours 100 days"
+  },
+  {
+   "ms": 75456,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "How long does it take to learn QuickBooks? Two to four weeks, with a catch | Tested AI",
+   "url": "https://testedai.vercel.app/guides/how-long-does-it-take-to-learn-quickbooks",
+   "ok": true
+  },
+  {
+   "ms": 75847,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Steps to complete the Quickbooks Online App Assessment Questionnaire | Accounting Data as a Service™ Help Center",
+   "url": "https://help.railz.ai/en/articles/6395617-steps-to-complete-the-quickbooks-online-app-assessment-questionnaire",
+   "ok": true
+  },
+  {
+   "ms": 75938,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "QuickBooks Online Tokens Failing After 24 Hours in Quickbase Pipelines: A Refresh Pattern That Keeps Working | Top Step",
+   "url": "https://www.topstep.tech/blog/quickbase-pipelines-quickbooks-online-token-refresh",
+   "ok": true
+  },
+  {
+   "ms": 75997,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "How to request Quickbooks Online production access? | Accounting Data as a Service™ Help Center",
+   "url": "https://help.railz.ai/en/articles/6289296-how-to-request-quickbooks-online-production-access",
+   "ok": true
+  },
+  {
+   "ms": 76547,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Solved - PCI compliance, SecurityMetrics, and Intuit Merchant Services | QuickBooks Community",
+   "url": "https://quickbooks.intuit.com/community/banking-4/solved-pci-compliance-securitymetrics-and-intuit-merchant-services-22987",
+   "ok": true
+  },
+  {
+   "ms": 78715,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "https://satvasolutions.com/blog/intuit-app-store-approval-timeline-developer-guide",
+   "url": "https://satvasolutions.com/blog/intuit-app-store-approval-timeline-developer-guide",
+   "ok": true
+  },
+  {
+   "ms": 92582,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Intuit Developer Support",
+   "url": "https://help.developer.intuit.com/s/article/Important-information-about-apps-blocked-from-making-new-connections",
+   "ok": true
+  },
+  {
+   "ms": 92920,
+   "lane": "skeptic",
+   "kind": "note",
+   "text": "gemini-4-hydrogen did not answer (Daily free-tier quota for gemini-4-hydrogen is used up. It resets at midnight Pacific; or ). Trying the next model."
+  },
+  {
+   "ms": 96330,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f5 confirmed: Intuit official guidance indicates the assessment takes 30-40 minutes to complete once information is ready."
+  },
+  {
+   "ms": 96332,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f8 confirmed: Developer experiences report real-world approval timelines ranging from 6 weeks to 6+ months."
+  },
+  {
+   "ms": 96332,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f6 unconfirmed: None of the provided pages mention that rejected app assessment questionnaires block an app from adding new QuickBooks connections."
+  },
+  {
+   "ms": 96333,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f7 confirmed: While the refresh token is valid for 100 days, Intuit rotates and returns a new refresh token after about 24 to 26 hours."
+  },
+  {
+   "ms": 96333,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Writing the guide from the findings"
+  },
+  {
+   "ms": 159735,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Assembling: evidence tiers, clocks, corrections"
+  }
+ ]
+}

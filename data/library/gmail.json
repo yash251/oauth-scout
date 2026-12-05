@@ -1,0 +1,1615 @@
+{
+ "app_name": "Gmail",
+ "website": "https://console.cloud.google.com/",
+ "one_liner": "A Google OAuth 2.0 client created in the Google Cloud Console under the Google Auth Platform.",
+ "supports_oauth": "yes",
+ "archetype": "scope_review",
+ "headline": "First working token takes 30 to 60 minutes in Testing mode, but public production access takes 6 weeks to several months plus an annual $499-$1,000 security assessment for restricted Gmail scopes. You can ship today on Composio's managed GMAIL OAuth app and swap in your own client later.",
+ "who_sets_up": "you_once",
+ "who_sets_up_note": "You register one OAuth client in your Google Cloud project and plug the client ID and secret into Composio for all your end users.",
+ "agent_ceiling": "drafts_only",
+ "agent_summary": "An agent can draft your app description, scope justifications, and redirect URI configuration, but cannot create the client because Google does not support dynamic client registration. You must log into the Google Cloud Console, configure the Google Auth Platform, download the client secret, and submit for verification.",
+ "biggest_risk": "Requesting restricted scopes (such as gmail.modify or gmail.metadata) triggers a 6-week to multi-month Google review and an annual CASA Tier 2 security assessment costing $499-$1,000.",
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Create Google Cloud project and enable Gmail API",
+   "actor": "you",
+   "detail": "Sign in to the Google Cloud Console and select an existing project or create a new one to own the OAuth app. Navigate to APIs & Services, search for Gmail API, and click Enable.",
+   "hands_on_minutes": {
+    "min": 5,
+    "max": 15
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f6",
+    "f7"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s2",
+   "title": "Configure Google Auth Platform branding and audience",
+   "actor": "you",
+   "detail": "Open the Google Auth Platform in the Google Cloud Console and complete the Branding and Audience pages. Set the user type to External, add up to 100 test users if starting in Testing mode, and provide a publicly accessible home page, terms of service, and privacy policy on a verified domain you own.",
+   "hands_on_minutes": {
+    "min": 15,
+    "max": 30
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "An agent can draft your app functionality description and verify that your home page, privacy policy, and terms of service links are ready.",
+   "artifact": {
+    "title": "Google Auth Platform Branding Checklist",
+    "format": "text",
+    "body": "App name: <YOUR_APP_NAME> | Support email: <YOUR_SUPPORT_EMAIL> | App home page: https://<YOUR_VERIFIED_DOMAIN>/ | Privacy policy: https://<YOUR_VERIFIED_DOMAIN>/privacy | Terms of service: https://<YOUR_VERIFIED_DOMAIN>/terms | Authorized domain: <YOUR_VERIFIED_DOMAIN>"
+   },
+   "blockers": [
+    {
+     "symptom": "Unverified app warning screen and 100-user cap",
+     "fix": "Ensure your home page, privacy policy, and terms of service are hosted on a verified domain under your ownership before submitting for verification."
+    }
+   ],
+   "finding_ids": [
+    "f11",
+    "f12",
+    "f16",
+    "f22"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s3",
+   "title": "Create OAuth client ID and copy secret",
+   "actor": "you",
+   "detail": "Go to the Clients page in the Google Auth Platform and create a Web application OAuth 2.0 client ID. Add https://backend.composio.dev/api/v3/toolkits/auth/callback as an authorized redirect URI, then copy and store the client secret immediately because it can only be viewed once at creation.",
+   "hands_on_minutes": {
+    "min": 5,
+    "max": 10
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "An agent can provide the exact redirect URI and OAuth endpoint configuration to paste into the console.",
+   "artifact": {
+    "title": "OAuth Client Configuration",
+    "format": "json",
+    "body": "{\"redirect_uri\": \"https://backend.composio.dev/api/v3/toolkits/auth/callback\", \"authorization_endpoint\": \"https://accounts.google.com/o/oauth2/v2/auth\", \"token_endpoint\": \"https://oauth2.googleapis.com/token\", \"pkce_method\": \"S256\"}"
+   },
+   "blockers": [
+    {
+     "symptom": "Client secret lost after closing the creation dialog",
+     "fix": "Google only displays the full client secret once at creation; generate a new secret in the Clients page if lost."
+    }
+   ],
+   "finding_ids": [
+    "f1",
+    "f2",
+    "f4",
+    "f9",
+    "f17"
+   ],
+   "milestone": "first_token"
+  },
+  {
+   "id": "s4",
+   "title": "Prepare scope justification and verification materials",
+   "actor": "you",
+   "detail": "In the Data Access page of the Google Auth Platform, select the exact Gmail scopes your agent needs (for example, gmail.send for sensitive-only or gmail.modify/gmail.metadata for restricted). Prepare written justifications explaining why each scope is required for your user-facing features.",
+   "hands_on_minutes": {
+    "min": 30,
+    "max": 90
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "An agent can draft the scope justification text tailored to your product's Gmail workflows.",
+   "artifact": {
+    "title": "Gmail Scope Justification Template",
+    "format": "text",
+    "body": "App: <YOUR_APP_NAME>. Requested scopes: <LIST_GMAIL_SCOPES>. Justification: <YOUR_APP_NAME> is an AI agent product that acts on the user's behalf. Users explicitly connect their Gmail account to allow the agent to <DESCRIBE_SPECIFIC_ACTIONS_SUCH_AS_DRAFTING_OR_READING_EMAILS>. Data is only accessed when triggered by the user and is not sold or used for advertising."
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f10",
+    "f16",
+    "f19",
+    "f20",
+    "f21"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s5",
+   "title": "Submit app for Google OAuth verification",
+   "actor": "you",
+   "detail": "Open the Verification Center in the Google Auth Platform, attach your scope justifications and domain verification details, and submit your app for review.",
+   "hands_on_minutes": {
+    "min": 15,
+    "max": 30
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f10",
+    "f16",
+    "f19",
+    "f20"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s6",
+   "title": "Wait for Google sensitive scope review",
+   "actor": "provider",
+   "detail": "Google reviews your branding, domain ownership, and sensitive scope justifications. Google states that verification may take several months depending on data sensitivity.",
+   "hands_on_minutes": {
+    "min": 0,
+    "max": 0
+   },
+   "wait_days": {
+    "min": 14,
+    "max": 60
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f13",
+    "f19"
+   ],
+   "milestone": "production"
+  },
+  {
+   "id": "s7",
+   "title": "Wait for Google restricted scope review",
+   "actor": "provider",
+   "detail": "Google reviews your restricted scope request (such as gmail.modify or gmail.metadata). Google's FAQ puts restricted verification at roughly 6 weeks, though official documentation notes it may take several months depending on sensitivity.",
+   "hands_on_minutes": {
+    "min": 0,
+    "max": 0
+   },
+   "wait_days": {
+    "min": 42,
+    "max": 90
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f13",
+    "f20",
+    "f24"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s8",
+   "title": "Complete CASA Tier 2 security assessment",
+   "actor": "you",
+   "detail": "Because your app transmits or stores restricted-scope Gmail data on servers, complete a Cloud Application Security Assessment (CASA) Tier 2 self-serve automated scan through a Google-approved lab. This assessment must be repeated every 12 months.",
+   "hands_on_minutes": {
+    "min": 120,
+    "max": 360
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 499,
+    "max": 1000,
+    "note": "per year (CASA Tier 2 self-serve automated scanning lab fee, required annually for restricted scopes)"
+   },
+   "estimate_basis": "reported",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f20",
+    "f21",
+    "f24",
+    "f25"
+   ],
+   "milestone": "production"
+  }
+ ],
+ "routes": [
+  {
+   "id": "r1",
+   "label": "Public app, restricted scopes",
+   "when": "Choose this if your agent reads, modifies, or manages Gmail messages (for example gmail.modify or gmail.metadata) for external users.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s7",
+    "s8"
+   ],
+   "is_default": true,
+   "outcome": "Verified production OAuth app for unlimited external users, subject to annual CASA Tier 2 re-assessment."
+  },
+  {
+   "id": "r2",
+   "label": "Public app, sensitive scopes only",
+   "when": "Choose this if your agent only sends emails (gmail.send) and does not request any restricted Gmail scopes.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6"
+   ],
+   "is_default": false,
+   "outcome": "Verified production OAuth app for unlimited external users without a third-party security assessment."
+  },
+  {
+   "id": "r3",
+   "label": "Testing mode (up to 100 users)",
+   "when": "Choose this for internal testing or early prototypes before submitting for Google verification.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "is_default": false,
+   "outcome": "Working OAuth client capped at 100 manually listed test users, with refresh tokens expiring every 7 days."
+  }
+ ],
+ "nuances": [
+  {
+   "title": "7-day refresh token expiry in Testing mode",
+   "detail": "External apps in Testing mode issue refresh tokens that expire after 7 days, requiring users to re-authenticate weekly until the app is published and verified.",
+   "finding_ids": [
+    "f23"
+   ]
+  },
+  {
+   "title": "100 refresh tokens per account limit",
+   "detail": "Google enforces a limit of 100 refresh tokens per Google Account per OAuth 2.0 client ID.",
+   "finding_ids": [
+    "f8"
+   ]
+  },
+  {
+   "title": "Inactive OAuth clients are deleted after 6 months",
+   "detail": "Google reserves the right to automatically delete any OAuth client that remains unused for 6 months.",
+   "finding_ids": [
+    "f18"
+   ]
+  },
+  {
+   "title": "Scope changes can trigger unverified warnings",
+   "detail": "Although Google states your last approved consent screen remains in use during scope reverification, developers have reported the app temporarily showing as unverified to end users.",
+   "finding_ids": [
+    "f14",
+    "f15"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "What is the exact calendar wait time for sensitive-only Gmail scope verification?",
+   "why_it_matters": "Official docs state verification can take several months depending on sensitivity, but do not separate sensitive-only timelines from restricted timelines.",
+   "how_to_find_out": "Submit the app in the Google Auth Platform Verification Center and monitor reviewer response times."
+  },
+  {
+   "question": "What specific step-by-step questionnaire items are required for the CASA Tier 2 assessment?",
+   "why_it_matters": "Knowing the exact security controls upfront prevents delays during the annual lab scan.",
+   "how_to_find_out": "Review the CASA Tier 2 assessment requirements on the Google-approved assessor portal before starting the scan."
+  }
+ ],
+ "slug": "gmail",
+ "query": "Gmail",
+ "origin": "library",
+ "generated_at": "2026-12-05T07:19:21.367Z",
+ "model": "gemini-3.5-flash-lite + gemini-4-hydrogen",
+ "run": {
+  "duration_ms": 68870,
+  "searches": 13,
+  "pages_read": 21,
+  "probes": 2,
+  "input_tokens": 52998,
+  "output_tokens": 8372,
+  "rejected_quotes": 0,
+  "model_calls": 11,
+  "search_backend": "tavily"
+ },
+ "composio": {
+  "status": "managed",
+  "slug": "GMAIL",
+  "name": "Gmail",
+  "toolkit_url": "https://docs.composio.dev/toolkits/gmail",
+  "related": []
+ },
+ "findings": [
+  {
+   "id": "f1",
+   "by": "setup",
+   "text": "accounts.google.com serves a live OAuth discovery document. Authorization endpoint: https://accounts.google.com/o/oauth2/v2/auth. Token endpoint: https://oauth2.googleapis.com/token.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p1",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:18:15.316Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f2",
+   "by": "setup",
+   "text": "accounts.google.com advertises PKCE with S256.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p1",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:18:15.316Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f3",
+   "by": "setup",
+   "text": "accounts.google.com advertises these grant types: authorization_code, refresh_token, urn:ietf:params:oauth:grant-type:device_code, urn:ietf:params:oauth:grant-type:jwt-bearer.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p1",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:18:15.316Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f4",
+   "by": "setup",
+   "text": "accounts.google.com advertises no dynamic client registration endpoint, so an OAuth client cannot be created through the OAuth protocol itself.",
+   "kind": "automation",
+   "source": null,
+   "probe_id": "p1",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:18:15.316Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f5",
+   "by": "setup",
+   "text": "Both OAuth endpoints for accounts.google.com are live: they answered deliberately invalid requests with HTTP 302 (authorize) and HTTP 400 (token).",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:18:15.316Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f6",
+   "by": "setup",
+   "text": "Open the Google Cloud console and select the project that will own the OAuth app, or create one.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.composio.dev/toolkits/gmail.md",
+    "title": "",
+    "quote": "Open the Google Cloud console and select the project that will own the OAuth app, or create one.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:22.620Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f7",
+   "by": "setup",
+   "text": "Go to APIs & Services, search for Gmail API, and click Enable.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.composio.dev/toolkits/gmail.md",
+    "title": "",
+    "quote": "Go to APIs & Services → Library, search for Gmail API, and click Enable.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "near",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:22.626Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f8",
+   "by": "setup",
+   "text": "There is currently a limit of 100 refresh tokens per Google Account per OAuth 2.0 client ID.",
+   "kind": "limit",
+   "source": {
+    "url": "https://developers.google.com/identity/protocols/oauth2",
+    "title": "Using OAuth 2.0 to Access Google APIs | Authorization | Google for Developers",
+    "quote": "There is currently a limit of 100 refresh tokens per Google Account per OAuth 2.0 client ID.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:22.648Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f9",
+   "by": "setup",
+   "text": "Server-side apps must specify authorized redirect URIs to which the OAuth 2.0 server can send responses.",
+   "kind": "setup",
+   "source": {
+    "url": "https://developers.google.com/workspace/guides/create-credentials",
+    "title": "Create access credentials | Google Workspace | Google for Developers",
+    "quote": "Server-side apps (Java, Python, and more) –Under Authorized redirect URIs , click Add URI . Then, enter an endpoint URI to which the OAuth 2.0 server can send responses.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:22.649Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f10",
+   "by": "approval",
+   "text": "An unverified app is an app or Apps Script that requests a sensitive or restricted OAuth scope, but hasn't gone through the Google verification process.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://support.google.com/cloud/answer/7454865",
+    "title": "Unverified apps - Google Cloud Platform Console Help",
+    "quote": "An unverified app is an app or Apps Script that requests a sensitive or restricted scope, but hasn't gone through the Google verification process.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "near",
+    "score": 0.86,
+    "checked_at": "2026-12-05T07:18:25.126Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f11",
+   "by": "approval",
+   "text": "If your app remains unverified, the unverified app screen will be displayed before the consent screen, and your app will be limited to 100 new users until it is verified.",
+   "kind": "limit",
+   "source": {
+    "url": "https://support.google.com/cloud/answer/7454865",
+    "title": "Unverified apps - Google Cloud Platform Console Help",
+    "quote": "If your app remains unverified, the unverified app screen will be displayed before the consent screen, and your app will be limited to 100 new users until it is verified.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:25.131Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f12",
+   "by": "approval",
+   "text": "Every production app that uses OAuth 2.0 must have a publicly accessible home page including a description of the app's functionality, links to terms of service, and a privacy policy on a verified domain under your ownership.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developers.google.com/identity/protocols/oauth2/policies",
+    "title": "OAuth 2.0 Policies | Google for Developers",
+    "quote": "Every production app that uses OAuth 2.0 must have a publicly accessible home page. The homepage must include a description of the app's functionality, as well as links to terms of service and a privacy policy. The homepage must exist on a verified domain under your ownership.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:25.132Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f13",
+   "by": "approval",
+   "text": "Depending on the sensitivity of the data being requested, verification might require several months for the app to complete.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://support.google.com/cloud/answer/7454865",
+    "title": "Unverified apps - Google Cloud Platform Console Help",
+    "quote": "Depending on the sensitivity of the data being requested, verification might require several months for the app to complete.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:25.133Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "An independent Google API verification service page confirms that verification might require several months depending on data sensitivity.",
+    "url": "https://singhamandeep.com/google-drive-api-restricted-scope-verification",
+    "quote": "Google's Unverified apps page adds that, depending on the sensitivity of the data requested, verification might require several months (see Unverified apps ).",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f14",
+   "by": "field",
+   "text": "When an approved Google OAuth app is resubmitted for verification due to scope changes, the console displays the text Your consent screen is being reverified. This may take up to several weeks. Your last approved consent screen is still in use.",
+   "kind": "gotcha",
+   "source": {
+    "url": "https://stackoverflow.com/questions/55192259/what-to-do-when-an-app-in-production-becomes-unverified-unexpectedly",
+    "title": "What to do when an app in production becomes unverified unexpectedly?",
+    "quote": "Your consent screen is being reverified. This may take up to several weeks. Your last approved consent screen is still in use.",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:29.922Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f15",
+   "by": "field",
+   "text": "During scope reverification, developers have experienced issues where the app incorrectly shows as unverified to end users despite documentation stating the last approved consent screen remains in use.",
+   "kind": "gotcha",
+   "source": {
+    "url": "https://stackoverflow.com/questions/55192259/what-to-do-when-an-app-in-production-becomes-unverified-unexpectedly",
+    "title": "What to do when an app in production becomes unverified unexpectedly?",
+    "quote": "Verification status Being re-verified (Last approved consent screen is still in use)",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:29.923Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f16",
+   "by": "setup",
+   "text": "The OAuth consent screen in the Google Cloud console is now named the Google Auth Platform and is split across six pages: Overview, Branding, Audience, Clients, Data Access, and Verification Center.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.unified.to/skills/google-cloud-console-oauth/SKILL.md",
+    "title": "",
+    "quote": "The OAuth consent screen is now the 'Google Auth Platform.' The console menu item is Google Auth Platform, split across six pages: Overview, Branding, Audience, Clients, Data Access, and Verification Center.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "near",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:34.704Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f17",
+   "by": "setup",
+   "text": "Full Google OAuth client secrets can be viewed and downloaded only once, at creation.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.unified.to/skills/google-cloud-console-oauth/SKILL.md",
+    "title": "",
+    "quote": "The full secret can be viewed and downloaded only once, at creation; afterwards the console shows the last four characters for identification only.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "near",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:34.706Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f18",
+   "by": "setup",
+   "text": "An unused Google OAuth client for six months is deleted automatically.",
+   "kind": "limit",
+   "source": {
+    "url": "https://docs.unified.to/skills/google-cloud-console-oauth/SKILL.md",
+    "title": "",
+    "quote": "A client unused for six months is deleted automatically.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:34.708Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Google's official OAuth 2.0 Policies page confirms that Google reserves the right to delete OAuth clients inactive for at least 6 months.",
+    "url": "https://developers.google.com/identity/protocols/oauth2/policies",
+    "quote": "Google reserves the right to delete unused OAuth clients if the client is inactive for at least 6 months.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f19",
+   "by": "field",
+   "text": "Sensitive scopes like gmail.send require Google's sensitive scope verification unless an exception applies, but they do not require a third-party security assessment.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://oneuptime.com/blog/post/2026-02-17-how-to-configure-oauth-consent-screen-and-api-scopes-for-least-privilege-in-gcp/view",
+    "title": "How to Configure OAuth Consent Screen and API Scopes for Least Privilege in GCP",
+    "quote": "Sensitive scopes (like gmail.send ) require Google's sensitive scope verification unless an exception applies, but they don't require a third-party security assessment.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:36.092Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f20",
+   "by": "field",
+   "text": "Restricted scopes like gmail.metadata or gmail.modify require restricted scope verification and can require a security assessment if your app stores or transmits restricted-scope data on servers.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://oneuptime.com/blog/post/2026-02-17-how-to-configure-oauth-consent-screen-and-api-scopes-for-least-privilege-in-gcp/view",
+    "title": "How to Configure OAuth Consent Screen and API Scopes for Least Privilege in GCP",
+    "quote": "Restricted scopes (like gmail.metadata , gmail.modify , or full Drive access) require restricted scope verification and can require a security assessment if your app stores or transmits restricted-scope data on servers.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:36.093Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f21",
+   "by": "approval",
+   "text": "Restricted scopes need restricted-scope verification, and if the data can reach a server, a security assessment on top.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://www.agenticfabriq.com/blog/google-oauth-verification-casa",
+    "title": "Google OAuth Verification and CASA for AI Apps — Agentic Fabriq",
+    "quote": "Restricted scopes need restricted-scope verification, and if the data can reach a server, a security assessment on top.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:44.384Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f22",
+   "by": "approval",
+   "text": "An External app in Testing mode can have up to 100 test users, listed by hand on the consent screen.",
+   "kind": "limit",
+   "source": {
+    "url": "https://www.agenticfabriq.com/blog/google-oauth-verification-casa",
+    "title": "Google OAuth Verification and CASA for AI Apps — Agentic Fabriq",
+    "quote": "An External app in Testing mode can have up to 100 test users, listed by hand on the consent screen.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:44.385Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f23",
+   "by": "approval",
+   "text": "Google's OAuth documentation says the refresh token issued to a Testing-mode External project expires in 7 days.",
+   "kind": "limit",
+   "source": {
+    "url": "https://www.agenticfabriq.com/blog/google-oauth-verification-casa",
+    "title": "Google OAuth Verification and CASA for AI Apps — Agentic Fabriq",
+    "quote": "Google's OAuth documentation says the refresh token issued to a Testing-mode External project expires in 7 days.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:44.386Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f24",
+   "by": "approval",
+   "text": "Google's own FAQ puts restricted verification at roughly six weeks, and the assessment has to be redone every 12 months.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://www.agenticfabriq.com/blog/google-oauth-verification-casa",
+    "title": "Google OAuth Verification and CASA for AI Apps — Agentic Fabriq",
+    "quote": "Google's own FAQ puts restricted verification at roughly six weeks, and the assessment has to be redone every 12 months.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:44.386Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "An independent guide confirms Google Cloud's verification FAQ puts restricted scopes at 6 weeks and requires an annual security assessment.",
+    "url": "https://www.pyas.io/guides/google-oauth-verification-calendar",
+    "quote": "10 business days (brand verification 2 to 3, restricted scopes 6 weeks)",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f25",
+   "by": "approval",
+   "text": "In 2026 Google offers a self-serve CASA Tier 2 path via approved labs, typically costing $540-$1,000 in lab fees for automated scanning.",
+   "kind": "cost",
+   "source": {
+    "url": "https://www.unipile.com/integrating-google-oauth-2-0-user-authentication-into-your-app",
+    "title": "Google OAuth Verification & Gmail API Credentials (2026) – Unipile",
+    "quote": "In 2026 Google offers a self-serve CASA Tier 2 path via approved labs, typically costing $540-$1,000 (lab fees for automated scanning).",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:18:44.387Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "An independent CASA assessor pricing page confirms self-serve CASA AL1 (Tier 2) automated scanning tiers range from $499 to $999 in 2026.",
+    "url": "https://www.secusy.ai/blog/google-casa-assessment-cost",
+    "quote": "A Google CASA assessment at Secusy costs $499, $599, $999 (Express), or $3,000 (Fully Managed) for AL1 (Tier 2), and $2,999 for AL2 (Tier 3), per application / OAuth Client ID, excluding taxes.",
+    "quote_ok": true
+   }
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "kind": "discovery",
+   "target": "https://accounts.google.com/.well-known/oauth-authorization-server",
+   "method": "GET",
+   "at": "2026-12-05T07:18:15.133Z",
+   "status": 200,
+   "ok": true,
+   "summary": "Discovery document found for accounts.google.com.",
+   "facts": {
+    "authorization_endpoint": "https://accounts.google.com/o/oauth2/v2/auth",
+    "token_endpoint": "https://oauth2.googleapis.com/token",
+    "pkce": "plain, S256",
+    "grant_types": "authorization_code, refresh_token, urn:ietf:params:oauth:grant-type:device_code, urn:ietf:params:oauth:grant-type:jwt-bearer",
+    "token_auth_methods": "client_secret_post, client_secret_basic",
+    "registration_endpoint": "none",
+    "scopes_listed": "3 (openid, email, profile)",
+    "device_flow": "advertised"
+   },
+   "raw": "{\n \"issuer\": \"https://accounts.google.com\",\n \"authorization_endpoint\": \"https://accounts.google.com/o/oauth2/v2/auth\",\n \"device_authorization_endpoint\": \"https://oauth2.googleapis.com/device/code\",\n \"token_endpoint\": \"https://oauth2.googleapis.com/token\",\n \"userinfo_endpoint\": \"https://openidconnect.googleapis.com/v1/userinfo\",\n \"revocation_endpoint\": \"https://oauth2.googleapis.com/revoke\",\n \"jwks_uri\": \"https://www.googleapis.com/oauth2/v3/certs\",\n \"response_types_supported\": [\n  \"code\",\n  \"token\",\n  \"id_token\",\n  \"code token\",\n  \"code id_token\",\n  \"token id_token\",\n  \"code token id_token\",\n  \"none\"\n ],\n \"subject_types_supported\": [\n  \"public\"\n ],\n \"id_token_signing_alg_values_supported\": [\n  \"RS256\"\n ],\n \"token_endpoint_auth_methods_supported\": [\n  \"client_secret_post\",\n  \"client_secret_basic\"\n ],\n \"claims_supported\": [\n  \"aud\",\n  \"email\",\n  \"email_verified\",\n  \"exp\",\n  \"family_name\",\n  \"given_name\",\n  \"iat\",\n  \"iss\",\n  \"name\",\n  \"picture\",\n  \"sub\"\n ],\n \"code_challenge_methods_supported\": [\n  \"plain\",\n  \"S256\"\n ],\n \"grant_types_supported\": [\n  \"authorization_code\",\n  \"refresh_token\",\n  \"urn:ietf:params:oauth:grant-type:device_code\",\n  \"urn:ietf:params:oauth:grant-type:jwt-bearer\"\n ],\n \"service_documentation\": \"https://developers.google.com/identity/protocols/oauth2\",\n \"response_modes_supported\": [\n  \"query\",\n  \"fragment\",\n  \"form_post\"\n ],\n \"authorization_response_iss_parameter_supported\": true,\n \"op_policy_uri\": \"https://developers.google.com/terms/api-services-user-data-policy\",\n \"op_tos_uri\": \"https://developers.google.com/terms\",\n \"scopes_supported\": [\n  \"openid\",\n  \"email\",\n  \"profile\"\n ]\n}"
+  },
+  {
+   "id": "p2",
+   "kind": "endpoint",
+   "target": "https://accounts.google.com/o/oauth2/v2/auth",
+   "method": "GET",
+   "at": "2026-12-05T07:18:15.316Z",
+   "status": 302,
+   "ok": true,
+   "summary": "Authorize endpoint answered HTTP 302; token endpoint answered HTTP 400 (invalid_request) to deliberately invalid requests.",
+   "facts": {
+    "authorize_status": "302",
+    "token_status": "400",
+    "token_error": "invalid_request"
+   },
+   "raw": "{ \"error\": \"invalid_request\", \"error_description\": \"Missing required parameter: code\" }"
+  }
+ ],
+ "clocks": [
+  {
+   "route_id": "r1",
+   "first_token": {
+    "hands_on_min": {
+     "min": 25,
+     "max": 55
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 25,
+     "max": 55
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 190,
+     "max": 535
+    },
+    "wait_days": {
+     "min": 42,
+     "max": 90
+    },
+    "cost_usd": {
+     "min": 499,
+     "max": 1000
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 190,
+     "max": 535
+    }
+   },
+   "grounded": 0.2857142857142857
+  },
+  {
+   "route_id": "r2",
+   "first_token": {
+    "hands_on_min": {
+     "min": 25,
+     "max": 55
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 25,
+     "max": 55
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 70,
+     "max": 175
+    },
+    "wait_days": {
+     "min": 14,
+     "max": 60
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 70,
+     "max": 175
+    }
+   },
+   "grounded": 0
+  },
+  {
+   "route_id": "r3",
+   "first_token": {
+    "hands_on_min": {
+     "min": 25,
+     "max": 55
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 25,
+     "max": 55
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 25,
+     "max": 55
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 25,
+     "max": 55
+    }
+   },
+   "grounded": 0
+  }
+ ],
+ "corrections": [],
+ "log": [
+  {
+   "ms": 1,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Checking Composio's managed-auth directory"
+  },
+  {
+   "ms": 2,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Planning the investigation"
+  },
+  {
+   "ms": 2413,
+   "lane": "system",
+   "kind": "note",
+   "text": "Plan: probe 1 auth host, run 6 searches, open 2 known docs pages."
+  },
+  {
+   "ms": 2413,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Probing live endpoints and searching"
+  },
+  {
+   "ms": 2414,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:developers.google.com/identity/protocols/oauth2/web-server how to create credentials client ID  [google.com, googleapis.com only]"
+  },
+  {
+   "ms": 2414,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:developers.google.com/gmail/api/quickstart/python authorize  [google.com, googleapis.com only]"
+  },
+  {
+   "ms": 2414,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:support.google.com/cloud/answer/1346077 unverified app warning OAuth verification process  [google.com, googleapis.com only]"
+  },
+  {
+   "ms": 2415,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:developers.google.com/identity/protocols/oauth2/policies OAuth app verification scopes sensitive restricted"
+  },
+  {
+   "ms": 2415,
+   "lane": "field",
+   "kind": "search",
+   "text": "Google OAuth verification process nightmare approval time site:reddit.com/r/googlecloud"
+  },
+  {
+   "ms": 2415,
+   "lane": "field",
+   "kind": "search",
+   "text": "Gmail API OAuth unverified app warning bypass for internal users site:stackoverflow.com"
+  },
+  {
+   "ms": 2819,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Discovery document found for accounts.google.com.",
+   "url": "https://accounts.google.com/.well-known/oauth-authorization-server",
+   "ok": true
+  },
+  {
+   "ms": 2819,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Authorize endpoint answered HTTP 302; token endpoint answered HTTP 400 (invalid_request) to deliberately invalid requests.",
+   "url": "https://accounts.google.com/o/oauth2/v2/auth",
+   "ok": true
+  },
+  {
+   "ms": 2819,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f1 accounts.google.com serves a live OAuth discovery document. Authorization endpoint: https://accounts.google.com/o/oauth2/v2/auth. Token endpoint: https://oauth2.googleapis.com/token.",
+   "ok": true
+  },
+  {
+   "ms": 2819,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f2 accounts.google.com advertises PKCE with S256.",
+   "ok": true
+  },
+  {
+   "ms": 2819,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f3 accounts.google.com advertises these grant types: authorization_code, refresh_token, urn:ietf:params:oauth:grant-type:device_code, urn:ietf:params:oauth:grant-type:jwt-bearer.",
+   "ok": true
+  },
+  {
+   "ms": 2819,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f4 accounts.google.com advertises no dynamic client registration endpoint, so an OAuth client cannot be created through the OAuth protocol itself.",
+   "ok": true
+  },
+  {
+   "ms": 2819,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f5 Both OAuth endpoints for accounts.google.com are live: they answered deliberately invalid requests with HTTP 302 (authorize) and HTTP 400 (token).",
+   "ok": true
+  },
+  {
+   "ms": 3011,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://docs.composio.dev/toolkits/gmail.md",
+   "url": "https://docs.composio.dev/toolkits/gmail.md",
+   "ok": true
+  },
+  {
+   "ms": 3317,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Using OAuth 2.0 to Access Google APIs | Authorization | Google for Developers",
+   "url": "https://developers.google.com/identity/protocols/oauth2",
+   "ok": true
+  },
+  {
+   "ms": 3427,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Unverified apps - Google Cloud Platform Console Help",
+   "url": "https://support.google.com/cloud/answer/7454865",
+   "ok": true
+  },
+  {
+   "ms": 4415,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Choosing which pages are worth reading"
+  },
+  {
+   "ms": 6979,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Three investigators reading and recording findings"
+  },
+  {
+   "ms": 7556,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Create access credentials | Google Workspace | Google for Developers",
+   "url": "https://developers.google.com/workspace/guides/create-credentials",
+   "ok": true
+  },
+  {
+   "ms": 7567,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Setting up OAuth 2.0 - API Console Help",
+   "url": "https://support.google.com/googleapi/answer/6158849?hl=en",
+   "ok": true
+  },
+  {
+   "ms": 7653,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Unverified apps - Google Cloud Platform Console Help",
+   "url": "https://support.google.com/cloud/answer/7454865?hl=en",
+   "ok": true
+  },
+  {
+   "ms": 7730,
+   "lane": "approval",
+   "kind": "read",
+   "text": "OAuth 2.0 Policies | Google for Developers",
+   "url": "https://developers.google.com/identity/protocols/oauth2/policies",
+   "ok": true
+  },
+  {
+   "ms": 8468,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Descripción general del estado de la app de OAuth | App verification to use Google Authorization APIs | Google for Developers",
+   "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview",
+   "ok": true
+  },
+  {
+   "ms": 8820,
+   "lane": "field",
+   "kind": "read",
+   "text": "URL Source: https://www.reddit.com/r/googlecloud/comments/1moptdt/got_google_oauth_verified_in_3_weeks_with",
+   "url": "https://www.reddit.com/r/googlecloud/comments/1moptdt/got_google_oauth_verified_in_3_weeks_with",
+   "ok": true
+  },
+  {
+   "ms": 10128,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f6 Open the Google Cloud console and select the project that will own the OAuth app, or create one.",
+   "ok": true
+  },
+  {
+   "ms": 10151,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f7 Go to APIs & Services, search for Gmail API, and click Enable.",
+   "ok": true
+  },
+  {
+   "ms": 10152,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f8 There is currently a limit of 100 refresh tokens per Google Account per OAuth 2.0 client ID.",
+   "ok": true
+  },
+  {
+   "ms": 10152,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f9 Server-side apps must specify authorized redirect URIs to which the OAuth 2.0 server can send responses.",
+   "ok": true
+  },
+  {
+   "ms": 12634,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f10 An unverified app is an app or Apps Script that requests a sensitive or restricted OAuth scope, but hasn't gone through the Google verification process.",
+   "ok": true
+  },
+  {
+   "ms": 12635,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f11 If your app remains unverified, the unverified app screen will be displayed before the consent screen, and your app will be limited to 100 new users until it is verified.",
+   "ok": true
+  },
+  {
+   "ms": 12636,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f12 Every production app that uses OAuth 2.0 must have a publicly accessible home page including a description of the app's functionality, links to terms of service, and a privacy policy on a verified domain under your ownership.",
+   "ok": true
+  },
+  {
+   "ms": 12636,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f13 Depending on the sensitivity of the data being requested, verification might require several months for the app to complete.",
+   "ok": true
+  },
+  {
+   "ms": 14271,
+   "lane": "field",
+   "kind": "read",
+   "text": "What to do when an app in production becomes unverified unexpectedly?",
+   "url": "https://stackoverflow.com/questions/55192259/what-to-do-when-an-app-in-production-becomes-unverified-unexpectedly",
+   "ok": true
+  },
+  {
+   "ms": 17426,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f14 When an approved Google OAuth app is resubmitted for verification due to scope changes, the console displays the text Your consent screen is being reverified. This may take up to several weeks. Your last approved consent screen is still in use.",
+   "ok": true
+  },
+  {
+   "ms": 17427,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f15 During scope reverification, developers have experienced issues where the app incorrectly shows as unverified to end users despite documentation stating the last approved consent screen remains in use.",
+   "ok": true
+  },
+  {
+   "ms": 17427,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Chasing follow-ups and returning rejected quotes"
+  },
+  {
+   "ms": 17427,
+   "lane": "setup",
+   "kind": "search",
+   "text": "Google Cloud console create OAuth client id redirect uri rules"
+  },
+  {
+   "ms": 17428,
+   "lane": "approval",
+   "kind": "search",
+   "text": "Google OAuth API verification FAQ cost review fees"
+  },
+  {
+   "ms": 17428,
+   "lane": "field",
+   "kind": "search",
+   "text": "google api oauth consent screen verification requirements gmail scopes"
+  },
+  {
+   "ms": 19921,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Manage authentication profiles | Application Integration | Google Cloud Documentation",
+   "url": "https://docs.cloud.google.com/application-integration/docs/configure-authentication-profiles",
+   "ok": true
+  },
+  {
+   "ms": 20120,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://docs.unified.to/skills/google-cloud-console-oauth/SKILL.md",
+   "url": "https://docs.unified.to/skills/google-cloud-console-oauth/SKILL.md",
+   "ok": true
+  },
+  {
+   "ms": 20529,
+   "lane": "field",
+   "kind": "read",
+   "text": "blog/posts/2026-02-17-how-to-configure-oauth-consent-screen-and-api-scopes-for-least-privilege-in-gcp/README.md at master · OneUptime/blog · GitHub",
+   "url": "https://github.com/OneUptime/blog/blob/master/posts/2026-02-17-how-to-configure-oauth-consent-screen-and-api-scopes-for-least-privilege-in-gcp/README.md",
+   "ok": true
+  },
+  {
+   "ms": 20562,
+   "lane": "field",
+   "kind": "read",
+   "text": "How to Configure OAuth Consent Screen and API Scopes for Least Privilege in GCP",
+   "url": "https://oneuptime.com/blog/post/2026-02-17-how-to-configure-oauth-consent-screen-and-api-scopes-for-least-privilege-in-gcp/view",
+   "ok": true
+  },
+  {
+   "ms": 20773,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Google OAuth Verification & Gmail API Credentials (2026) – Unipile",
+   "url": "https://www.unipile.com/integrating-google-oauth-2-0-user-authentication-into-your-app",
+   "ok": true
+  },
+  {
+   "ms": 20780,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Google OAuth Verification and CASA for AI Apps — Agentic Fabriq",
+   "url": "https://www.agenticfabriq.com/blog/google-oauth-verification-casa",
+   "ok": true
+  },
+  {
+   "ms": 22209,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f16 The OAuth consent screen in the Google Cloud console is now named the Google Auth Platform and is split across six pages: Overview, Branding, Audience, Clients, Data Access, and Verification Center.",
+   "ok": true
+  },
+  {
+   "ms": 22211,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f17 Full Google OAuth client secrets can be viewed and downloaded only once, at creation.",
+   "ok": true
+  },
+  {
+   "ms": 22212,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f18 An unused Google OAuth client for six months is deleted automatically.",
+   "ok": true
+  },
+  {
+   "ms": 23595,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f19 Sensitive scopes like gmail.send require Google's sensitive scope verification unless an exception applies, but they do not require a third-party security assessment.",
+   "ok": true
+  },
+  {
+   "ms": 23596,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f20 Restricted scopes like gmail.metadata or gmail.modify require restricted scope verification and can require a security assessment if your app stores or transmits restricted-scope data on servers.",
+   "ok": true
+  },
+  {
+   "ms": 31888,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f21 Restricted scopes need restricted-scope verification, and if the data can reach a server, a security assessment on top.",
+   "ok": true
+  },
+  {
+   "ms": 31889,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f22 An External app in Testing mode can have up to 100 test users, listed by hand on the consent screen.",
+   "ok": true
+  },
+  {
+   "ms": 31889,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f23 Google's OAuth documentation says the refresh token issued to a Testing-mode External project expires in 7 days.",
+   "ok": true
+  },
+  {
+   "ms": 31890,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f24 Google's own FAQ puts restricted verification at roughly six weeks, and the assessment has to be redone every 12 months.",
+   "ok": true
+  },
+  {
+   "ms": 31891,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f25 In 2026 Google offers a self-serve CASA Tier 2 path via approved labs, typically costing $540-$1,000 in lab fees for automated scanning.",
+   "ok": true
+  },
+  {
+   "ms": 31891,
+   "lane": "system",
+   "kind": "stage",
+   "text": "A second checker tries to break the 4 claims that drive time and cost"
+  },
+  {
+   "ms": 33041,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Google restricted scope OAuth verification timeline FAQ annual assessment"
+  },
+  {
+   "ms": 33042,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Google OAuth API verification process duration months sensitive data"
+  },
+  {
+   "ms": 33042,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Google CASA Tier 2 path approved labs automated scanning cost 2026"
+  },
+  {
+   "ms": 33042,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Google Cloud unused OAuth client deletion policy automatically six months"
+  },
+  {
+   "ms": 35320,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "How long does Google's OAuth review take for Calendar? | Pyas",
+   "url": "https://www.pyas.io/guides/google-oauth-verification-calendar",
+   "ok": true
+  },
+  {
+   "ms": 35375,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Google CASA Assessment Cost 2026: $499 to $3,000 | Secusy.ai",
+   "url": "https://www.secusy.ai/blog/google-casa-assessment-cost",
+   "ok": true
+  },
+  {
+   "ms": 35382,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Google CASA Assessment Cost 2026: $499 to $3,000 | Secusy.ai",
+   "url": "https://secusy-web.vercel.app/blog/google-casa-assessment-cost",
+   "ok": true
+  },
+  {
+   "ms": 35645,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Manage OAuth Clients - Google Cloud Platform Console Help",
+   "url": "https://support.google.com/cloud/answer/15549257?hl=en",
+   "ok": true
+  },
+  {
+   "ms": 36616,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Google API Verification Service: OAuth 2.0 Help",
+   "url": "https://singhamandeep.com/google-drive-api-restricted-scope-verification",
+   "ok": true
+  },
+  {
+   "ms": 46246,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f24 confirmed: An independent guide confirms Google Cloud's verification FAQ puts restricted scopes at 6 weeks and requires an annual security assessment."
+  },
+  {
+   "ms": 46246,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f13 confirmed: An independent Google API verification service page confirms that verification might require several months depending on data sensitivity."
+  },
+  {
+   "ms": 46246,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f25 confirmed: An independent CASA assessor pricing page confirms self-serve CASA AL1 (Tier 2) automated scanning tiers range from $499 to $999 in 2026."
+  },
+  {
+   "ms": 46247,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f18 confirmed: Google's official OAuth 2.0 Policies page confirms that Google reserves the right to delete OAuth clients inactive for at least 6 months."
+  },
+  {
+   "ms": 46247,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Writing the guide from the findings"
+  },
+  {
+   "ms": 68870,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Assembling: evidence tiers, clocks, corrections"
+  }
+ ]
+}

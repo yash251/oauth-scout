@@ -1,0 +1,1397 @@
+{
+ "app_name": "LinkedIn",
+ "website": "https://developer.linkedin.com/",
+ "one_liner": "An OAuth app on LinkedIn is called a Developer Application created in the LinkedIn Developer Portal.",
+ "supports_oauth": "yes",
+ "archetype": "scope_review",
+ "headline": "You can generate a test token in under 20 minutes, but getting approval for custom products and production access takes 4 to 8 weeks minimum.",
+ "who_sets_up": "you_once",
+ "who_sets_up_note": "You set up the LinkedIn app once in the LinkedIn Developer Portal and provide your Client ID and Client Secret to Composio.",
+ "agent_ceiling": "drafts_only",
+ "agent_summary": "An AI agent can draft your application manifest, scope justifications, and set up your redirect URIs. A human must log into the LinkedIn Developer Portal to link a LinkedIn Company Page, accept terms, and submit for product review.",
+ "biggest_risk": "Requesting sensitive scopes or product permissions without a complete privacy policy or clear use case, leading to rejection or reviews dragging past 3 months.",
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Create LinkedIn App in Developer Console",
+   "actor": "you",
+   "detail": "Navigate to https://developer.linkedin.com/ and log in. Click 'Create app', enter your App Name, link your organization's official LinkedIn Company Page URL, upload a logo, and accept the legal terms.",
+   "hands_on_minutes": {
+    "min": 10,
+    "max": 15
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "Agent can generate a checklist of required asset sizes and company page details.",
+   "artifact": {
+    "title": "App Setup Details Checklist",
+    "format": "text",
+    "body": "App Name: <YOUR_APP_NAME>\nLinkedIn Page URL: https://www.linkedin.com/company/<YOUR_COMPANY>\nLogo: Square PNG/JPEG (min 100x100px)\nPrivacy Policy URL: https://<YOUR_DOMAIN>/privacy"
+   },
+   "blockers": [
+    {
+     "symptom": "Missing LinkedIn Company Page",
+     "fix": "Create an official LinkedIn Company Page first; linking a company page is mandatory for app creation."
+    }
+   ],
+   "finding_ids": [
+    "f7",
+    "f8"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s2",
+   "title": "Configure Redirect URIs and Auth Credentials",
+   "actor": "you",
+   "detail": "Open your app's Auth tab. Copy the Client ID and Client Secret. Under Authorized redirect URLs for your app, add the Composio redirect callback URL exactly.",
+   "hands_on_minutes": {
+    "min": 5,
+    "max": 10
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "Agent provides the exact redirect callback URI to copy and paste.",
+   "artifact": {
+    "title": "Composio OAuth Callback URL",
+    "format": "text",
+    "body": "https://backend.composio.dev/api/v3/toolkits/auth/callback"
+   },
+   "blockers": [
+    {
+     "symptom": "Redirect URI mismatch during authorization flow",
+     "fix": "Ensure the redirect URI entered in the Auth tab exactly matches the callback URI passed in authorization requests."
+    }
+   ],
+   "finding_ids": [
+    "f9",
+    "f10",
+    "f11"
+   ],
+   "milestone": "first_token"
+  },
+  {
+   "id": "s3",
+   "title": "Select Products and Request Scopes",
+   "actor": "you",
+   "detail": "Go to the Products tab in your LinkedIn Developer app console. Add standard products like 'Share on LinkedIn' or 'Sign In with LinkedIn using OpenID Connect' to request basic scopes, or select advanced products required for your use case.",
+   "hands_on_minutes": {
+    "min": 10,
+    "max": 20
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "reported",
+   "agent_assist": "Agent can recommend which LinkedIn Products map to your required API scopes.",
+   "artifact": {
+    "title": "Scope & Product Selection Summary",
+    "format": "markdown",
+    "body": "### Basic Scopes\n- Sign In with LinkedIn using OpenID Connect (openid, profile, email)\n- Share on LinkedIn (w_member_social)\n\n### Advanced/Sensitive Scopes\n- Community Management API / Marketing Developer Platform (requires review)"
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f12"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s4",
+   "title": "Prepare App Verification and Review Submission",
+   "actor": "you",
+   "detail": "Prepare identity vetting details, privacy policy URLs, end-to-end use case descriptions, and demo screencasts showing OAuth flows and permissions usage.",
+   "hands_on_minutes": {
+    "min": 60,
+    "max": 180
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "Agent can generate draft use case explanations and demo video script checklists tailored to LinkedIn review standards.",
+   "artifact": {
+    "title": "LinkedIn App Review Submission Justification",
+    "format": "markdown",
+    "body": "## Use Case Description\nOur application allows users to seamlessly publish professional updates to their personal LinkedIn profile.\n\n## Scope Justification\n- `openid`, `profile`: Authenticate the user and associate updates with their account.\n- `w_member_social`: Post status updates directly on behalf of the user when requested.\n\n## Data Handling & Privacy Policy\n- Privacy Policy: https://<YOUR_DOMAIN>/privacy\n- Screencast Demo Link: https://<YOUR_DOMAIN>/demo-video"
+   },
+   "blockers": [
+    {
+     "symptom": "Application rejection due to restricted data access",
+     "fix": "Avoid requesting permissions for messaging, connections, or bulk profile scraping unless specifically approved under an enterprise partner program."
+    }
+   ],
+   "finding_ids": [
+    "f2",
+    "f3",
+    "f14"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s5",
+   "title": "Submit Application for LinkedIn Identity & Product Review",
+   "actor": "you",
+   "detail": "Submit your app verification form and product review requests via the LinkedIn Developer Portal.",
+   "hands_on_minutes": {
+    "min": 10,
+    "max": 15
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "",
+   "artifact": {
+    "title": "none",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f2",
+    "f3",
+    "f5"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s6",
+   "title": "Wait for LinkedIn Review Approval",
+   "actor": "provider",
+   "detail": "LinkedIn conducts identity vetting and reviews screencasts and API access requests.",
+   "hands_on_minutes": {
+    "min": 0,
+    "max": 0
+   },
+   "wait_days": {
+    "min": 28,
+    "max": 120
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "reported",
+   "agent_assist": "",
+   "artifact": {
+    "title": "none",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f2",
+    "f13"
+   ],
+   "milestone": "production"
+  }
+ ],
+ "routes": [
+  {
+   "id": "r1",
+   "label": "Standard OAuth App Review",
+   "when": "Take this route to launch a custom-branded LinkedIn integration for production end-users.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6"
+   ],
+   "is_default": true,
+   "outcome": "A fully verified LinkedIn OAuth application that supports end-user connections."
+  }
+ ],
+ "nuances": [
+  {
+   "title": "Short Access Token Lifespan (60 Days)",
+   "detail": "LinkedIn member access tokens expire in 60 days. Programmatic refresh tokens valid for 365 days are restricted exclusively to approved Marketing Developer Platform partners.",
+   "finding_ids": [
+    "f4",
+    "f15",
+    "f19"
+   ]
+  },
+  {
+   "title": "Version Header Requirement",
+   "detail": "Every request sent to LinkedIn REST endpoints must include a 'Linkedin-Version: YYYYMM' header targeting https://api.linkedin.com/rest/. Requests omitting this header fail.",
+   "finding_ids": [
+    "f17"
+   ]
+  },
+  {
+   "title": "Development Tier Rate Limits",
+   "detail": "Apps in the Development tier face tight daily caps of 500 app calls and 100 member calls for Community Management APIs, with batch GET calls disabled.",
+   "finding_ids": [
+    "f16"
+   ]
+  },
+  {
+   "title": "Extended Login Parameter",
+   "detail": "To enable extended login options (Google/Apple social login, passkeys) on native or non-standard web browsers, pass enable_extended_login=true during authorization calls.",
+   "finding_ids": [
+    "f21"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "What is the exact maximum number of test users allowed prior to official review approval?",
+   "why_it_matters": "Determines how widely you can test internally before product review is finalized.",
+   "how_to_find_out": "Check the specific product tier documentation in the LinkedIn Developer Portal."
+  },
+  {
+   "question": "What are the exact fees or criteria for tiering up to Business Development partners?",
+   "why_it_matters": "If 365-day refresh tokens are mandatory for your architecture, you must become a Marketing Developer Platform partner.",
+   "how_to_find_out": "Submit a Business Partnership Request to LinkedIn's Business Development team."
+  }
+ ],
+ "slug": "linkedin",
+ "query": "LinkedIn",
+ "origin": "library",
+ "generated_at": "2026-12-05T07:42:09.265Z",
+ "model": "gemini-3.5-flash-lite + gemini-3.6-flash",
+ "run": {
+  "duration_ms": 48803,
+  "searches": 14,
+  "pages_read": 24,
+  "probes": 1,
+  "input_tokens": 53752,
+  "output_tokens": 7600,
+  "rejected_quotes": 0,
+  "model_calls": 10,
+  "search_backend": "tavily"
+ },
+ "composio": {
+  "status": "managed",
+  "slug": "LINKEDIN",
+  "name": "LinkedIn",
+  "toolkit_url": "https://docs.composio.dev/toolkits/linkedin",
+  "related": [
+   {
+    "name": "Linkedin Ads",
+    "slug": "LINKEDIN_ADS",
+    "managed": false
+   }
+  ]
+ },
+ "findings": [
+  {
+   "id": "f1",
+   "by": "setup",
+   "text": "www.linkedin.com publishes no OAuth discovery document at the standard well-known paths, so endpoints and capabilities have to come from its docs.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p3",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:41:23.657Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f2",
+   "by": "approval",
+   "text": "Developer applications and screencasts undergo an approval review process by LinkedIn.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://www.linkedin.com/help/linkedin/answer/a1449586",
+    "title": "Developer application review status definitions | LinkedIn Help",
+    "quote": "App Review | We are reviewing your developer application and screencast.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:31.504Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f3",
+   "by": "approval",
+   "text": "LinkedIn verifies whether an organization meets access requirements during an identity vetting stage.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://www.linkedin.com/help/linkedin/answer/a1449586",
+    "title": "Developer application review status definitions | LinkedIn Help",
+    "quote": "Identity Vetting | We are verifying whether your organization meets our access requirements.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:31.505Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f4",
+   "by": "approval",
+   "text": "Access tokens for the Verified on LinkedIn API are valid for 60 days.",
+   "kind": "limit",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/verified-on-linkedin/faq",
+    "title": "Verified on LinkedIn - FAQ - LinkedIn | Microsoft Learn",
+    "quote": "Access tokens are valid for 60 days",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:31.505Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "The documentation confirms that access tokens for Verified on LinkedIn APIs have a 60-day lifetime.",
+    "url": "https://learn.microsoft.com/th-th/linkedin/consumer/integrations/verified-on-linkedin/api-reference/authentication",
+    "quote": "Access token lifetime: 60 days",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f5",
+   "by": "approval",
+   "text": "The Lite tier of Verified on LinkedIn requires an application review before production access is granted.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/verified-on-linkedin/faq",
+    "title": "Verified on LinkedIn - FAQ - LinkedIn | Microsoft Learn",
+    "quote": "Your app will undergo application review before production access is granted.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:31.506Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f6",
+   "by": "approval",
+   "text": "Requests for Verified on LinkedIn Plus require a business partnership request and review by LinkedIn's Business Development team.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/verified-on-linkedin/faq",
+    "title": "Verified on LinkedIn - FAQ - LinkedIn | Microsoft Learn",
+    "quote": "To request access to Verified on LinkedIn Plus , submit a partnership request . A member of LinkedIn's Business Development team will review and respond.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:31.506Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f7",
+   "by": "setup",
+   "text": "The developer creates a LinkedIn app in the LinkedIn Developers console at https://developer.linkedin.com/ by clicking Create app.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.composio.dev/toolkits/linkedin.md",
+    "title": "",
+    "quote": "1. Go to LinkedIn Developers and click Create app.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "near",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:31.953Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f8",
+   "by": "setup",
+   "text": "The app creation form asks for the app name, your company's LinkedIn page URL, and the logo users see when they authorize, along with agreement to the legal terms.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.composio.dev/toolkits/linkedin.md",
+    "title": "",
+    "quote": "Enter the app name, your company's LinkedIn page URL, and the logo users see when they authorize. Agree to the legal terms and click Create app.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "near",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:31.960Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f9",
+   "by": "setup",
+   "text": "The client ID and client secret appear under Application credentials in the app's Auth tab in the LinkedIn Developer Portal.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.composio.dev/toolkits/linkedin.md",
+    "title": "",
+    "quote": "Open the app's Auth tab. Under Application credentials, copy the Client ID and Client Secret.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "near",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:31.967Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f10",
+   "by": "setup",
+   "text": "Each application is assigned a unique Client ID and Client Secret.",
+   "kind": "setup",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+    "title": "LinkedIn 3-Legged OAuth Flow - LinkedIn | Microsoft Learn",
+    "quote": "Each application is assigned a unique Client ID (Consumer key/API key) and Client Secret .",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:31.973Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f11",
+   "by": "setup",
+   "text": "The redirect URI passed in the request must match one of the Redirect URLs defined in your application configuration under the Authorization tab.",
+   "kind": "setup",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+    "title": "LinkedIn 3-Legged OAuth Flow - LinkedIn | Microsoft Learn",
+    "quote": "This value must match one of the Redirect URLs defined in your application configuration .",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:31.973Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f12",
+   "by": "setup",
+   "text": "Your app's Auth tab will show current scopes available, and you can apply for new Products under the Products tab to gain access to new scopes.",
+   "kind": "setup",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+    "title": "LinkedIn 3-Legged OAuth Flow - LinkedIn | Microsoft Learn",
+    "quote": "Your app's Auth tab will show current scopes available. You can apply for new Products under the Products tab. If approved, your app will have access to new scopes.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:31.974Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f13",
+   "by": "field",
+   "text": "On timeline and odds, LinkedIn API approval is realistically 4-8 weeks on the fast path and 3-4 months on average, with Recruiter and Talent products often taking 4-6 months.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://connectsafely.ai/articles/linkedin-api-complete-guide-2026",
+    "title": "LinkedIn API 2026: Access, Endpoints, Limits & Alternatives",
+    "quote": "On timeline and odds, approval is realistically 4-8 weeks on the fast path and 3-4 months on average , with Recruiter and Talent products often taking 4-6 months.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:33.140Z"
+   },
+   "second": {
+    "verdict": "unconfirmed",
+    "note": "The provided pages discuss generic app store reviews and QuickBooks app store reviews, but do not contain information specifically regarding LinkedIn API approval timelines.",
+    "url": null,
+    "quote": null,
+    "quote_ok": false
+   }
+  },
+  {
+   "id": "f14",
+   "by": "field",
+   "text": "Common LinkedIn API rejection triggers are a use case that touches restricted data (messaging, connections, bulk profile data), a mismatch between the OAuth flow you request and the data you ask for, or a missing privacy policy.",
+   "kind": "gotcha",
+   "source": {
+    "url": "https://connectsafely.ai/articles/linkedin-api-complete-guide-2026",
+    "title": "LinkedIn API 2026: Access, Endpoints, Limits & Alternatives",
+    "quote": "Common rejection triggers are a use case that touches restricted data (messaging, connections, bulk profile data), a mismatch between the OAuth flow you request and the data you ask for, or a missing privacy policy.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:33.142Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f15",
+   "by": "field",
+   "text": "LinkedIn member access tokens last roughly 60 days by default, while programmatic refresh tokens valid for 365 days are restricted to approved Marketing Developer Platform partners.",
+   "kind": "limit",
+   "source": {
+    "url": "https://connectsafely.ai/articles/linkedin-api-complete-guide-2026",
+    "title": "LinkedIn API 2026: Access, Endpoints, Limits & Alternatives",
+    "quote": "LinkedIn's 3-legged (member) access tokens are issued with a 60-day lifespan by default, and approved Marketing Developer Platform partners can request programmatic refresh tokens valid for 365 days; 2-legged (application) access tokens last only 30 minutes and cannot be refreshed at all.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:33.144Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "LinkedIn documentation confirms that member access tokens are valid for 60 days by default and programmatic refresh tokens valid for 365 days are restricted to Marketing Developer Platform partners.",
+    "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/programmatic-refresh-tokens",
+    "quote": "LinkedIn supports programmatic refresh tokens for all approved Marketing Developer Platform (MDP) partners.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f16",
+   "by": "field",
+   "text": "Approved developers start in a Development tier with hard caps of 500 app calls and 100 member calls per 24 hours for the Community Management API, with batch GETs disabled.",
+   "kind": "limit",
+   "source": {
+    "url": "https://social-api.ai/blog/does-linkedin-have-an-api",
+    "title": "Does LinkedIn Have an API? What You Can & Can't Do in 2026",
+    "quote": "approved developers start in a Development tier with hard caps (500 app calls and 100 member calls per 24 hours for the Community Management API, with batch GETs disabled) and must submit a separate form plus a screencast to reach the Standard tier.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:33.146Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f17",
+   "by": "field",
+   "text": "Every call to LinkedIn's versioned REST endpoints must include a Linkedin-Version header formatted as YYYYMM sent against the https://api.linkedin.com/rest/ base path, and a request without this header returns an error.",
+   "kind": "setup",
+   "source": {
+    "url": "https://connectsafely.ai/articles/linkedin-api-complete-guide-2026",
+    "title": "LinkedIn API 2026: Access, Endpoints, Limits & Alternatives",
+    "quote": "Every call to LinkedIn's versioned REST endpoints must include a Linkedin-Version header formatted as YYYYMM (e.g., Linkedin-Version: 202601 ), sent against the https://api.linkedin.com/rest/ base path — a request without this header returns an error rather than silently defaulting to the latest version.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:33.147Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f18",
+   "by": "setup",
+   "text": "Access tokens stay valid until the number of seconds indicated in the expires_in field in the API response.",
+   "kind": "limit",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow?view=li-lms-2026-02",
+    "title": "LinkedIn 3-Legged OAuth Flow - LinkedIn | Microsoft Learn",
+    "quote": "Access tokens stay valid until the number of seconds indicated in the expires_in field in the API response.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:38.958Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f19",
+   "by": "field",
+   "text": "Currently, all access tokens are issued with a 60-day lifespan.",
+   "kind": "limit",
+   "source": {
+    "url": "https://learn.microsoft.com/linkedin/shared/authentication/authorization-code-flow",
+    "title": "LinkedIn 3-Legged OAuth Flow - LinkedIn | Microsoft Learn",
+    "quote": "Currently, all access tokens are issued with a 60-day lifespan.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:39.317Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f20",
+   "by": "field",
+   "text": "Social login (Google/Apple) and passkey login are currently supported on desktop and Android web browsers only.",
+   "kind": "setup",
+   "source": {
+    "url": "https://learn.microsoft.com/linkedin/shared/authentication/authorization-code-flow",
+    "title": "LinkedIn 3-Legged OAuth Flow - LinkedIn | Microsoft Learn",
+    "quote": "Social login (Google/Apple) and passkey login are currently supported on desktop and Android web browsers only.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:39.318Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f21",
+   "by": "field",
+   "text": "To enable these login options on other platforms (such as native apps), include the query parameter enable_extended_login=true while calling /oauth/v2/authorization .",
+   "kind": "setup",
+   "source": {
+    "url": "https://learn.microsoft.com/linkedin/shared/authentication/authorization-code-flow",
+    "title": "LinkedIn 3-Legged OAuth Flow - LinkedIn | Microsoft Learn",
+    "quote": "To enable these login options on other platforms (such as native apps), include the query parameter enable_extended_login=true while calling /oauth/v2/authorization .",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:39.319Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f22",
+   "by": "field",
+   "text": "Member daily request limit for Sign In with LinkedIn using OpenID Connect is 500 Requests.",
+   "kind": "limit",
+   "source": {
+    "url": "https://learn.microsoft.com/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2?context=linkedin%2Fconsumer%2Fcontext",
+    "title": "Sign In with LinkedIn using OpenID Connect - LinkedIn | Microsoft Learn",
+    "quote": "Member 500 Requests",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "cited",
+   "check": {
+    "status": "no_quote",
+    "score": null,
+    "checked_at": "2026-12-05T07:41:39.320Z"
+   },
+   "second": {
+    "verdict": "unconfirmed",
+    "note": "The official documentation confirms the daily request limit for a member using Sign In with LinkedIn using OpenID Connect is 500 Requests. (downgraded to unconfirmed: the supporting quote could not be matched on an independent page)",
+    "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+    "quote": "500 Requests",
+    "quote_ok": false
+   }
+  },
+  {
+   "id": "f23",
+   "by": "field",
+   "text": "Application daily request limit for Sign In with LinkedIn using OpenID Connect is 100,000 Requests.",
+   "kind": "limit",
+   "source": {
+    "url": "https://learn.microsoft.com/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2?context=linkedin%2Fconsumer%2Fcontext",
+    "title": "Sign In with LinkedIn using OpenID Connect - LinkedIn | Microsoft Learn",
+    "quote": "Application 100,000 Requests",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:41:39.320Z"
+   },
+   "second": null
+  }
+ ],
+ "probes": [
+  {
+   "id": "p3",
+   "kind": "discovery",
+   "target": "https://www.linkedin.com/oauth/v2/.well-known/openid-configuration",
+   "method": "GET",
+   "at": "2026-12-05T07:41:23.656Z",
+   "status": null,
+   "ok": false,
+   "summary": "No OAuth/OIDC discovery document at the standard well-known paths.",
+   "facts": {},
+   "raw": "404 https://www.linkedin.com/oauth/v2/.well-known/openid-configuration\n404 https://www.linkedin.com/oauth/v2/.well-known/oauth-authorization-server\n404 https://www.linkedin.com/.well-known/oauth-authorization-server/oauth/v2\n404 https://www.linkedin.com/.well-known/oauth-authorization-server\n404 https://www.linkedin.com/.well-known/openid-configuration"
+  }
+ ],
+ "clocks": [
+  {
+   "route_id": "r1",
+   "first_token": {
+    "hands_on_min": {
+     "min": 15,
+     "max": 25
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 15,
+     "max": 25
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 95,
+     "max": 240
+    },
+    "wait_days": {
+     "min": 28,
+     "max": 120
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 95,
+     "max": 240
+    }
+   },
+   "grounded": 1
+  }
+ ],
+ "corrections": [],
+ "log": [
+  {
+   "ms": 1,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Checking Composio's managed-auth directory"
+  },
+  {
+   "ms": 1,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Planning the investigation"
+  },
+  {
+   "ms": 2292,
+   "lane": "system",
+   "kind": "note",
+   "text": "Plan: probe 1 auth host, run 6 searches, open 2 known docs pages."
+  },
+  {
+   "ms": 2292,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Probing live endpoints and searching"
+  },
+  {
+   "ms": 2294,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:linkedin.com site:microsoft.com create developer app oauth authorization code flow  [linkedin.com, licdn.com only]"
+  },
+  {
+   "ms": 2295,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:linkedin.com site:microsoft.com scopes permissions api products  [linkedin.com, licdn.com only]"
+  },
+  {
+   "ms": 2296,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:linkedin.com site:microsoft.com app verification partner program limits production  [linkedin.com, licdn.com only]"
+  },
+  {
+   "ms": 2296,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:linkedin.com site:microsoft.com restricted scopes review process"
+  },
+  {
+   "ms": 2296,
+   "lane": "field",
+   "kind": "search",
+   "text": "linkedin oauth api app verification rejected site:reddit.com OR site:stackoverflow.com"
+  },
+  {
+   "ms": 2297,
+   "lane": "field",
+   "kind": "search",
+   "text": "linkedin developer app limits restricted scopes site:github.com OR site:news.ycombinator.com"
+  },
+  {
+   "ms": 2587,
+   "lane": "setup",
+   "kind": "read",
+   "text": "LinkedIn 3-Legged OAuth Flow - LinkedIn | Microsoft Learn",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+   "ok": true
+  },
+  {
+   "ms": 2752,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://docs.composio.dev/toolkits/linkedin.md",
+   "url": "https://docs.composio.dev/toolkits/linkedin.md",
+   "ok": true
+  },
+  {
+   "ms": 2837,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Sign In with LinkedIn using OpenID Connect - LinkedIn | Microsoft Learn",
+   "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+   "ok": true
+  },
+  {
+   "ms": 3194,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "No OAuth/OIDC discovery document at the standard well-known paths.",
+   "url": "https://www.linkedin.com/oauth/v2/.well-known/openid-configuration",
+   "ok": false
+  },
+  {
+   "ms": 3195,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f1 www.linkedin.com publishes no OAuth discovery document at the standard well-known paths, so endpoints and capabilities have to come from its docs.",
+   "ok": true
+  },
+  {
+   "ms": 5233,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Choosing which pages are worth reading"
+  },
+  {
+   "ms": 7449,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Three investigators reading and recording findings"
+  },
+  {
+   "ms": 8030,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Increasing Access - LinkedIn | Microsoft Learn",
+   "url": "https://learn.microsoft.com/en-us/linkedin/marketing/increasing-access",
+   "ok": true
+  },
+  {
+   "ms": 8076,
+   "lane": "field",
+   "kind": "read",
+   "text": "LinkedIn API 2026: Access, Endpoints, Limits & Alternatives",
+   "url": "https://connectsafely.ai/articles/linkedin-api-complete-guide-2026",
+   "ok": true
+  },
+  {
+   "ms": 8093,
+   "lane": "field",
+   "kind": "read",
+   "text": "Does LinkedIn Have an API? What You Can & Can't Do in 2026",
+   "url": "https://social-api.ai/blog/does-linkedin-have-an-api",
+   "ok": true
+  },
+  {
+   "ms": 8162,
+   "lane": "field",
+   "kind": "read",
+   "text": "LinkedIn API Access, Limits and Errors in 2026",
+   "url": "https://www.activepieces.com/blog/linkedin-api-access-limits-and-errors-in-2026",
+   "ok": true
+  },
+  {
+   "ms": 8306,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Developer application review status definitions | LinkedIn Help",
+   "url": "https://www.linkedin.com/help/linkedin/answer/a1449586",
+   "ok": true
+  },
+  {
+   "ms": 8438,
+   "lane": "field",
+   "kind": "read",
+   "text": "linkedin oauth authorization fails with \"Bummer, something went wrong\"",
+   "url": "https://stackoverflow.com/questions/53808539/linkedin-oauth-authorization-fails-with-bummer-something-went-wrong",
+   "ok": true
+  },
+  {
+   "ms": 8479,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Verified on LinkedIn - FAQ - LinkedIn | Microsoft Learn",
+   "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/verified-on-linkedin/faq",
+   "ok": true
+  },
+  {
+   "ms": 11043,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f2 Developer applications and screencasts undergo an approval review process by LinkedIn.",
+   "ok": true
+  },
+  {
+   "ms": 11043,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f3 LinkedIn verifies whether an organization meets access requirements during an identity vetting stage.",
+   "ok": true
+  },
+  {
+   "ms": 11044,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f4 Access tokens for the Verified on LinkedIn API are valid for 60 days.",
+   "ok": true
+  },
+  {
+   "ms": 11044,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f5 The Lite tier of Verified on LinkedIn requires an application review before production access is granted.",
+   "ok": true
+  },
+  {
+   "ms": 11045,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f6 Requests for Verified on LinkedIn Plus require a business partnership request and review by LinkedIn's Business Development team.",
+   "ok": true
+  },
+  {
+   "ms": 11498,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f7 The developer creates a LinkedIn app in the LinkedIn Developers console at https://developer.linkedin.com/ by clicking Create app.",
+   "ok": true
+  },
+  {
+   "ms": 11505,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f8 The app creation form asks for the app name, your company's LinkedIn page URL, and the logo users see when they authorize, along with agreement to the legal terms.",
+   "ok": true
+  },
+  {
+   "ms": 11511,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f9 The client ID and client secret appear under Application credentials in the app's Auth tab in the LinkedIn Developer Portal.",
+   "ok": true
+  },
+  {
+   "ms": 11511,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f10 Each application is assigned a unique Client ID and Client Secret.",
+   "ok": true
+  },
+  {
+   "ms": 11512,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f11 The redirect URI passed in the request must match one of the Redirect URLs defined in your application configuration under the Authorization tab.",
+   "ok": true
+  },
+  {
+   "ms": 11513,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f12 Your app's Auth tab will show current scopes available, and you can apply for new Products under the Products tab to gain access to new scopes.",
+   "ok": true
+  },
+  {
+   "ms": 12680,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f13 On timeline and odds, LinkedIn API approval is realistically 4-8 weeks on the fast path and 3-4 months on average, with Recruiter and Talent products often taking 4-6 months.",
+   "ok": true
+  },
+  {
+   "ms": 12682,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f14 Common LinkedIn API rejection triggers are a use case that touches restricted data (messaging, connections, bulk profile data), a mismatch between the OAuth flow you request and the data you ask for, or a missing privacy policy.",
+   "ok": true
+  },
+  {
+   "ms": 12684,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f15 LinkedIn member access tokens last roughly 60 days by default, while programmatic refresh tokens valid for 365 days are restricted to approved Marketing Developer Platform partners.",
+   "ok": true
+  },
+  {
+   "ms": 12685,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f16 Approved developers start in a Development tier with hard caps of 500 app calls and 100 member calls per 24 hours for the Community Management API, with batch GETs disabled.",
+   "ok": true
+  },
+  {
+   "ms": 12687,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f17 Every call to LinkedIn's versioned REST endpoints must include a Linkedin-Version header formatted as YYYYMM sent against the https://api.linkedin.com/rest/ base path, and a request without this header returns an error.",
+   "ok": true
+  },
+  {
+   "ms": 12687,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Chasing follow-ups and returning rejected quotes"
+  },
+  {
+   "ms": 12688,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:learn.microsoft.com/en-us/linkedin/shared/authentication redirect url rules"
+  },
+  {
+   "ms": 12688,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:learn.microsoft.com/en-us/linkedin token lifetime expires_in"
+  },
+  {
+   "ms": 12688,
+   "lane": "field",
+   "kind": "search",
+   "text": "site:learn.microsoft.com/linkedin authenticating with oauth 2.0 error codes"
+  },
+  {
+   "ms": 12688,
+   "lane": "field",
+   "kind": "search",
+   "text": "site:learn.microsoft.com/linkedin approved products application process timeline"
+  },
+  {
+   "ms": 14858,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Authenticating with OAuth 2.0 for Native Clients - LinkedIn | Microsoft Learn",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow-native",
+   "ok": true
+  },
+  {
+   "ms": 15025,
+   "lane": "setup",
+   "kind": "read",
+   "text": "LinkedIn 3-Legged OAuth Flow - LinkedIn | Microsoft Learn",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow?view=li-dma-data-portability-2025-08",
+   "ok": true
+  },
+  {
+   "ms": 15040,
+   "lane": "setup",
+   "kind": "read",
+   "text": "LinkedIn Talent Hub Integrations -Enterprise OAuth System User Flow - LinkedIn | Microsoft Learn",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/enterprise-oauth-system",
+   "ok": true
+  },
+  {
+   "ms": 15257,
+   "lane": "setup",
+   "kind": "read",
+   "text": "LinkedIn 3-Legged OAuth Flow - LinkedIn | Microsoft Learn",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow?view=li-lms-2026-02",
+   "ok": true
+  },
+  {
+   "ms": 15573,
+   "lane": "field",
+   "kind": "read",
+   "text": "LinkedIn 3-Legged OAuth Flow - LinkedIn | Microsoft Learn",
+   "url": "https://learn.microsoft.com/linkedin/shared/authentication/authorization-code-flow",
+   "ok": true
+  },
+  {
+   "ms": 15868,
+   "lane": "field",
+   "kind": "read",
+   "text": "Sign In with LinkedIn using OpenID Connect - LinkedIn | Microsoft Learn",
+   "url": "https://learn.microsoft.com/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2?context=linkedin%2Fconsumer%2Fcontext",
+   "ok": true
+  },
+  {
+   "ms": 16267,
+   "lane": "field",
+   "kind": "read",
+   "text": "Migration Guide for Community Management API - LinkedIn | Microsoft Learn",
+   "url": "https://learn.microsoft.com/linkedin/marketing/community-management/community-management-api-migration-guide?view=li-lms-2025-01",
+   "ok": true
+  },
+  {
+   "ms": 16300,
+   "lane": "field",
+   "kind": "read",
+   "text": "Migration Guide for Community Management API - LinkedIn | Microsoft Learn",
+   "url": "https://learn.microsoft.com/linkedin/marketing/community-management/community-management-api-migration-guide?view=li-lms-2026-07",
+   "ok": true
+  },
+  {
+   "ms": 18496,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f18 Access tokens stay valid until the number of seconds indicated in the expires_in field in the API response.",
+   "ok": true
+  },
+  {
+   "ms": 18856,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f19 Currently, all access tokens are issued with a 60-day lifespan.",
+   "ok": true
+  },
+  {
+   "ms": 18857,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f20 Social login (Google/Apple) and passkey login are currently supported on desktop and Android web browsers only.",
+   "ok": true
+  },
+  {
+   "ms": 18858,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f21 To enable these login options on other platforms (such as native apps), include the query parameter enable_extended_login=true while calling /oauth/v2/authorization .",
+   "ok": true
+  },
+  {
+   "ms": 18858,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f22 Member daily request limit for Sign In with LinkedIn using OpenID Connect is 500 Requests.",
+   "ok": true
+  },
+  {
+   "ms": 18858,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f23 Application daily request limit for Sign In with LinkedIn using OpenID Connect is 100,000 Requests.",
+   "ok": true
+  },
+  {
+   "ms": 18858,
+   "lane": "system",
+   "kind": "stage",
+   "text": "A second checker tries to break the 4 claims that drive time and cost"
+  },
+  {
+   "ms": 21326,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "site:linkedin.com \"developer portal\" app review time approval duration months OR weeks"
+  },
+  {
+   "ms": 21327,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "site:learn.microsoft.com \"Sign In with LinkedIn using OpenID Connect\" rate limit requests daily"
+  },
+  {
+   "ms": 21327,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "site:learn.microsoft.com \"Verified on LinkedIn API\" access token validity days"
+  },
+  {
+   "ms": 21327,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "site:learn.microsoft.com linkedin access token expiration 60 days refresh token 365 days"
+  },
+  {
+   "ms": 24006,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Authentication for Verified on LinkedIn APIs - LinkedIn | Microsoft Learn",
+   "url": "https://learn.microsoft.com/th-th/linkedin/consumer/integrations/verified-on-linkedin/api-reference/authentication",
+   "ok": true
+  },
+  {
+   "ms": 24007,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "LinkedIn API Rate Limiting - LinkedIn | Microsoft Learn",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/api-guide/concepts/rate-limits",
+   "ok": true
+  },
+  {
+   "ms": 24016,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Refresh Tokens with OAuth 2.0 - LinkedIn | Microsoft Learn",
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/programmatic-refresh-tokens",
+   "ok": true
+  },
+  {
+   "ms": 24309,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "What happens during app store review: submission to approval, explained",
+   "url": "https://www.linkedin.com/pulse/what-happens-during-app-store-review-submission-approval-rrykc",
+   "ok": true
+  },
+  {
+   "ms": 24614,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "QuickBooks App Store Approval Delays: Plan Ahead and Prepare | Satva Solutions posted on the topic | LinkedIn",
+   "url": "https://www.linkedin.com/posts/satvasolutions_quickbooksdevelopers-intuitappstore-apidevelopment-activity-7404867572430716928-7nbh",
+   "ok": true
+  },
+  {
+   "ms": 27186,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "404 - Content not found",
+   "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/verified-on-linkedin/development-guide/common-faq",
+   "ok": true
+  },
+  {
+   "ms": 30376,
+   "lane": "skeptic",
+   "kind": "note",
+   "text": "gemini-4-hydrogen did not answer (Model call \"second_check\" failed: model API returned HTTP 503.). Trying the next model."
+  },
+  {
+   "ms": 36775,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f13 unconfirmed: The provided pages discuss generic app store reviews and QuickBooks app store reviews, but do not contain information specifically regarding LinkedIn API approval timelines."
+  },
+  {
+   "ms": 36775,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f22 unconfirmed: The official documentation confirms the daily request limit for a member using Sign In with LinkedIn using OpenID Connect is 500 Requests. (downgraded to unconfirmed: the supporting quote could not be matched on an independent page)"
+  },
+  {
+   "ms": 36775,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f4 confirmed: The documentation confirms that access tokens for Verified on LinkedIn APIs have a 60-day lifetime."
+  },
+  {
+   "ms": 36775,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f15 confirmed: LinkedIn documentation confirms that member access tokens are valid for 60 days by default and programmatic refresh tokens valid for 365 days are restricted to Marketing Developer Platform partners."
+  },
+  {
+   "ms": 36775,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Writing the guide from the findings"
+  },
+  {
+   "ms": 48802,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Assembling: evidence tiers, clocks, corrections"
+  }
+ ]
+}

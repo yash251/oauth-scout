@@ -1,0 +1,1260 @@
+{
+ "app_name": "Shopify",
+ "website": "https://partners.shopify.com",
+ "one_liner": "A Shopify App created in the Shopify Partner Dashboard provides the Client ID and Client Secret for OAuth.",
+ "supports_oauth": "yes",
+ "archetype": "listing_review",
+ "headline": "You can get a working OAuth token on a test or single store in under an hour, but letting arbitrary external merchants connect requires public distribution, a $19 Partner registration fee, and Shopify App Approval review (timeline unknown).",
+ "who_sets_up": "you_once",
+ "who_sets_up_note": "You create and register one OAuth app in the Shopify Partner Dashboard, then plug its Client ID and Client Secret into Composio.",
+ "agent_ceiling": "drafts_only",
+ "agent_summary": "An agent can prepare your app configuration values and the Composio redirect URI. You must log into the Shopify Partner Dashboard, create the app, pay the $19 App Store registration fee if distributing publicly, and submit for review.",
+ "biggest_risk": "Shopify's App Approval review timeline is not established in the findings, and since November 2026 you can only have one new app in review at a time (with 10 or more paid installs required on existing listed apps before submitting another).",
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Create a Shopify Partner account and app",
+   "actor": "you",
+   "detail": "Sign in to the Shopify Partner Dashboard at partners.shopify.com and create a new app. This generates your Client ID and Client Secret.",
+   "hands_on_minutes": {
+    "min": 15,
+    "max": 30
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f1",
+    "f2"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s2",
+   "title": "Configure OAuth redirect URI and scopes",
+   "actor": "you",
+   "detail": "In your app settings in the Partner Dashboard, add the Composio redirect URI to the allowed redirection URLs list and select the required Admin API scopes. Copy the Client ID and Client Secret into Composio to test your first OAuth flow on a development store.",
+   "hands_on_minutes": {
+    "min": 10,
+    "max": 20
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "The agent provides the exact Composio redirect URI to paste into the Partner Dashboard.",
+   "artifact": {
+    "title": "Composio Redirect URI",
+    "format": "text",
+    "body": "https://backend.composio.dev/api/v3/toolkits/auth/callback"
+   },
+   "blockers": [
+    {
+     "symptom": "Localhost redirect URLs are rejected during Customer Account API OAuth testing.",
+     "fix": "Use a publicly accessible HTTPS URL such as the Composio callback URI or proxy localhost with ngrok."
+    }
+   ],
+   "finding_ids": [
+    "f3",
+    "f13"
+   ],
+   "milestone": "first_token"
+  },
+  {
+   "id": "s3",
+   "title": "Register for the Shopify App Store",
+   "actor": "you",
+   "detail": "In the Partner Dashboard, register your Partner account for the Shopify App Store to enable public distribution. Pay the one-time $19 USD registration fee.",
+   "hands_on_minutes": {
+    "min": 10,
+    "max": 20
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 19,
+    "max": 19,
+    "note": "One-time registration fee per Partner account"
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f6",
+    "f9"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s4",
+   "title": "Prepare and submit app for Shopify review",
+   "actor": "you",
+   "detail": "Select Public distribution in the Partner Dashboard, run the automated checks (which require a live app URL), and submit your app to Shopify's App Approval team.",
+   "hands_on_minutes": {
+    "min": 30,
+    "max": 90
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [
+    {
+     "symptom": "Automated checks in the Partner Dashboard expire if run more than about 30 days before submission.",
+     "fix": "Ensure your app URL is live and rerun the automated checks right before submitting."
+    },
+    {
+     "symptom": "Submission blocked because another app is in review or existing listed apps have fewer than 10 paid installs.",
+     "fix": "Wait for the current review to finish and ensure every published app has at least 10 installs from stores on full-priced Shopify plans."
+    }
+   ],
+   "finding_ids": [
+    "f8",
+    "f10",
+    "f11",
+    "f12"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s5",
+   "title": "Wait for Shopify App Approval review",
+   "actor": "provider",
+   "detail": "Shopify's App Approval team reviews your app for compliance with all App Store requirements before enabling public distribution.",
+   "hands_on_minutes": {
+    "min": 0,
+    "max": 0
+   },
+   "wait_days": {
+    "min": 5,
+    "max": 21
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f10"
+   ],
+   "milestone": "production"
+  },
+  {
+   "id": "s6",
+   "title": "Select custom distribution for your store",
+   "actor": "you",
+   "detail": "In the Partner Dashboard, choose Custom distribution to generate an install link for a single store or stores within the same Shopify Plus organization. No App Store review or Shopify billing is required.",
+   "hands_on_minutes": {
+    "min": 5,
+    "max": 15
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "reported",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f7"
+   ],
+   "milestone": "production"
+  }
+ ],
+ "routes": [
+  {
+   "id": "r1",
+   "label": "Public distribution for external stores",
+   "when": "Take this route if arbitrary external Shopify merchants need to connect their stores to your agent.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5"
+   ],
+   "is_default": true,
+   "outcome": "Your app is approved for public distribution and any external Shopify store can connect via OAuth."
+  },
+  {
+   "id": "r2",
+   "label": "Custom distribution for single store",
+   "when": "Take this route if you only need to connect one store or stores within the same Shopify Plus organization.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s6"
+   ],
+   "is_default": false,
+   "outcome": "Your app can be installed on one store or one Plus organization without App Store review."
+  }
+ ],
+ "nuances": [
+  {
+   "title": "Expiring offline access tokens and 90-day refresh tokens",
+   "detail": "New Shopify apps must use expiring offline access tokens for GraphQL and REST Admin API requests. Access tokens expire after 1 hour (3600 seconds), and their refresh tokens expire after 90 days.",
+   "finding_ids": [
+    "f3",
+    "f4",
+    "f5"
+   ]
+  },
+  {
+   "title": "One app in review and 10-paid-install rule",
+   "detail": "Since November 2026, Shopify limits developers to one new app in review at a time and requires every published app to have 10 or more paid installs from full-priced Shopify stores before you can submit another.",
+   "finding_ids": [
+    "f11"
+   ]
+  },
+  {
+   "title": "No standard OAuth discovery endpoints",
+   "detail": "Shopify does not publish an OAuth authorization server metadata document at .well-known/oauth-authorization-server on shopify.com or admin.shopify.com.",
+   "finding_ids": [
+    "f1",
+    "f2"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "How long does Shopify's App Approval review actually take?",
+   "why_it_matters": "Determines whether public launch takes days or weeks.",
+   "how_to_find_out": "Check Shopify Partner Dashboard documentation or ask Shopify Partner Support."
+  },
+  {
+   "question": "What demo video or security assessment materials are required for App Approval?",
+   "why_it_matters": "Missing screencasts or security documentation will cause review rejections.",
+   "how_to_find_out": "Review the Shopify App Store requirements checklist in the Partner Dashboard before submitting."
+  },
+  {
+   "question": "Can a Shopify app be created or configured via Terraform or REST API without using the Partner Dashboard?",
+   "why_it_matters": "Determines whether setup can be automated in CI/CD or by an agent.",
+   "how_to_find_out": "Check Shopify CLI and Partner API documentation for app creation endpoints."
+  }
+ ],
+ "slug": "shopify",
+ "query": "Shopify",
+ "origin": "library",
+ "generated_at": "2026-12-05T07:23:53.675Z",
+ "model": "gemini-3.5-flash-lite + gemini-4-hydrogen",
+ "run": {
+  "duration_ms": 65547,
+  "searches": 13,
+  "pages_read": 28,
+  "probes": 2,
+  "input_tokens": 60947,
+  "output_tokens": 6866,
+  "rejected_quotes": 4,
+  "model_calls": 11,
+  "search_backend": "tavily"
+ },
+ "composio": {
+  "status": "byo",
+  "slug": "SHOPIFY",
+  "name": "Shopify",
+  "toolkit_url": "https://docs.composio.dev/toolkits/shopify",
+  "related": []
+ },
+ "findings": [
+  {
+   "id": "f1",
+   "by": "setup",
+   "text": "shopify.com publishes no OAuth discovery document at the standard well-known paths, so endpoints and capabilities have to come from its docs.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p1",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:22:51.385Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f2",
+   "by": "setup",
+   "text": "admin.shopify.com publishes no OAuth discovery document at the standard well-known paths, so endpoints and capabilities have to come from its docs.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:22:51.724Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f3",
+   "by": "setup",
+   "text": "New apps must use expiring offline access tokens for GraphQL Admin API and REST Admin API requests.",
+   "kind": "setup",
+   "source": {
+    "url": "https://shopify.dev/docs/apps/auth/oauth",
+    "title": "",
+    "quote": "New apps must use expiring offline access tokens for GraphQL Admin API and REST Admin API requests.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:23:03.502Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f4",
+   "by": "setup",
+   "text": "Expiring offline access tokens have a lifetime of 1 hour with expires_in set to 3600 seconds.",
+   "kind": "limit",
+   "source": {
+    "url": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens",
+    "title": "",
+    "quote": "Expiring offline access token | 1 hour (expires_in is 3600)",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "near",
+    "score": 1,
+    "checked_at": "2026-12-05T07:23:03.503Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "An independent technical guide confirms that expiring offline access tokens have a 1-hour (3600 seconds) lifetime.",
+    "url": "https://mikesvendsen.net/articles/shopify-admin-api-token-expiry-migration",
+    "quote": "1 hour ( 3600 seconds)",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f5",
+   "by": "setup",
+   "text": "The refresh token for an expiring offline access token expires in 90 days when issued.",
+   "kind": "limit",
+   "source": {
+    "url": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens",
+    "title": "",
+    "quote": "Refresh token for an expiring offline access token | 90 days (refresh_token_expires_in is 7776000) when issued.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "near",
+    "score": 1,
+    "checked_at": "2026-12-05T07:23:03.506Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f6",
+   "by": "approval",
+   "text": "Public distribution requires registering for the Shopify App Store, which has a one-time fee.",
+   "kind": "cost",
+   "source": {
+    "url": "https://shopify.dev/docs/apps/launch/distribution",
+    "title": "",
+    "quote": "Public distribution also requires registering for the Shopify App Store, which has a one-time fee.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:23:05.286Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "An independent 2026 cost breakdown confirms that distributing a public app on the Shopify App Store requires a one-time $19 registration fee per Partner account.",
+    "url": "https://imisofts.com/blog/shopify-app-development-cost-2026",
+    "quote": "Shopify charges a one-time 19 dollar registration fee per Partner account before you can distribute a public app, paid in the Partner Dashboard.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f7",
+   "by": "approval",
+   "text": "Custom distribution installs an app on one store, or on stores in the same Plus organization, with no App Store review and no Shopify billing.",
+   "kind": "setup",
+   "source": {
+    "url": "https://getstorefleet.com/blog/shopify-custom-app-vs-public-app/",
+    "title": "",
+    "quote": "Custom distribution installs an app on one store, or on stores in the same Plus organization, with no App Store review and no Shopify billing.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:23:05.286Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f8",
+   "by": "approval",
+   "text": "Public distribution lets many stores install it, through Shopify's review and, if you want, a listing on the Shopify App Store.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://getstorefleet.com/blog/shopify-custom-app-vs-public-app/",
+    "title": "",
+    "quote": "Public distribution lets many stores install it, through Shopify's review and, if you want, a listing on the Shopify App Store.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:23:05.288Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f9",
+   "by": "approval",
+   "text": "To access the revenue share plan, you need to register with the Shopify App Store for a one-time fee of $19 USD per Partner account.",
+   "kind": "cost",
+   "source": {
+    "url": "https://shopify.dev/docs/apps/launch/distribution/revenue-share#get-started",
+    "title": "",
+    "quote": "To access the revenue share plan, you need to register with the Shopify App Store for a one-time fee of $19 USD per Partner account.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:23:09.753Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "An independent guide confirms that registering to distribute an app through the Shopify App Store costs a one-time $19 fee per Partner account.",
+    "url": "https://vify.io/shopify-app-marketplace",
+    "quote": "Registering to distribute an app through the App Store costs a one-time $19 per Partner account.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f10",
+   "by": "approval",
+   "text": "When you are ready to distribute your app on the Shopify App Store, you need to submit it to Shopify's App Approval team and make sure it meets all requirements.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://shopify.dev/docs/apps/launch/app-store-review",
+    "title": "",
+    "quote": "When you’re ready to distribute your app on the Shopify App Store, you need to submit it to Shopify’s App Approval team and make sure it meets all requirements.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:23:09.754Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f11",
+   "by": "field",
+   "text": "Since early November 2026, Shopify limits new submissions to one new app in review at a time, and requires every published app to have 10 or more paid installs from full-priced Shopify stores before you can submit the next.",
+   "kind": "limit",
+   "source": {
+    "url": "https://luseri.com/en/shopify-app-review-process",
+    "title": "How long does Shopify app review take? 2026 approval times · Luseri",
+    "quote": "Since early November 2026, Shopify also limits new submissions: one new app in review at a time, and every published app needs 10 or more paid installs before you can submit the next.",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:23:15.288Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "An independent November 2026 guide confirms that since November 10, 2026, Shopify limits developers to one new app in review at a time and requires 10 installs from stores on paid plans for each listed app before submitting another.",
+    "url": "https://www.soloop.io/blog/how-to-get-first-shopify-app-installs",
+    "quote": "On November 10, 2026, Shopify changed its App Store submission rules. Each app you already have listed now needs at least 10 installs from stores on paid plans before you can list another one, only one new app can be in review at a time, repeated rejections bring longer cooldowns, and an app with no active installs for six months goes back to Draft.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f12",
+   "by": "field",
+   "text": "Automated checks in the Partner Dashboard expire if run more than about 30 days earlier, and rerunning them requires a live app URL.",
+   "kind": "setup",
+   "source": {
+    "url": "https://ecomfieldguide.com/guides/shopify-app-review-timeline-what-to-expect",
+    "title": "How Long Does Shopify App Review Take? (2026)",
+    "quote": "We found checks run more than about 30 days earlier had lapsed across our apps, and rerunning them needed a live app URL.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:23:15.289Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f13",
+   "by": "field",
+   "text": "For the Customer Account API OAuth flow running locally, localhost URLs are not allowed as redirect destinations from Shopify's domain, requiring a tool like ngrok to proxy localhost to a publicly accessible domain.",
+   "kind": "gotcha",
+   "source": {
+    "url": "https://github.com/Shopify/hydrogen/discussions/1893",
+    "title": "The error was: \"redirect_uri\" mismatch when signing in as a customer to a newly created storefront · Shopify/hydrogen · Discussion #1893 · GitHub",
+    "quote": "For a variety of security reasons, we have yet to allow localhost URLs as a redirect destinations from Shopify's domain. This is why ngrok , or something is needed to proxy localhost to an actual publicly accessible domain.",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:23:15.289Z"
+   },
+   "second": null
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "kind": "discovery",
+   "target": "https://shopify.com/.well-known/oauth-authorization-server",
+   "method": "GET",
+   "at": "2026-12-05T07:22:51.385Z",
+   "status": null,
+   "ok": false,
+   "summary": "No OAuth/OIDC discovery document at the standard well-known paths.",
+   "facts": {},
+   "raw": "301 https://shopify.com/.well-known/oauth-authorization-server\n301 https://shopify.com/.well-known/openid-configuration"
+  },
+  {
+   "id": "p2",
+   "kind": "discovery",
+   "target": "https://admin.shopify.com/.well-known/oauth-authorization-server",
+   "method": "GET",
+   "at": "2026-12-05T07:22:51.724Z",
+   "status": null,
+   "ok": false,
+   "summary": "No OAuth/OIDC discovery document at the standard well-known paths.",
+   "facts": {},
+   "raw": "200 https://admin.shopify.com/.well-known/oauth-authorization-server\n200 https://admin.shopify.com/.well-known/openid-configuration"
+  }
+ ],
+ "clocks": [
+  {
+   "route_id": "r1",
+   "first_token": {
+    "hands_on_min": {
+     "min": 25,
+     "max": 50
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 25,
+     "max": 50
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 65,
+     "max": 160
+    },
+    "wait_days": {
+     "min": 5,
+     "max": 21
+    },
+    "cost_usd": {
+     "min": 19,
+     "max": 19
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 65,
+     "max": 160
+    }
+   },
+   "grounded": 0.2
+  },
+  {
+   "route_id": "r2",
+   "first_token": {
+    "hands_on_min": {
+     "min": 25,
+     "max": 50
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 25,
+     "max": 50
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 30,
+     "max": 65
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 30,
+     "max": 65
+    }
+   },
+   "grounded": 0.3333333333333333
+  }
+ ],
+ "corrections": [
+  {
+   "kind": "quote_rejected",
+   "what": "The Shopify app is created in the Shopify Dev Dashboard at https://dev.shopify.com/dashboard/.",
+   "detail": "Attributed to https://shopify.dev/docs/apps/build/authentication-authorization/client-credentials-grant with the quote “Open your app in the Dev Dashboard (https://dev.shopify.com/dashboard/).”, which is not on that page (57% word overlap). Sent back to the agent to correct or withdraw."
+  },
+  {
+   "kind": "quote_rejected",
+   "what": "Client ID and client secret appear in the Settings section of the app in the Shopify Dev Dashboard.",
+   "detail": "Attributed to https://shopify.dev/docs/apps/build/authentication-authorization/client-credentials-grant with the quote “Go to Settings. Copy your Client ID and Client secret.”, which is not on that page (57% word overlap). Sent back to the agent to correct or withdraw."
+  },
+  {
+   "kind": "quote_rejected",
+   "what": "The Shopify app is created in the Dev Dashboard at https://dev.shopify.com/dashboard/.",
+   "detail": "Attributed to https://shopify.dev/docs/apps/build/authentication-authorization/client-credentials-grant with the quote “Open your app in the Dev Dashboard (https://dev.shopify.com/dashboard/).”, which is not on that page (57% word overlap). The agent had already been given one chance to fix it, so the claim was dropped."
+  },
+  {
+   "kind": "quote_rejected",
+   "what": "Client ID and client secret appear in the Settings section of the app in the Shopify Dev Dashboard.",
+   "detail": "Attributed to https://shopify.dev/docs/apps/build/authentication-authorization/client-credentials-grant with the quote “1. Open your app in the Dev Dashboard (https://dev.shopify.com/dashboard/).\n2. Go to **Settings**.\n3. Copy your **Client ID** and **Client secret**.”, which is not on that page (75% word overlap). The agent had already been given one chance to fix it, so the claim was dropped."
+  }
+ ],
+ "log": [
+  {
+   "ms": 0,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Checking Composio's managed-auth directory"
+  },
+  {
+   "ms": 1,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Planning the investigation"
+  },
+  {
+   "ms": 3054,
+   "lane": "system",
+   "kind": "note",
+   "text": "Plan: probe 2 auth hosts, run 6 searches, open 2 known docs pages."
+  },
+  {
+   "ms": 3054,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Probing live endpoints and searching"
+  },
+  {
+   "ms": 3056,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:shopify.dev/docs apps auth oauth get access token  [shopify.com, shopify.dev only]"
+  },
+  {
+   "ms": 3057,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:shopify.dev/docs apps auth getting-started custom app  [shopify.com, shopify.dev only]"
+  },
+  {
+   "ms": 3058,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:shopify.dev/docs apps store-distribution distribution methods public custom  [shopify.com, shopify.dev only]"
+  },
+  {
+   "ms": 3058,
+   "lane": "approval",
+   "kind": "search",
+   "text": "shopify app store review requirements distribution verification"
+  },
+  {
+   "ms": 3058,
+   "lane": "field",
+   "kind": "search",
+   "text": "shopify app review rejected site:stackoverflow.com"
+  },
+  {
+   "ms": 3059,
+   "lane": "field",
+   "kind": "search",
+   "text": "shopify custom app vs public app oauth issues site:reddit.com"
+  },
+  {
+   "ms": 3257,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "No OAuth/OIDC discovery document at the standard well-known paths.",
+   "url": "https://shopify.com/.well-known/oauth-authorization-server",
+   "ok": false
+  },
+  {
+   "ms": 3257,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f1 shopify.com publishes no OAuth discovery document at the standard well-known paths, so endpoints and capabilities have to come from its docs.",
+   "ok": true
+  },
+  {
+   "ms": 3596,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "No OAuth/OIDC discovery document at the standard well-known paths.",
+   "url": "https://admin.shopify.com/.well-known/oauth-authorization-server",
+   "ok": false
+  },
+  {
+   "ms": 3596,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f2 admin.shopify.com publishes no OAuth discovery document at the standard well-known paths, so endpoints and capabilities have to come from its docs.",
+   "ok": true
+  },
+  {
+   "ms": 4596,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://docs.composio.dev/toolkits/shopify.md",
+   "url": "https://docs.composio.dev/toolkits/shopify.md",
+   "ok": true
+  },
+  {
+   "ms": 4611,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://shopify.dev/docs/apps/auth/oauth",
+   "url": "https://shopify.dev/docs/apps/auth/oauth",
+   "ok": true
+  },
+  {
+   "ms": 7795,
+   "lane": "approval",
+   "kind": "read",
+   "text": "404: Page not found — Shopify Developers",
+   "url": "https://shopify.dev/docs/apps/store-distribution/app-store-review",
+   "ok": true
+  },
+  {
+   "ms": 7795,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Choosing which pages are worth reading"
+  },
+  {
+   "ms": 10589,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Three investigators reading and recording findings"
+  },
+  {
+   "ms": 11139,
+   "lane": "approval",
+   "kind": "read",
+   "text": "https://shopify.dev/docs/apps/launch/distribution",
+   "url": "https://shopify.dev/docs/apps/launch/distribution",
+   "ok": true
+  },
+  {
+   "ms": 11156,
+   "lane": "approval",
+   "kind": "read",
+   "text": "https://shopify.dev/docs/apps/launch/distribution/select-distribution-method",
+   "url": "https://shopify.dev/docs/apps/launch/distribution/select-distribution-method",
+   "ok": true
+  },
+  {
+   "ms": 11792,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://shopify.dev/docs/apps/build/authentication-authorization",
+   "url": "https://shopify.dev/docs/apps/build/authentication-authorization",
+   "ok": true
+  },
+  {
+   "ms": 11808,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://shopify.dev/docs/apps/build/authentication-authorization/client-credentials-grant",
+   "url": "https://shopify.dev/docs/apps/build/authentication-authorization/client-credentials-grant",
+   "ok": true
+  },
+  {
+   "ms": 11818,
+   "lane": "approval",
+   "kind": "read",
+   "text": "https://getstorefleet.com/blog/shopify-custom-app-vs-public-app",
+   "url": "https://getstorefleet.com/blog/shopify-custom-app-vs-public-app",
+   "ok": true
+  },
+  {
+   "ms": 11969,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens",
+   "url": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens",
+   "ok": true
+  },
+  {
+   "ms": 12596,
+   "lane": "field",
+   "kind": "read",
+   "text": "URL Source: https://www.reddit.com/r/shopifyDev/comments/1k9zjmu/custom_to_public_app",
+   "url": "https://www.reddit.com/r/shopifyDev/comments/1k9zjmu/custom_to_public_app",
+   "ok": true
+  },
+  {
+   "ms": 13465,
+   "lane": "field",
+   "kind": "read",
+   "text": "URL Source: https://www.reddit.com/r/shopifyDev/comments/1peyt7r/new_custom_app_development_flow",
+   "url": "https://www.reddit.com/r/shopifyDev/comments/1peyt7r/new_custom_app_development_flow",
+   "ok": true
+  },
+  {
+   "ms": 15374,
+   "lane": "setup",
+   "kind": "rejected",
+   "text": "quote not on page (57% overlap): The Shopify app is created in the Shopify Dev Dashboard at https://dev.shopify.com/dashboard/.",
+   "ok": false
+  },
+  {
+   "ms": 15375,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f3 New apps must use expiring offline access tokens for GraphQL Admin API and REST Admin API requests.",
+   "ok": true
+  },
+  {
+   "ms": 15378,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f4 Expiring offline access tokens have a lifetime of 1 hour with expires_in set to 3600 seconds.",
+   "ok": true
+  },
+  {
+   "ms": 15381,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f5 The refresh token for an expiring offline access token expires in 90 days when issued.",
+   "ok": true
+  },
+  {
+   "ms": 15382,
+   "lane": "setup",
+   "kind": "rejected",
+   "text": "quote not on page (57% overlap): Client ID and client secret appear in the Settings section of the app in the Shopify Dev Dashboard.",
+   "ok": false
+  },
+  {
+   "ms": 17158,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f6 Public distribution requires registering for the Shopify App Store, which has a one-time fee.",
+   "ok": true
+  },
+  {
+   "ms": 17160,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f7 Custom distribution installs an app on one store, or on stores in the same Plus organization, with no App Store review and no Shopify billing.",
+   "ok": true
+  },
+  {
+   "ms": 17161,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f8 Public distribution lets many stores install it, through Shopify's review and, if you want, a listing on the Shopify App Store.",
+   "ok": true
+  },
+  {
+   "ms": 17256,
+   "lane": "field",
+   "kind": "read",
+   "text": "Shopify : Errors: [API] This action requires merchant approval for write_themes scope",
+   "url": "https://stackoverflow.com/questions/50364356/shopify-errors-api-this-action-requires-merchant-approval-for-write-themes",
+   "ok": true
+  },
+  {
+   "ms": 18866,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Chasing follow-ups and returning rejected quotes"
+  },
+  {
+   "ms": 18867,
+   "lane": "setup",
+   "kind": "search",
+   "text": "Shopify app redirect URI rules dev dashboard"
+  },
+  {
+   "ms": 18868,
+   "lane": "field",
+   "kind": "search",
+   "text": "shopify app submission review timeline rejected reasons"
+  },
+  {
+   "ms": 18869,
+   "lane": "field",
+   "kind": "search",
+   "text": "shopify oauth setup errors redirect_uri mismatch"
+  },
+  {
+   "ms": 19806,
+   "lane": "approval",
+   "kind": "read",
+   "text": "https://shopify.dev/docs/apps/launch/app-store-review",
+   "url": "https://shopify.dev/docs/apps/launch/app-store-review",
+   "ok": true
+  },
+  {
+   "ms": 19840,
+   "lane": "approval",
+   "kind": "read",
+   "text": "https://shopify.dev/docs/apps/launch/distribution/revenue-share#get-started",
+   "url": "https://shopify.dev/docs/apps/launch/distribution/revenue-share#get-started",
+   "ok": true
+  },
+  {
+   "ms": 20881,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard",
+   "url": "https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard",
+   "ok": true
+  },
+  {
+   "ms": 20993,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Shopify App Setup | V I O L E T Docs",
+   "url": "https://docs.violet.io/ecom-platforms/shopify/shopify-app-setup",
+   "ok": true
+  },
+  {
+   "ms": 21626,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f9 To access the revenue share plan, you need to register with the Shopify App Store for a one-time fee of $19 USD per Partner account.",
+   "ok": true
+  },
+  {
+   "ms": 21626,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f10 When you are ready to distribute your app on the Shopify App Store, you need to submit it to Shopify's App Approval team and make sure it meets all requirements.",
+   "ok": true
+  },
+  {
+   "ms": 22234,
+   "lane": "field",
+   "kind": "read",
+   "text": "How long does Shopify app review take? 2026 approval times · Luseri",
+   "url": "https://luseri.com/en/shopify-app-review-process",
+   "ok": true
+  },
+  {
+   "ms": 22527,
+   "lane": "field",
+   "kind": "read",
+   "text": "The error was: \"redirect_uri\" mismatch when signing in as a customer to a newly created storefront · Shopify/hydrogen · Discussion #1893 · GitHub",
+   "url": "https://github.com/Shopify/hydrogen/discussions/1893",
+   "ok": true
+  },
+  {
+   "ms": 22683,
+   "lane": "field",
+   "kind": "read",
+   "text": "How Long Does Shopify App Review Take? (2026)",
+   "url": "https://ecomfieldguide.com/guides/shopify-app-review-timeline-what-to-expect",
+   "ok": true
+  },
+  {
+   "ms": 23526,
+   "lane": "field",
+   "kind": "read",
+   "text": "404: NOT_FOUND",
+   "url": "https://www.midday.io/blog/oauth-shopify-what-you-need-know",
+   "ok": true
+  },
+  {
+   "ms": 25581,
+   "lane": "setup",
+   "kind": "read",
+   "text": "How to create an app in Shopify dev dashboard",
+   "url": "https://www.youtube.com/watch?v=ZEZu8JCyswo",
+   "ok": true
+  },
+  {
+   "ms": 27161,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f11 Since early November 2026, Shopify limits new submissions to one new app in review at a time, and requires every published app to have 10 or more paid installs from full-priced Shopify stores before you can submit the next.",
+   "ok": true
+  },
+  {
+   "ms": 27161,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f12 Automated checks in the Partner Dashboard expire if run more than about 30 days earlier, and rerunning them requires a live app URL.",
+   "ok": true
+  },
+  {
+   "ms": 27162,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f13 For the Customer Account API OAuth flow running locally, localhost URLs are not allowed as redirect destinations from Shopify's domain, requiring a tool like ngrok to proxy localhost to a publicly accessible domain.",
+   "ok": true
+  },
+  {
+   "ms": 27546,
+   "lane": "setup",
+   "kind": "rejected",
+   "text": "quote not on page (57% overlap): The Shopify app is created in the Dev Dashboard at https://dev.shopify.com/dashboard/.",
+   "ok": false
+  },
+  {
+   "ms": 27548,
+   "lane": "setup",
+   "kind": "rejected",
+   "text": "quote not on page (75% overlap): Client ID and client secret appear in the Settings section of the app in the Shopify Dev Dashboard.",
+   "ok": false
+  },
+  {
+   "ms": 27548,
+   "lane": "system",
+   "kind": "stage",
+   "text": "A second checker tries to break the 4 claims that drive time and cost"
+  },
+  {
+   "ms": 28735,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Shopify app store registration fee one time cost public distribution"
+  },
+  {
+   "ms": 28736,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Shopify partner account registration fee 19 USD revenue share plan"
+  },
+  {
+   "ms": 28736,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Shopify app submission limit 10 paid installs review restriction November 2026"
+  },
+  {
+   "ms": 28736,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Shopify offline access token lifetime 1 hour expires_in 3600 seconds"
+  },
+  {
+   "ms": 31891,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Shopify App Listing: Requirements and What to Write (2026) | AppStorePulse",
+   "url": "https://www.appstorepulse.com/playbook/shopify-app-listing",
+   "ok": true
+  },
+  {
+   "ms": 32127,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "How to get your first 10 Shopify app installs under the new App Store rules | Soloop",
+   "url": "https://www.soloop.io/blog/how-to-get-first-shopify-app-installs",
+   "ok": true
+  },
+  {
+   "ms": 32385,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Shopify App Development Cost in 2026: The Four Fees No Quote Includes",
+   "url": "https://imisofts.com/blog/shopify-app-development-cost-2026",
+   "ok": true
+  },
+  {
+   "ms": 32835,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Shopify Admin API Token Expiry Architecture | Michael Svendsen",
+   "url": "https://mikesvendsen.net/articles/shopify-admin-api-token-expiry-migration",
+   "ok": true
+  },
+  {
+   "ms": 33038,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Revenue share for Shopify App Store developers",
+   "url": "https://www.shopify.dev/docs/apps/launch/distribution/revenue-share",
+   "ok": true
+  },
+  {
+   "ms": 33073,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/offline-access-tokens.md",
+   "url": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/offline-access-tokens.md",
+   "ok": true
+  },
+  {
+   "ms": 34225,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Find the Right apps & Grow fast with Shopify App Marketplace",
+   "url": "https://vify.io/shopify-app-marketplace",
+   "ok": true
+  },
+  {
+   "ms": 47869,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f6 confirmed: An independent 2026 cost breakdown confirms that distributing a public app on the Shopify App Store requires a one-time $19 registration fee per Partner account."
+  },
+  {
+   "ms": 47870,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f9 confirmed: An independent guide confirms that registering to distribute an app through the Shopify App Store costs a one-time $19 fee per Partner account."
+  },
+  {
+   "ms": 47870,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f11 confirmed: An independent November 2026 guide confirms that since November 10, 2026, Shopify limits developers to one new app in review at a time and requires 10 installs from stores on paid plans for each listed app before submitting another."
+  },
+  {
+   "ms": 47871,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f4 confirmed: An independent technical guide confirms that expiring offline access tokens have a 1-hour (3600 seconds) lifetime."
+  },
+  {
+   "ms": 47871,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Writing the guide from the findings"
+  },
+  {
+   "ms": 65547,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Assembling: evidence tiers, clocks, corrections"
+  }
+ ]
+}

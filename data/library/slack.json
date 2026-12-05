@@ -1,0 +1,1533 @@
+{
+ "app_name": "Slack",
+ "website": "https://api.slack.com",
+ "one_liner": "An OAuth app at Slack is a Slack App created in the Slack API portal (api.slack.com/apps) using the v2 OAuth 2.0 flow.",
+ "supports_oauth": "yes",
+ "archetype": "listing_review",
+ "headline": "You can get a first working token in about 30 minutes and connect external workspaces immediately without Marketplace approval, or ship today using Composio's managed SLACK app. Listing in the Slack Marketplace takes up to 10 business days for preliminary review plus up to 10 weeks for functional review.",
+ "who_sets_up": "you_once",
+ "who_sets_up_note": "You register one Slack App in api.slack.com/apps and plug its client ID and secret into Composio; end-user workspace admins may still approve installation in their own workspace.",
+ "agent_ceiling": "drafts_only",
+ "agent_summary": "An agent can draft your Slack app manifest (YAML/JSON) and a Marketplace demo-video shot list. A human must sign in to api.slack.com, create the app, copy the client credentials, and record any Marketplace review video.",
+ "biggest_risk": "Submitting to the Slack Marketplace before installing on 10+ active workspaces, requesting admin scopes without being in the partner program, or underestimating the up-to-10-week functional review.",
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Create a Slack app in the portal",
+   "actor": "you",
+   "detail": "Sign in to api.slack.com/apps and select Create New App (or visit https://api.slack.com/apps?new_app=1). Choose to create from scratch or from an app manifest in YAML or JSON format.",
+   "hands_on_minutes": {
+    "min": 10,
+    "max": 20
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "The agent can generate a starter Slack app manifest in YAML to paste during creation.",
+   "artifact": {
+    "title": "Slack App Manifest (YAML)",
+    "format": "yaml",
+    "body": "display_information: name: <YOUR_APP_NAME> oauth_config: redirect_urls: - https://backend.composio.dev/api/v3/toolkits/auth/callback scopes: bot: - channels:read - chat:write settings: org_deploy_enabled: false socket_mode_enabled: false token_rotation_enabled: false"
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f18",
+    "f19"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s2",
+   "title": "Configure OAuth redirect URI and scopes",
+   "actor": "you",
+   "detail": "In your Slack App settings under OAuth & Permissions, add the HTTPS redirect URL https://backend.composio.dev/api/v3/toolkits/auth/callback (no # anchor). Select the v2 OAuth scopes your agent needs.",
+   "hands_on_minutes": {
+    "min": 10,
+    "max": 20
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [
+    {
+     "symptom": "Redirect URI rejected during configuration or OAuth flow",
+     "fix": "Ensure the redirect_uri uses HTTPS and does not contain an anchor (#)."
+    },
+    {
+     "symptom": "App errors after changing scopes or redirect URIs on a published app",
+     "fix": "Changes to scopes or redirect URIs do not take effect until submitted and published; manually update OAuth URLs to prevent errors."
+    }
+   ],
+   "finding_ids": [
+    "f5",
+    "f6",
+    "f8",
+    "f9",
+    "f23"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s3",
+   "title": "Copy client credentials and test OAuth flow",
+   "actor": "you",
+   "detail": "Copy the Client ID and Client Secret from Basic Information in api.slack.com/apps into Composio. Complete a test OAuth v2 authorization at https://slack.com/oauth/v2/authorize with your own workspace.",
+   "hands_on_minutes": {
+    "min": 5,
+    "max": 15
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [
+    {
+     "symptom": "HTTP 404 on https://slack.com/openid/connect/authorize from OpenID discovery metadata",
+     "fix": "Use the documented v2 OAuth authorize endpoint https://slack.com/oauth/v2/authorize (or https://slack-gov.com/oauth/v2/authorize for GovSlack)."
+    }
+   ],
+   "finding_ids": [
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "f10",
+    "f11"
+   ],
+   "milestone": "first_token"
+  },
+  {
+   "id": "s4",
+   "title": "Enable public distribution for external workspaces",
+   "actor": "you",
+   "detail": "In Manage Distribution, activate public distribution so external Slack workspaces can install your app via your v2 OAuth URL without waiting for Marketplace listing.",
+   "hands_on_minutes": {
+    "min": 5,
+    "max": 15
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [
+    {
+     "symptom": "User cannot install the app in a restricted workspace",
+     "fix": "A workspace admin must approve the app installation request in Slack before the user can complete the flow."
+    }
+   ],
+   "finding_ids": [
+    "f12",
+    "f17",
+    "f21"
+   ],
+   "milestone": "production"
+  },
+  {
+   "id": "s5",
+   "title": "Install on 10+ workspaces and record demo video",
+   "actor": "you",
+   "detail": "Before submitting to the Slack Marketplace, install and test your app on 10 or more active workspaces. Record a short video demo showing full installation, OAuth flow, setup, end-to-end functionality, and uninstallation without code editors or terminal output.",
+   "hands_on_minutes": {
+    "min": 60,
+    "max": 180
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "The agent can generate a shot list covering every required part of the Marketplace demo video.",
+   "artifact": {
+    "title": "Slack Marketplace Demo Video Shot List",
+    "format": "markdown",
+    "body": "1. App landing page and clicking Add to Slack. 2. Full OAuth v2 consent screen and redirect back to your app. 3. Initial setup/configuration in your product. 4. End-to-end functionality working inside a Slack workspace (no code editors or terminal output visible). 5. Uninstalling the app from the Slack workspace."
+   },
+   "blockers": [
+    {
+     "symptom": "Marketplace submission rejected due to missing workspace installs or invalid video",
+     "fix": "Confirm the app is installed and tested on at least 10 active workspaces and re-record the video without any code editors or terminal windows."
+    }
+   ],
+   "finding_ids": [
+    "f12",
+    "f15",
+    "f21",
+    "f22"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s6",
+   "title": "Submit app to Slack Marketplace",
+   "actor": "you",
+   "detail": "Submit your app listing and demo video for Slack Marketplace review in api.slack.com/apps. Avoid requesting admin scopes unless you are part of Slack's partner program.",
+   "hands_on_minutes": {
+    "min": 20,
+    "max": 45
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [
+    {
+     "symptom": "Rejection for requesting admin scopes",
+     "fix": "Remove admin scopes or join Slack's partner program before submitting."
+    }
+   ],
+   "finding_ids": [
+    "f16"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s7",
+   "title": "Wait for preliminary and functional Marketplace review",
+   "actor": "provider",
+   "detail": "Slack's preliminary review takes up to 10 business days for feedback. Functional review takes up to 10 weeks for new submissions (and up to 6 weeks for published apps resubmitting changes).",
+   "hands_on_minutes": {
+    "min": 0,
+    "max": 0
+   },
+   "wait_days": {
+    "min": 10,
+    "max": 84
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f13",
+    "f14",
+    "f20"
+   ],
+   "milestone": "none"
+  }
+ ],
+ "routes": [
+  {
+   "id": "r1",
+   "label": "Direct OAuth (unlisted app)",
+   "when": "You want arbitrary external customers to connect as fast as possible without waiting for Marketplace listing.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "is_default": true,
+   "outcome": "Working OAuth v2 app that external workspaces can install directly via your OAuth URL, without a public Slack Marketplace listing."
+  },
+  {
+   "id": "r2",
+   "label": "Slack Marketplace listing",
+   "when": "You want your app listed in the public Slack Marketplace directory.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7"
+   ],
+   "is_default": false,
+   "outcome": "Publicly listed Slack Marketplace app after 10+ active workspace installs, demo video review, and up to 10 business days + 10 weeks of review."
+  }
+ ],
+ "nuances": [
+  {
+   "title": "Token expiration and rotation",
+   "detail": "Standard Slack OAuth tokens do not expire, and OpenID discovery does not advertise refresh_token. However, for apps using granular permissions, you can exchange your access token for a refresh token and an expiring access token with token rotation.",
+   "finding_ids": [
+    "f2",
+    "f10",
+    "f11"
+   ]
+  },
+  {
+   "title": "Published app scope and redirect URI edits",
+   "detail": "Updating scopes or redirect URIs in app settings on a published app does not take effect until submitted and published, and you must manually update OAuth URLs to prevent errors.",
+   "finding_ids": [
+    "f23"
+   ]
+  },
+  {
+   "title": "GovSlack uses a different authorize URL",
+   "detail": "Public sector GovSlack apps must redirect users to https://slack-gov.com/oauth/v2/authorize instead of https://slack.com/oauth/v2/authorize.",
+   "finding_ids": [
+    "f7"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "Are there any fees or paid security assessment costs for Slack Marketplace review?",
+   "why_it_matters": "Unexpected review or assessment fees can affect budget and timeline.",
+   "how_to_find_out": "Check Slack Marketplace submission terms in api.slack.com/apps or ask Slack Partner Support."
+  },
+  {
+   "question": "What exact Slack account type, paid plan, or developer verification is required to create and distribute an app?",
+   "why_it_matters": "Determines whether a free Slack workspace is sufficient to start.",
+   "how_to_find_out": "Test creating an app at https://api.slack.com/apps?new_app=1 with a free workspace account."
+  }
+ ],
+ "slug": "slack",
+ "query": "Slack",
+ "origin": "library",
+ "generated_at": "2026-12-05T07:18:12.102Z",
+ "model": "gemini-3.5-flash-lite + gemini-4-hydrogen",
+ "run": {
+  "duration_ms": 90178,
+  "searches": 14,
+  "pages_read": 26,
+  "probes": 2,
+  "input_tokens": 56312,
+  "output_tokens": 7781,
+  "rejected_quotes": 0,
+  "model_calls": 10,
+  "search_backend": "tavily"
+ },
+ "composio": {
+  "status": "managed",
+  "slug": "SLACK",
+  "name": "Slack",
+  "toolkit_url": "https://docs.composio.dev/toolkits/slack",
+  "related": [
+   {
+    "name": "Slackbot",
+    "slug": "SLACKBOT",
+    "managed": true
+   }
+  ]
+ },
+ "findings": [
+  {
+   "id": "f1",
+   "by": "setup",
+   "text": "slack.com serves a live OAuth discovery document. Authorization endpoint: https://slack.com/openid/connect/authorize. Token endpoint: https://slack.com/api/openid.connect.token.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p1",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:16:44.609Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f2",
+   "by": "setup",
+   "text": "slack.com advertises these grant types: authorization_code. refresh_token is not among them, so long-lived access may need another mechanism.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p1",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:16:44.609Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f3",
+   "by": "setup",
+   "text": "slack.com advertises no dynamic client registration endpoint, so an OAuth client cannot be created through the OAuth protocol itself.",
+   "kind": "automation",
+   "source": null,
+   "probe_id": "p1",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:16:44.609Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f4",
+   "by": "setup",
+   "text": "Sent a made-up client, slack.com's authorize endpoint answered HTTP 404 and its token endpoint HTTP 200. A 404 or 5xx here can mean the URL in the provider's metadata is wrong, or only that this provider answers that way for an unknown client; the probe cannot tell which.",
+   "kind": "gotcha",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:16:44.609Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f5",
+   "by": "setup",
+   "text": "Slack apps are installed with a v2 OAuth 2.0 flow.",
+   "kind": "setup",
+   "source": {
+    "url": "https://api.slack.com/authentication/oauth-v2",
+    "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+    "quote": "Slack apps are installed with a v2 OAuth 2.0 flow.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:16:58.148Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f6",
+   "by": "setup",
+   "text": "To request scopes, redirect Slack users to https://slack.com/oauth/v2/authorize.",
+   "kind": "setup",
+   "source": {
+    "url": "https://api.slack.com/authentication/oauth-v2",
+    "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+    "quote": "To request scopes, redirect Slack users to https://slack.com/oauth/v2/authorize .",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:16:58.149Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f7",
+   "by": "setup",
+   "text": "If you're developing a GovSlack app for use by public sector customers, redirect users to https://slack-gov.com/oauth/v2/authorize.",
+   "kind": "setup",
+   "source": {
+    "url": "https://api.slack.com/authentication/oauth-v2",
+    "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+    "quote": "If you're developing a GovSlack app for use by public sector customers, redirect users to https://slack-gov.com/oauth/v2/authorize .",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:16:58.149Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f8",
+   "by": "setup",
+   "text": "The redirect_uri must use HTTPS.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://api.slack.com/authentication/oauth-v2",
+    "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+    "quote": "The redirect_uri must use HTTPS.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:16:58.149Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f9",
+   "by": "setup",
+   "text": "A Redirect URL can not contain an anchor (#).",
+   "kind": "requirement",
+   "source": {
+    "url": "https://api.slack.com/authentication/oauth-v2",
+    "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+    "quote": "A Redirect URL can not contain an anchor ( # ).",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:16:58.150Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f10",
+   "by": "setup",
+   "text": "OAuth tokens do not expire.",
+   "kind": "limit",
+   "source": {
+    "url": "https://api.slack.com/authentication/oauth-v2",
+    "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+    "quote": "OAuth tokens do not expire.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:16:58.150Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f11",
+   "by": "setup",
+   "text": "Additionally, for Slack apps using granular permissions, you can exchange your access token for a refresh token and an expiring access token with token rotation.",
+   "kind": "setup",
+   "source": {
+    "url": "https://api.slack.com/authentication/oauth-v2",
+    "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+    "quote": "Additionally, for Slack apps using granular permissions, you can exchange your access token for a refresh token and an expiring access token with token rotation .",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:16:58.150Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f12",
+   "by": "approval",
+   "text": "Before you submit your app for listing in the Slack Marketplace, your app must have been installed on 10 or more active workspaces and the service has been tested on those workspaces.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+    "title": "Slack Marketplace review process | Slack Developer Docs",
+    "quote": "Your app has been installed on 10 or more active workspaces and the service has been tested on those workspaces in accordance with the above bullet.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:16:59.879Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f13",
+   "by": "approval",
+   "text": "Currently, the preliminary part of the Slack Marketplace review takes up to 10 business days to receive feedback.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+    "title": "Slack Marketplace review process | Slack Developer Docs",
+    "quote": "Currently, the preliminary part of the review takes up to 10 business days to receive feedback, while the functional review takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:16:59.880Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Independent sources confirm that the preliminary review takes up to 10 business days.",
+    "url": "https://zeroraised.com/launch-sites/slack-marketplace",
+    "quote": "The preliminary review takes up to 10 business days, and the functional review takes up to 10 weeks for new submissions and 6 weeks for changes to published apps",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f14",
+   "by": "approval",
+   "text": "The functional review for new submissions takes up to 10 weeks.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+    "title": "Slack Marketplace review process | Slack Developer Docs",
+    "quote": "while the functional review takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:16:59.880Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Independent sources confirm that the functional review for new submissions takes up to 10 weeks.",
+    "url": "https://www.certifyforce.com/study-guide/slack-developer/distribute-your-app/slack-marketplace-submission-and-review",
+    "quote": "Up to 10 weeks for new submissions, 6 weeks for published-app changes",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f15",
+   "by": "approval",
+   "text": "A short video demo showing the full installation and OAuth flow, set-up process, and end-to-end functionality, including uninstallation, is required for new submissions and for updates that add functionality or scopes.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+    "title": "Slack Marketplace review process | Slack Developer Docs",
+    "quote": "A short video demo is required for new submissions and for updates that add functionality or scopes.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:16:59.880Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f16",
+   "by": "approval",
+   "text": "Slack is unlikely to approve use of admin scopes by apps submitting to the Slack Marketplace who are not part of their partner program.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements",
+    "title": "Submission guidelines and requirements | Slack Developer Docs",
+    "quote": "We are unlikely to approve use of admin* scopes by apps submitting to the Slack Marketplace who are not part of our partner program",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:16:59.880Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f17",
+   "by": "field",
+   "text": "When installing an app, Slackbot can send messages stating that the request to install the app has been sent for review, and subsequently that it has been approved and can be installed from the App Directory.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://stackoverflow.com/questions/79051211/slack-api-keeps-telling-me-to-reinstall-your-app",
+    "title": "Slack API keeps telling me to \"reinstall your app\"",
+    "quote": "Slackbot: 1)Your request to install AppName on Workspace has been sent for review. 2)Your request to install AppName has been approved. You can now install it from the App Directory.",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:17:01.850Z"
+   },
+   "second": {
+    "verdict": "unconfirmed",
+    "note": "The provided pages mention receiving a Slackbot DM once an app installation request is approved, but do not confirm that Slackbot sends a message when the request is sent for review or that it can be installed from the App Directory.",
+    "url": null,
+    "quote": null,
+    "quote_ok": false
+   }
+  },
+  {
+   "id": "f18",
+   "by": "setup",
+   "text": "Create a Slack app via the apps page by selecting the Create New App button at https://api.slack.com/apps?new_app=1.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.slack.dev/app-management/quickstart-app-settings.md",
+    "title": "",
+    "quote": "Create a Slack app via the apps page by selecting the following button: [Create new app ](https://api.slack.com/apps?new_app=1)",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:17:06.649Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f19",
+   "by": "setup",
+   "text": "You can use an app manifest file in YAML or JSON format to bootstrap a brand-new Slack app or update an existing one.",
+   "kind": "automation",
+   "source": {
+    "url": "https://dev.to/sapotacorp/the-slack-app-manifest-yaml-structure-and-versioning-4ne5",
+    "title": "The Slack App Manifest: YAML Structure and Versioning - DEV Community",
+    "quote": "You either paste it into \"Create New App\" -> \"From an app manifest\" to bootstrap a brand-new app, or paste it into the \"App Manifest\" tab of an existing app to update it.",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:17:06.650Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f20",
+   "by": "field",
+   "text": "Currently, the preliminary part of the review takes up to 10 business days to receive feedback, while the functional review takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://api.slack.com/slack-marketplace/review-guide",
+    "title": "Slack Marketplace review process | Slack Developer Docs",
+    "quote": "Currently, the preliminary part of the review takes up to 10 business days to receive feedback, while the functional review takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:17:15.230Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Independent sources confirm the 10-business-day preliminary review and the 10-week (new) / 6-week (resubmitted) functional review timelines.",
+    "url": "https://www.viktar.co/slack-marketplace-workspaces",
+    "quote": "Up to 10 business days for the preliminary review, then up to 10 weeks of functional review for a new app (6 weeks for a published app resubmitting changes).",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f21",
+   "by": "field",
+   "text": "Apps must be installed on 10 or more active workspaces and the service has been tested on those workspaces before submitting to the Slack Marketplace.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://api.slack.com/slack-marketplace/review-guide",
+    "title": "Slack Marketplace review process | Slack Developer Docs",
+    "quote": "Your app has been installed on 10 or more active workspaces and the service has been tested on those workspaces in accordance with the above bullet.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:17:15.231Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f22",
+   "by": "field",
+   "text": "A short video demo is required for new submissions and for updates that add functionality or scopes, showing full installation, OAuth flow, set-up, end-to-end functionality, and uninstallation without code editors or terminal output.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://api.slack.com/slack-marketplace/review-guide",
+    "title": "Slack Marketplace review process | Slack Developer Docs",
+    "quote": "A short video demo is required for new submissions and for updates that add functionality or scopes.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:17:15.231Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f23",
+   "by": "field",
+   "text": "Updating scopes or redirect URIs in app settings will not take effect until submitted and published, and manually updating OAuth URLs is required to prevent app errors for users.",
+   "kind": "gotcha",
+   "source": {
+    "url": "https://api.slack.com/slack-marketplace/review-guide",
+    "title": "Slack Marketplace review process | Slack Developer Docs",
+    "quote": "Additionally, any updates you make in your app that may be affected by your Slack app configuration (such as scope changes or updated redirect URIs) will not work until you have submitted and published the changes.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:17:15.231Z"
+   },
+   "second": null
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "kind": "discovery",
+   "target": "https://slack.com/.well-known/openid-configuration",
+   "method": "GET",
+   "at": "2026-12-05T07:16:44.339Z",
+   "status": 200,
+   "ok": true,
+   "summary": "Discovery document found for slack.com.",
+   "facts": {
+    "authorization_endpoint": "https://slack.com/openid/connect/authorize",
+    "token_endpoint": "https://slack.com/api/openid.connect.token",
+    "pkce": "not advertised",
+    "grant_types": "authorization_code",
+    "token_auth_methods": "client_secret_post, client_secret_basic",
+    "registration_endpoint": "none",
+    "scopes_listed": "3 (openid, profile, email)"
+   },
+   "raw": "{\n \"issuer\": \"https://slack.com\",\n \"authorization_endpoint\": \"https://slack.com/openid/connect/authorize\",\n \"token_endpoint\": \"https://slack.com/api/openid.connect.token\",\n \"userinfo_endpoint\": \"https://slack.com/api/openid.connect.userInfo\",\n \"jwks_uri\": \"https://slack.com/openid/connect/keys\",\n \"scopes_supported\": [\n  \"openid\",\n  \"profile\",\n  \"email\"\n ],\n \"response_types_supported\": [\n  \"code\"\n ],\n \"response_modes_supported\": [\n  \"query\"\n ],\n \"grant_types_supported\": [\n  \"authorization_code\"\n ],\n \"subject_types_supported\": [\n  \"public\"\n ],\n \"id_token_signing_alg_values_supported\": [\n  \"RS256\"\n ],\n \"claims_supported\": [\n  \"sub\",\n  \"auth_time\",\n  \"iss\"\n ],\n \"claims_parameter_supported\": false,\n \"request_parameter_supported\": false,\n \"request_uri_parameter_supported\": true,\n \"token_endpoint_auth_methods_supported\": [\n  \"client_secret_post\",\n  \"client_secret_basic\"\n ]\n}"
+  },
+  {
+   "id": "p2",
+   "kind": "endpoint",
+   "target": "https://slack.com/openid/connect/authorize",
+   "method": "GET",
+   "at": "2026-12-05T07:16:44.609Z",
+   "status": 404,
+   "ok": false,
+   "summary": "Authorize endpoint answered HTTP 404; token endpoint answered HTTP 200 (invalid_code) to deliberately invalid requests.",
+   "facts": {
+    "authorize_status": "404",
+    "token_status": "200",
+    "token_error": "invalid_code"
+   },
+   "raw": "{\"ok\":false,\"error\":\"invalid_code\"}"
+  }
+ ],
+ "clocks": [
+  {
+   "route_id": "r1",
+   "first_token": {
+    "hands_on_min": {
+     "min": 25,
+     "max": 55
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 25,
+     "max": 55
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 30,
+     "max": 70
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 30,
+     "max": 70
+    }
+   },
+   "grounded": 0
+  },
+  {
+   "route_id": "r2",
+   "first_token": {
+    "hands_on_min": {
+     "min": 25,
+     "max": 55
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 25,
+     "max": 55
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 110,
+     "max": 295
+    },
+    "wait_days": {
+     "min": 10,
+     "max": 84
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 110,
+     "max": 295
+    }
+   },
+   "grounded": 0.14285714285714285
+  }
+ ],
+ "corrections": [],
+ "log": [
+  {
+   "ms": 1,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Checking Composio's managed-auth directory"
+  },
+  {
+   "ms": 1,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Planning the investigation"
+  },
+  {
+   "ms": 2031,
+   "lane": "system",
+   "kind": "note",
+   "text": "Plan: probe 1 auth host, run 6 searches, open 2 known docs pages."
+  },
+  {
+   "ms": 2031,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Probing live endpoints and searching"
+  },
+  {
+   "ms": 2031,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:api.slack.com create an app oauth v2  [slack.com, slack.dev only]"
+  },
+  {
+   "ms": 2032,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:api.slack.com authorization code flow bot token  [slack.com, slack.dev only]"
+  },
+  {
+   "ms": 2032,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:api.slack.com app review distribution public  [slack.com, slack.dev only]"
+  },
+  {
+   "ms": 2032,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:api.slack.com compliance requirements verified app"
+  },
+  {
+   "ms": 2032,
+   "lane": "field",
+   "kind": "search",
+   "text": "slack oauth app submission rejection reasons site:reddit.com"
+  },
+  {
+   "ms": 2033,
+   "lane": "field",
+   "kind": "search",
+   "text": "slack api app review process takes too long site:stackoverflow.com"
+  },
+  {
+   "ms": 2684,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Discovery document found for slack.com.",
+   "url": "https://slack.com/.well-known/openid-configuration",
+   "ok": true
+  },
+  {
+   "ms": 2684,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Authorize endpoint answered HTTP 404; token endpoint answered HTTP 200 (invalid_code) to deliberately invalid requests.",
+   "url": "https://slack.com/openid/connect/authorize",
+   "ok": false
+  },
+  {
+   "ms": 2684,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f1 slack.com serves a live OAuth discovery document. Authorization endpoint: https://slack.com/openid/connect/authorize. Token endpoint: https://slack.com/api/openid.connect.token.",
+   "ok": true
+  },
+  {
+   "ms": 2684,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f2 slack.com advertises these grant types: authorization_code. refresh_token is not among them, so long-lived access may need another mechanism.",
+   "ok": true
+  },
+  {
+   "ms": 2684,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f3 slack.com advertises no dynamic client registration endpoint, so an OAuth client cannot be created through the OAuth protocol itself.",
+   "ok": true
+  },
+  {
+   "ms": 2684,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f4 Sent a made-up client, slack.com's authorize endpoint answered HTTP 404 and its token endpoint HTTP 200. A 404 or 5xx here can mean the URL in the provider's metadata is wrong, or only that this provider answers that way for an unknown client; the probe cannot tell which.",
+   "ok": true
+  },
+  {
+   "ms": 3052,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://docs.composio.dev/toolkits/slack.md",
+   "url": "https://docs.composio.dev/toolkits/slack.md",
+   "ok": true
+  },
+  {
+   "ms": 4436,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Installing via OAuth authorization code flow | Slack Developer Docs",
+   "url": "https://api.slack.com/authentication/oauth-v2",
+   "ok": true
+  },
+  {
+   "ms": 8367,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Page Not Found | Slack Developer Docs",
+   "url": "https://api.slack.com/authentication/app-review",
+   "ok": true
+  },
+  {
+   "ms": 8367,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Choosing which pages are worth reading"
+  },
+  {
+   "ms": 10471,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Three investigators reading and recording findings"
+  },
+  {
+   "ms": 11546,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Differences between classic apps and granular Slack apps | Slack Developer Docs",
+   "url": "https://docs.slack.dev/legacy/legacy-app-migration/differences-between-classic-apps-and-granular-slack-apps",
+   "ok": true
+  },
+  {
+   "ms": 11740,
+   "lane": "approval",
+   "kind": "read",
+   "text": "App lifecycle & distribution | Slack Developer Docs",
+   "url": "https://docs.slack.dev/app-management/distribution",
+   "ok": true
+  },
+  {
+   "ms": 11782,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Authenticating with OAuth | Slack Developer Docs",
+   "url": "https://docs.slack.dev/tools/bolt-js/concepts/authenticating-oauth",
+   "ok": true
+  },
+  {
+   "ms": 11812,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Installing via OAuth authorization code flow | Slack Developer Docs",
+   "url": "https://docs.slack.dev/authentication/installing-with-oauth",
+   "ok": true
+  },
+  {
+   "ms": 12156,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Submission guidelines and requirements | Slack Developer Docs",
+   "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements",
+   "ok": true
+  },
+  {
+   "ms": 12531,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Slack Marketplace review process | Slack Developer Docs",
+   "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+   "ok": true
+  },
+  {
+   "ms": 12543,
+   "lane": "field",
+   "kind": "read",
+   "text": "URL Source: https://www.reddit.com/r/indiehackers/comments/1vryo4q/i_posted_about_my_slack_task_manager_here_3",
+   "url": "https://www.reddit.com/r/indiehackers/comments/1vryo4q/i_posted_about_my_slack_task_manager_here_3",
+   "ok": true
+  },
+  {
+   "ms": 12995,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Security best practices | Slack Developer Docs",
+   "url": "https://api.slack.com/authentication/best-practices",
+   "ok": true
+  },
+  {
+   "ms": 13951,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Managing app approvals | Slack Developer Docs",
+   "url": "https://api.slack.com/admins/approvals",
+   "ok": true
+  },
+  {
+   "ms": 16224,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f5 Slack apps are installed with a v2 OAuth 2.0 flow.",
+   "ok": true
+  },
+  {
+   "ms": 16224,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f6 To request scopes, redirect Slack users to https://slack.com/oauth/v2/authorize.",
+   "ok": true
+  },
+  {
+   "ms": 16224,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f7 If you're developing a GovSlack app for use by public sector customers, redirect users to https://slack-gov.com/oauth/v2/authorize.",
+   "ok": true
+  },
+  {
+   "ms": 16225,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f8 The redirect_uri must use HTTPS.",
+   "ok": true
+  },
+  {
+   "ms": 16225,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f9 A Redirect URL can not contain an anchor (#).",
+   "ok": true
+  },
+  {
+   "ms": 16225,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f10 OAuth tokens do not expire.",
+   "ok": true
+  },
+  {
+   "ms": 16226,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f11 Additionally, for Slack apps using granular permissions, you can exchange your access token for a refresh token and an expiring access token with token rotation.",
+   "ok": true
+  },
+  {
+   "ms": 17855,
+   "lane": "field",
+   "kind": "read",
+   "text": "Slack API keeps telling me to \"reinstall your app\"",
+   "url": "https://stackoverflow.com/questions/79051211/slack-api-keeps-telling-me-to-reinstall-your-app",
+   "ok": true
+  },
+  {
+   "ms": 17955,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f12 Before you submit your app for listing in the Slack Marketplace, your app must have been installed on 10 or more active workspaces and the service has been tested on those workspaces.",
+   "ok": true
+  },
+  {
+   "ms": 17955,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f13 Currently, the preliminary part of the Slack Marketplace review takes up to 10 business days to receive feedback.",
+   "ok": true
+  },
+  {
+   "ms": 17955,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f14 The functional review for new submissions takes up to 10 weeks.",
+   "ok": true
+  },
+  {
+   "ms": 17955,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f15 A short video demo showing the full installation and OAuth flow, set-up process, and end-to-end functionality, including uninstallation, is required for new submissions and for updates that add functionality or scopes.",
+   "ok": true
+  },
+  {
+   "ms": 17956,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f16 Slack is unlikely to approve use of admin scopes by apps submitting to the Slack Marketplace who are not part of their partner program.",
+   "ok": true
+  },
+  {
+   "ms": 19926,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f17 When installing an app, Slackbot can send messages stating that the request to install the app has been sent for review, and subsequently that it has been approved and can be installed from the App Directory.",
+   "ok": true
+  },
+  {
+   "ms": 19926,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Chasing follow-ups and returning rejected quotes"
+  },
+  {
+   "ms": 19926,
+   "lane": "setup",
+   "kind": "search",
+   "text": "Slack app creation console URL app management page"
+  },
+  {
+   "ms": 19926,
+   "lane": "setup",
+   "kind": "search",
+   "text": "Slack app manifest file format documentation"
+  },
+  {
+   "ms": 19926,
+   "lane": "field",
+   "kind": "search",
+   "text": "slack api keeps telling me to reinstall your app"
+  },
+  {
+   "ms": 19926,
+   "lane": "field",
+   "kind": "search",
+   "text": "slack app review process time approval"
+  },
+  {
+   "ms": 21954,
+   "lane": "setup",
+   "kind": "read",
+   "text": "The Slack App Manifest: YAML Structure and Versioning - DEV Community",
+   "url": "https://dev.to/sapotacorp/the-slack-app-manifest-yaml-structure-and-versioning-4ne5",
+   "ok": true
+  },
+  {
+   "ms": 22483,
+   "lane": "field",
+   "kind": "read",
+   "text": "re-installing app the permissions don't change · Issue #1611 · slackapi/node-slack-sdk · GitHub",
+   "url": "https://github.com/slackapi/node-slack-sdk/issues/1611",
+   "ok": true
+  },
+  {
+   "ms": 22500,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://docs.slack.dev/app-management/quickstart-app-settings.md",
+   "url": "https://docs.slack.dev/app-management/quickstart-app-settings.md",
+   "ok": true
+  },
+  {
+   "ms": 22557,
+   "lane": "setup",
+   "kind": "read",
+   "text": "The Slack App Manifest: YAML Structure and Versioning | Slack",
+   "url": "https://www.sapotacorp.vn/blog/slack-app-manifest-yaml",
+   "ok": true
+  },
+  {
+   "ms": 22833,
+   "lane": "setup",
+   "kind": "read",
+   "text": "App Creation - Tray.ai Documentation",
+   "url": "https://tray.ai/documentation/connectors/service/slack/app-creation",
+   "ok": true
+  },
+  {
+   "ms": 22887,
+   "lane": "field",
+   "kind": "read",
+   "text": "Slack Marketplace review process | Slack Developer Docs",
+   "url": "https://api.slack.com/slack-marketplace/review-guide",
+   "ok": true
+  },
+  {
+   "ms": 23447,
+   "lane": "field",
+   "kind": "read",
+   "text": "App update notifications | Slack Developer Docs",
+   "url": "https://docs.slack.dev/slack-marketplace/app-update-notifications",
+   "ok": true
+  },
+  {
+   "ms": 24725,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f18 Create a Slack app via the apps page by selecting the Create New App button at https://api.slack.com/apps?new_app=1.",
+   "ok": true
+  },
+  {
+   "ms": 24725,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f19 You can use an app manifest file in YAML or JSON format to bootstrap a brand-new Slack app or update an existing one.",
+   "ok": true
+  },
+  {
+   "ms": 25845,
+   "lane": "field",
+   "kind": "read",
+   "text": "Slack Marketplace review process | Slack Developer Docs",
+   "url": "https://api.slack-gov.com/directory/app-review-guide",
+   "ok": true
+  },
+  {
+   "ms": 33305,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f20 Currently, the preliminary part of the review takes up to 10 business days to receive feedback, while the functional review takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes.",
+   "ok": true
+  },
+  {
+   "ms": 33306,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f21 Apps must be installed on 10 or more active workspaces and the service has been tested on those workspaces before submitting to the Slack Marketplace.",
+   "ok": true
+  },
+  {
+   "ms": 33306,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f22 A short video demo is required for new submissions and for updates that add functionality or scopes, showing full installation, OAuth flow, set-up, end-to-end functionality, and uninstallation without code editors or terminal output.",
+   "ok": true
+  },
+  {
+   "ms": 33306,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f23 Updating scopes or redirect URIs in app settings will not take effect until submitted and published, and manually updating OAuth URLs is required to prevent app errors for users.",
+   "ok": true
+  },
+  {
+   "ms": 33307,
+   "lane": "system",
+   "kind": "stage",
+   "text": "A second checker tries to break the 4 claims that drive time and cost"
+  },
+  {
+   "ms": 35046,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Slack app installation request review approval Slackbot message"
+  },
+  {
+   "ms": 35046,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Slack Marketplace preliminary review time business days feedback"
+  },
+  {
+   "ms": 35046,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Slack app functional review time weeks new submissions"
+  },
+  {
+   "ms": 35046,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Slack app review process preliminary 10 business days functional 10 weeks 6 weeks"
+  },
+  {
+   "ms": 37485,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Slack Marketplace requirements: your first 10 workspaces",
+   "url": "https://www.viktar.co/slack-marketplace-workspaces",
+   "ok": true
+  },
+  {
+   "ms": 37569,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Slack Marketplace submission and review | Slack Developer",
+   "url": "https://www.certifyforce.com/study-guide/slack-developer/distribute-your-app/slack-marketplace-submission-and-review",
+   "ok": true
+  },
+  {
+   "ms": 37870,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "deriv-one-oss/docs/slack-app-setup.md at master · deriv-com/deriv-one-oss · GitHub",
+   "url": "https://github.com/deriv-com/deriv-one-oss/blob/master/docs/slack-app-setup.md",
+   "ok": true
+  },
+  {
+   "ms": 38540,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Use Slackbot to work with other apps from Slack | Slack",
+   "url": "https://slack.com/help/articles/52462803708819-Usar-Slackbot-para-trabajar-con-otras-aplicaciones-desde-Slack",
+   "ok": true
+  },
+  {
+   "ms": 40029,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Publish on Slack Marketplace: Fee, Link Type, Review Time",
+   "url": "https://zeroraised.com/launch-sites/slack-marketplace",
+   "ok": true
+  },
+  {
+   "ms": 52133,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f17 unconfirmed: The provided pages mention receiving a Slackbot DM once an app installation request is approved, but do not confirm that Slackbot sends a message when the request is sent for review or that it can be installed from the App Directory."
+  },
+  {
+   "ms": 52133,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f13 confirmed: Independent sources confirm that the preliminary review takes up to 10 business days."
+  },
+  {
+   "ms": 52133,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f14 confirmed: Independent sources confirm that the functional review for new submissions takes up to 10 weeks."
+  },
+  {
+   "ms": 52133,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f20 confirmed: Independent sources confirm the 10-business-day preliminary review and the 10-week (new) / 6-week (resubmitted) functional review timelines."
+  },
+  {
+   "ms": 52133,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Writing the guide from the findings"
+  },
+  {
+   "ms": 90177,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Assembling: evidence tiers, clocks, corrections"
+  }
+ ]
+}

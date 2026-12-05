@@ -1,0 +1,1457 @@
+{
+ "app_name": "Salesforce",
+ "website": "https://developer.salesforce.com",
+ "one_liner": "An OAuth app in Salesforce is called an External Client App (replacing legacy Connected Apps) and is created under Setup > App Manager.",
+ "supports_oauth": "yes",
+ "archetype": "per_tenant",
+ "headline": "You can get a working token in under 15 minutes. However, external multi-tenant apps targeting generic customers must either be installed into the customer's Salesforce org by an admin or undergo AppExchange security review (taking 4 to 6 weeks and costing $999).",
+ "who_sets_up": "depends",
+ "who_sets_up_note": "For internal or single-tenant integrations, you set it up once in your org. For multi-tenant applications, each customer's admin typically installs the External Client App or package into their own Salesforce tenant, unless listed via AppExchange.",
+ "agent_ceiling": "drafts_only",
+ "agent_summary": "An agent can draft the required External Client App settings, OAuth scope selection, and callback URIs. A human must log in to the Salesforce Setup console to create the app and copy out the Client ID and Secret.",
+ "biggest_risk": "Legacy documentation directs developers to build 'Connected Apps', which Salesforce deprecated in Spring '26 in favor of 'External Client Apps'. Relying on uninstalled connected apps or legacy device flows will trigger generic OAuth errors.",
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Create External Client App in Setup",
+   "actor": "you",
+   "detail": "Log in to your Salesforce Developer or Production Org. Go to Setup > Quick Find > App Manager. Click 'New External Client App'. Fill in the App Name, API Name, and Contact Email. Keep the Distribution State set to Local.",
+   "hands_on_minutes": {
+    "min": 5,
+    "max": 10
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "Generate the setup details including callback URI and scope suggestions.",
+   "artifact": {
+    "title": "External Client App Basic Configuration",
+    "format": "text",
+    "body": "App Name: <YOUR_APP_NAME>\nAPI Name: <YOUR_APP_NAME_API>\nContact Email: <YOUR_EMAIL>\nDistribution State: Local"
+   },
+   "blockers": [
+    {
+     "symptom": "Cannot find 'New Connected App' button.",
+     "fix": "New Connected Apps can no longer be created as of Spring '26. You must click 'New External Client App' instead."
+    }
+   ],
+   "finding_ids": [
+    "f16",
+    "f17",
+    "f18"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s2",
+   "title": "Configure OAuth Settings and Callback URI",
+   "actor": "you",
+   "detail": "In the External Client App settings, enable OAuth Settings. Set the Callback URL to https://backend.composio.dev/api/v3/toolkits/auth/callback. Select your required OAuth scopes (e.g., Access and manage your data via REST API). Save the app and copy your Client Key (Consumer Key) and Client Secret (Consumer Secret).",
+   "hands_on_minutes": {
+    "min": 5,
+    "max": 10
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "Provide exact callback URL and required scope list for authorization code flow with PKCE.",
+   "artifact": {
+    "title": "OAuth Configuration Parameters",
+    "format": "text",
+    "body": "Callback URL: https://backend.composio.dev/api/v3/toolkits/auth/callback\nSelected Scopes: Manage user data via APIs (api), Perform requests at any time (refresh_token, offline_access)\nPKCE: Enabled (S256)"
+   },
+   "blockers": [
+    {
+     "symptom": "OAUTH_APPROVAL_ERROR_GENERIC on authentication attempt.",
+     "fix": "Ensure the External Client App is saved, authorized, and installed properly in the target org."
+    }
+   ],
+   "finding_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f6",
+    "f7",
+    "f8",
+    "f12",
+    "f18"
+   ],
+   "milestone": "first_token"
+  },
+  {
+   "id": "s3",
+   "title": "Submit App for AppExchange Security Review",
+   "actor": "you",
+   "detail": "If you plan to package and publicly distribute your integration on AppExchange for arbitrary customers, submit your solution package via the AppExchange Partner Console and pay the security review fee.",
+   "hands_on_minutes": {
+    "min": 30,
+    "max": 60
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 999,
+    "max": 999,
+    "note": "One-off fee per paid solution submission or resubmission"
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "Draft compliance and security overview notes for submission.",
+   "artifact": {
+    "title": "AppExchange Security Review Checklist",
+    "format": "text",
+    "body": "1. Ensure package includes External Client App policies.\n2. Run Checkmarx / Salesforce Code Analyzer scans.\n3. Prepare security review fee payment ($999)."
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f21",
+    "f23"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s4",
+   "title": "Wait for Security Review Approval",
+   "actor": "provider",
+   "detail": "Salesforce security team audits your application package, infrastructure, and endpoints for security vulnerabilities.",
+   "hands_on_minutes": {
+    "min": 0,
+    "max": 0
+   },
+   "wait_days": {
+    "min": 28,
+    "max": 42
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "reported",
+   "agent_assist": "",
+   "artifact": {
+    "title": "none",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f22"
+   ],
+   "milestone": "production"
+  }
+ ],
+ "routes": [
+  {
+   "id": "r1",
+   "label": "Internal or Per-Tenant App",
+   "when": "Use when connecting your own Salesforce instance or when each customer admin manually installs your app in their instance.",
+   "step_ids": [
+    "s1",
+    "s2"
+   ],
+   "is_default": false,
+   "outcome": "Immediate OAuth access for your org or per-tenant installed orgs without AppExchange listing."
+  },
+  {
+   "id": "r2",
+   "label": "AppExchange Marketplace App",
+   "when": "Use when building a publicly listed multi-tenant commercial application.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "is_default": true,
+   "outcome": "Publicly listed AppExchange solution verified for distribution to all Salesforce customers."
+  }
+ ],
+ "nuances": [
+  {
+   "title": "Missing Token Expiration",
+   "detail": "Salesforce token responses do not include an standard 'expires_in' parameter. Your application must handle session duration based on org session settings or refresh token responses.",
+   "finding_ids": [
+    "f15"
+   ]
+  },
+  {
+   "title": "Device Flow Removal",
+   "detail": "Salesforce permanently disabled OAuth 2.0 Device Flow in September 2025. Applications relying on device code authorization will fail.",
+   "finding_ids": [
+    "f11",
+    "f20"
+   ]
+  },
+  {
+   "title": "Sandbox Refresh Permission Wipes",
+   "detail": "Refreshing a Sandbox instance deletes installed apps and may remove the 'Approve Uninstalled Connected Apps' permission. Run the 'Match Production Licenses' tool under Company Information to restore definitions.",
+   "finding_ids": [
+    "f13",
+    "f14"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "Do unlisted multi-tenant apps shared directly via client key require the $999 AppExchange security review?",
+   "why_it_matters": "Determines whether enterprise customers can connect without going through a 4-6 week paid audit process.",
+   "how_to_find_out": "Check Salesforce Partner Portal documentation or open a inquiry ticket with Salesforce Partner Support."
+  }
+ ],
+ "slug": "salesforce",
+ "query": "Salesforce",
+ "origin": "library",
+ "generated_at": "2026-12-05T07:41:20.056Z",
+ "model": "gemini-3.5-flash-lite + gemini-3.6-flash",
+ "run": {
+  "duration_ms": 90718,
+  "searches": 12,
+  "pages_read": 24,
+  "probes": 6,
+  "input_tokens": 41628,
+  "output_tokens": 5769,
+  "rejected_quotes": 0,
+  "model_calls": 9,
+  "search_backend": "tavily"
+ },
+ "composio": {
+  "status": "managed",
+  "slug": "SALESFORCE",
+  "name": "Salesforce",
+  "toolkit_url": "https://docs.composio.dev/toolkits/salesforce",
+  "related": [
+   {
+    "name": "Salesforce Data 360",
+    "slug": "SALESFORCE_DATA_360",
+    "managed": false
+   },
+   {
+    "name": "Salesforce Service Cloud",
+    "slug": "SALESFORCE_SERVICE_CLOUD",
+    "managed": false
+   }
+  ]
+ },
+ "findings": [
+  {
+   "id": "f1",
+   "by": "setup",
+   "text": "test.salesforce.com serves a live OAuth discovery document. Authorization endpoint: https://test.salesforce.com/services/oauth2/authorize. Token endpoint: https://test.salesforce.com/services/oauth2/token.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:39:51.839Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f2",
+   "by": "setup",
+   "text": "test.salesforce.com advertises PKCE with S256.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:39:51.839Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f3",
+   "by": "setup",
+   "text": "test.salesforce.com advertises these grant types: authorization_code, refresh_token.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:39:51.839Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f4",
+   "by": "setup",
+   "text": "test.salesforce.com advertises dynamic client registration at https://test.salesforce.com/services/oauth2/register, but an unauthenticated request was refused (HTTP 401, invalid_client). Registration needs existing credentials, so a human still creates the app.",
+   "kind": "automation",
+   "source": null,
+   "probe_id": "p4",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:39:51.839Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f5",
+   "by": "setup",
+   "text": "Both OAuth endpoints for test.salesforce.com are live: they answered deliberately invalid requests with HTTP 400 (authorize) and HTTP 400 (token).",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p6",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:39:51.839Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f6",
+   "by": "setup",
+   "text": "login.salesforce.com serves a live OAuth discovery document. Authorization endpoint: https://login.salesforce.com/services/oauth2/authorize. Token endpoint: https://login.salesforce.com/services/oauth2/token.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p3",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:39:52.019Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f7",
+   "by": "setup",
+   "text": "login.salesforce.com advertises PKCE with S256.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p3",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:39:52.019Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f8",
+   "by": "setup",
+   "text": "login.salesforce.com advertises these grant types: authorization_code, refresh_token.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p3",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:39:52.019Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f9",
+   "by": "setup",
+   "text": "login.salesforce.com advertises dynamic client registration at https://login.salesforce.com/services/oauth2/register, but an unauthenticated request was refused (HTTP 401, invalid_client). Registration needs existing credentials, so a human still creates the app.",
+   "kind": "automation",
+   "source": null,
+   "probe_id": "p5",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:39:52.019Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f10",
+   "by": "setup",
+   "text": "Both OAuth endpoints for login.salesforce.com are live: they answered deliberately invalid requests with HTTP 400 (authorize) and HTTP 400 (token).",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p7",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:39:52.019Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f11",
+   "by": "field",
+   "text": "Since September 2, 2025, Salesforce completely removed support for OAuth 2.0 Device Flow.",
+   "kind": "gotcha",
+   "source": {
+    "url": "https://www.concret.io/blog/salesforce-connected-app-restrictions-oct-2025",
+    "title": "Salesforce Security Advisory: Connected App & OAuth Fixes (Oct 2025)",
+    "quote": "September 2, 2025: Device Flow support completely removed",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:40:17.651Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f12",
+   "by": "field",
+   "text": "Blocking uninstalled or unauthorized connected apps triggers the generic error OAUTH_APPROVAL_ERROR_GENERIC.",
+   "kind": "gotcha",
+   "source": {
+    "url": "https://www.concret.io/blog/salesforce-connected-app-restrictions-oct-2025",
+    "title": "Salesforce Security Advisory: Connected App & OAuth Fixes (Oct 2025)",
+    "quote": "OAUTH_APPROVAL_ERROR_GENERIC: An unexpected error has occurred during authentication",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:40:17.653Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f13",
+   "by": "field",
+   "text": "A Sandbox refresh wipes installed Connected Apps and can strip license configurations required to show the Approve Uninstalled Connected Apps permission.",
+   "kind": "gotcha",
+   "source": {
+    "url": "https://www.nango.dev/blog/fix-salesforce-oauth-approval-error-generic",
+    "title": "How to fix Salesforce OAuth error OAUTH_APPROVAL_ ERROR_GENERIC | Nango Blog",
+    "quote": "If you see this error immediately after a Sandbox refresh, the refresh likely wiped your installed Connected Apps.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:40:17.654Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f14",
+   "by": "field",
+   "text": "Running the Match Production Licenses tool in Sandbox company information resyncs license definitions and restores missing permissions.",
+   "kind": "setup",
+   "source": {
+    "url": "https://www.nango.dev/blog/fix-salesforce-oauth-approval-error-generic",
+    "title": "How to fix Salesforce OAuth error OAUTH_APPROVAL_ ERROR_GENERIC | Nango Blog",
+    "quote": "Navigate to the Company Information settings in the Sandbox and run the “ Match Production Licenses ” tool.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:40:17.654Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f15",
+   "by": "field",
+   "text": "Salesforce responses do not include an access token's expiration time in the token response.",
+   "kind": "limit",
+   "source": {
+    "url": "https://www.nango.dev/blog/fix-salesforce-oauth-approval-error-generic",
+    "title": "How to fix Salesforce OAuth error OAUTH_APPROVAL_ ERROR_GENERIC | Nango Blog",
+    "quote": "Salesforce OAuth has other quirks, such as not including an access token’s expiration time in the token response .",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:40:17.655Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Independent sources confirm that Salesforce's OAuth implementation does not include the standard expires_in parameter in token responses.",
+    "url": "https://dev.to/xkit/when-do-salesforce-access-tokens-expire-1ih9",
+    "quote": "The Salesforce OAuth implementation does not use this parameter.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f16",
+   "by": "setup",
+   "text": "External Client Apps are now the primary way to define inbound external integrations in Salesforce as of the Spring 26 release.",
+   "kind": "setup",
+   "source": {
+    "url": "https://www.salesforce.com/blog/architecting-inbound-governance-external-client-apps",
+    "title": "Architecting Inbound Governance with External Client Apps - Salesforce",
+    "quote": "As of the Spring ’26 Release , External Client Apps (ECAs) are now the primary way to define inbound external integrations in Salesforce.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:40:21.721Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f17",
+   "by": "setup",
+   "text": "New connected apps can no longer be created as of Spring 26.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developer.salesforce.com/docs/platform/api-rest/guide/intro-oauth-and-connected-apps.html",
+    "title": "Salesforce Developers",
+    "quote": "Creating connected apps is restricted as of Spring ‘26.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:40:21.722Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f18",
+   "by": "setup",
+   "text": "To create an External Client App in Salesforce, open App Manager from Setup and click New External Client App, then enter an App Name, a Contact Email, and keep Distribution State as Local.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.composio.dev/toolkits/salesforce.md",
+    "title": "",
+    "quote": "1. In Salesforce, click the gear icon → Setup. Search App Manager in Quick Find and open it. 2. Click New External Client App. Enter an App Name (the API Name fills in), a Contact Email, and keep Distribution State as Local.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "near",
+    "score": 1,
+    "checked_at": "2026-12-05T07:40:21.723Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f19",
+   "by": "approval",
+   "text": "Starting in early September 2025, uninstalled connected apps will no longer be accessible to most users.",
+   "kind": "limit",
+   "source": {
+    "url": "https://admin.salesforce.com/blog/2025/get-ready-for-changes-to-connected-app-usage-restrictions",
+    "title": "Get Ready: Changes to Connected App Usage Restrictions Coming This September - Salesforce Admins",
+    "quote": "Starting in early September 2025, Salesforce is making a change that shifts how connected apps work, and it’s worth preparing for now.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:40:32.254Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Independent documentation confirms that starting in early September 2025, uninstalled connected apps are no longer accessible to most users.",
+    "url": "https://nhimg.org/how-to-review-salesforce-connected-apps-and-integration-users",
+    "quote": "Since early September 2025, uninstalled connected apps are no longer accessible to most users.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f20",
+   "by": "approval",
+   "text": "Users who already authorized an app may continue to use it, but only if the app doesn't rely on the OAuth 2.0 device flow.",
+   "kind": "limit",
+   "source": {
+    "url": "https://admin.salesforce.com/blog/2025/get-ready-for-changes-to-connected-app-usage-restrictions",
+    "title": "Get Ready: Changes to Connected App Usage Restrictions Coming This September - Salesforce Admins",
+    "quote": "There are some exceptions: users who already authorized an app may continue to use it, but only if the app doesn’t rely on the OAuth 2.0 device flow.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:40:32.254Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f21",
+   "by": "approval",
+   "text": "Before your product can be listed on AppExchange, you must submit your package for a comprehensive security review conducted by the Salesforce security team.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://www.salesforceben.com/hidden-pitfalls-you-should-beware-of-when-publishing-your-appexchange-app",
+    "title": "Hidden Pitfalls You Should Beware of When Publishing Your AppExchange App | Salesforce Ben",
+    "quote": "Before your product can be listed on AppExchange, you must submit your package for a comprehensive security review conducted by the Salesforce security team.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:40:55.203Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f22",
+   "by": "approval",
+   "text": "The security review process typically takes four to six weeks.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://www.salesforceben.com/hidden-pitfalls-you-should-beware-of-when-publishing-your-appexchange-app",
+    "title": "Hidden Pitfalls You Should Beware of When Publishing Your AppExchange App | Salesforce Ben",
+    "quote": "This thorough process typically takes four to six weeks.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:40:55.205Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Independent pages confirm that the security review process typically takes four to six weeks.",
+    "url": "https://magicfuse.co/blog/how-to-pass-salesforce-appexchange-security-review",
+    "quote": "The typical review time is 4 to 6 weeks after your submission enters the product security queue.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f23",
+   "by": "approval",
+   "text": "The security review fee for an initial security review or a resubmission is $999 if the solution is not free.",
+   "kind": "cost",
+   "source": {
+    "url": "https://www.salesforceben.com/hidden-pitfalls-you-should-beware-of-when-publishing-your-appexchange-app",
+    "title": "Hidden Pitfalls You Should Beware of When Publishing Your AppExchange App | Salesforce Ben",
+    "quote": "Initial Security Review : $999",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:40:55.206Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Independent sources confirm the $999 fee for paid initial submissions and resubmissions.",
+    "url": "https://magicfuse.co/blog/how-to-pass-salesforce-appexchange-security-review",
+    "quote": "For every paid solution, the fee is $999 for the initial submission and for any subsequent attempts that require code changes.",
+    "quote_ok": true
+   }
+  }
+ ],
+ "probes": [
+  {
+   "id": "p2",
+   "kind": "discovery",
+   "target": "https://test.salesforce.com/.well-known/openid-configuration",
+   "method": "GET",
+   "at": "2026-12-05T07:39:51.639Z",
+   "status": 200,
+   "ok": true,
+   "summary": "Discovery document found for test.salesforce.com.",
+   "facts": {
+    "authorization_endpoint": "https://test.salesforce.com/services/oauth2/authorize",
+    "token_endpoint": "https://test.salesforce.com/services/oauth2/token",
+    "pkce": "S256",
+    "grant_types": "authorization_code, refresh_token",
+    "token_auth_methods": "client_secret_post, client_secret_basic, private_key_jwt, tls_client_auth",
+    "registration_endpoint": "https://test.salesforce.com/services/oauth2/register",
+    "scopes_listed": "39 (cdp_ingest_api, custom_permissions, cdp_segment_api, content, cdp_api, chatbot_api, cdp_identityresolution_api, interaction_api, …)"
+   },
+   "raw": "{\n \"issuer\": \"https://test.salesforce.com\",\n \"authorization_endpoint\": \"https://test.salesforce.com/services/oauth2/authorize\",\n \"token_endpoint\": \"https://test.salesforce.com/services/oauth2/token\",\n \"revocation_endpoint\": \"https://test.salesforce.com/services/oauth2/revoke\",\n \"userinfo_endpoint\": \"https://test.salesforce.com/services/oauth2/userinfo\",\n \"jwks_uri\": \"https://test.salesforce.com/id/keys\",\n \"registration_endpoint\": \"https://test.salesforce.com/services/oauth2/register\",\n \"introspection_endpoint\": \"https://test.salesforce.com/services/oauth2/introspect\",\n \"scopes_supported\": [\n  \"cdp_ingest_api\",\n  \"custom_permissions\",\n  \"cdp_segment_api\",\n  \"content\",\n  \"cdp_api\",\n  \"chatbot_api\",\n  \"cdp_identityresolution_api\",\n  \"interaction_api\",\n  \"wave_api\",\n  \"web\",\n  \"cdp_calculated_insight_api\",\n  \"einstein_gpt_api\",\n  \"offline_access\",\n  \"id\",\n  \"api\",\n  \"data_cloud_user_claims\",\n  \"eclair_api\",\n  \"email\",\n  \"pardot_api\",\n  \"lightning\",\n  \"visualforce\",\n  \"cdp_query_api\",\n  \"sfap_api\",\n  \"address\",\n  \"openid\",\n  \"semantic_layer_api\",\n  \"profile\",\n  \"cmdb_discovery_api\",\n  \"scrt_api\",\n  \"cdp_profile_api\",\n  \"refresh_token\",\n  \"phone\",\n  \"user_registration_api\",\n  \"pwdless_login_api\",\n  \"chatter_api\",\n  \"mcp_api\",\n  \"a2a_api\",\n  \"full\",\n  \"forgot_password\"\n ],\n \"response_types_supported\": [\n  \"code\",\n  \"token\",\n  \"token id_token\"\n ],\n \"subject_types_supported\": [\n  \"public\"\n ],\n \"id_token_signing_alg_values_supported\": [\n  \"RS256\"\n ],\n \"dpop_signing_alg_values_supported\": [\n  \"RS256\",\n  \"RS384\",\n  \"RS512\",\n  \"ES256\",\n  \"ES384\",\n  \"ES512\"\n ],\n \"display_values_supported\": [\n  \"page\",\n  \"popup\",\n  \"touch\"\n ],\n \"token_endpoint_auth_methods_supported\": [\n  \"client_secret_post\",\n  \"client_secret_basic\",\n  \"private_key_jwt\",\n  \"tls_client_auth\"\n ],\n \"tls_client_certificate_bound_access_tokens\": true,\n \"mtls_endpoint_aliases\": {\n  \"token_endpoint\": \"https://test.salesforce.com:8443/services/oauth2/token\",\n  \"revocation_endpoint\": \"https://test.salesforce.com:8443/services/oauth2/revoke\",\n  \"introspection_endpoint\": \"https://test.salesforce.com:8443/services/oauth2/introspect\"\n },\n \"claims_supported\": [\n  \"active\",\n  \"address\",\n  \"email\",\n  \"email_verified\",\n  \"family_name\",\n  \"given_name\",\n  \"is_app_installed\",\n  \"language\",\n  \"locale\",\n  \"name\",\n  \"nickname\",\n  \"organization_id\",\n  \"phone_number\",\n  \"phone_number_verified\",\n  \"photos\",\n  \"picture\",\n  \"preferr"
+  },
+  {
+   "id": "p4",
+   "kind": "registration",
+   "target": "https://test.salesforce.com/services/oauth2/register",
+   "method": "POST",
+   "at": "2026-12-05T07:39:51.691Z",
+   "status": 401,
+   "ok": false,
+   "summary": "Registration endpoint exists but refused an anonymous request (HTTP 401, invalid_client).",
+   "facts": {
+    "outcome": "protected",
+    "http_status": "401",
+    "error": "invalid_client"
+   },
+   "raw": "{\"error\":\"invalid_client\",\"error_description\":\"invalid client credentials\"}"
+  },
+  {
+   "id": "p6",
+   "kind": "endpoint",
+   "target": "https://test.salesforce.com/services/oauth2/authorize",
+   "method": "GET",
+   "at": "2026-12-05T07:39:51.838Z",
+   "status": 400,
+   "ok": true,
+   "summary": "Authorize endpoint answered HTTP 400; token endpoint answered HTTP 400 (redirect_uri_missing) to deliberately invalid requests.",
+   "facts": {
+    "authorize_status": "400",
+    "token_status": "400",
+    "token_error": "redirect_uri_missing"
+   },
+   "raw": "{\"error\":\"redirect_uri_missing\",\"error_description\":\"redirect_uri not provided\"}"
+  },
+  {
+   "id": "p3",
+   "kind": "discovery",
+   "target": "https://login.salesforce.com/.well-known/openid-configuration",
+   "method": "GET",
+   "at": "2026-12-05T07:39:51.654Z",
+   "status": 200,
+   "ok": true,
+   "summary": "Discovery document found for login.salesforce.com.",
+   "facts": {
+    "authorization_endpoint": "https://login.salesforce.com/services/oauth2/authorize",
+    "token_endpoint": "https://login.salesforce.com/services/oauth2/token",
+    "pkce": "S256",
+    "grant_types": "authorization_code, refresh_token",
+    "token_auth_methods": "client_secret_post, client_secret_basic, private_key_jwt, tls_client_auth",
+    "registration_endpoint": "https://login.salesforce.com/services/oauth2/register",
+    "scopes_listed": "39 (cdp_ingest_api, custom_permissions, cdp_segment_api, content, cdp_api, chatbot_api, cdp_identityresolution_api, interaction_api, …)"
+   },
+   "raw": "{\n \"issuer\": \"https://login.salesforce.com\",\n \"authorization_endpoint\": \"https://login.salesforce.com/services/oauth2/authorize\",\n \"token_endpoint\": \"https://login.salesforce.com/services/oauth2/token\",\n \"revocation_endpoint\": \"https://login.salesforce.com/services/oauth2/revoke\",\n \"userinfo_endpoint\": \"https://login.salesforce.com/services/oauth2/userinfo\",\n \"jwks_uri\": \"https://login.salesforce.com/id/keys\",\n \"registration_endpoint\": \"https://login.salesforce.com/services/oauth2/register\",\n \"introspection_endpoint\": \"https://login.salesforce.com/services/oauth2/introspect\",\n \"scopes_supported\": [\n  \"cdp_ingest_api\",\n  \"custom_permissions\",\n  \"cdp_segment_api\",\n  \"content\",\n  \"cdp_api\",\n  \"chatbot_api\",\n  \"cdp_identityresolution_api\",\n  \"interaction_api\",\n  \"wave_api\",\n  \"web\",\n  \"cdp_calculated_insight_api\",\n  \"einstein_gpt_api\",\n  \"offline_access\",\n  \"id\",\n  \"api\",\n  \"data_cloud_user_claims\",\n  \"eclair_api\",\n  \"email\",\n  \"pardot_api\",\n  \"lightning\",\n  \"visualforce\",\n  \"cdp_query_api\",\n  \"sfap_api\",\n  \"address\",\n  \"openid\",\n  \"semantic_layer_api\",\n  \"profile\",\n  \"cmdb_discovery_api\",\n  \"scrt_api\",\n  \"cdp_profile_api\",\n  \"refresh_token\",\n  \"phone\",\n  \"user_registration_api\",\n  \"pwdless_login_api\",\n  \"chatter_api\",\n  \"mcp_api\",\n  \"a2a_api\",\n  \"full\",\n  \"forgot_password\"\n ],\n \"response_types_supported\": [\n  \"code\",\n  \"token\",\n  \"token id_token\"\n ],\n \"subject_types_supported\": [\n  \"public\"\n ],\n \"id_token_signing_alg_values_supported\": [\n  \"RS256\"\n ],\n \"dpop_signing_alg_values_supported\": [\n  \"RS256\",\n  \"RS384\",\n  \"RS512\",\n  \"ES256\",\n  \"ES384\",\n  \"ES512\"\n ],\n \"display_values_supported\": [\n  \"page\",\n  \"popup\",\n  \"touch\"\n ],\n \"token_endpoint_auth_methods_supported\": [\n  \"client_secret_post\",\n  \"client_secret_basic\",\n  \"private_key_jwt\",\n  \"tls_client_auth\"\n ],\n \"tls_client_certificate_bound_access_tokens\": true,\n \"mtls_endpoint_aliases\": {\n  \"token_endpoint\": \"https://login.salesforce.com:8443/services/oauth2/token\",\n  \"revocation_endpoint\": \"https://login.salesforce.com:8443/services/oauth2/revoke\",\n  \"introspection_endpoint\": \"https://login.salesforce.com:8443/services/oauth2/introspect\"\n },\n \"claims_supported\": [\n  \"active\",\n  \"address\",\n  \"email\",\n  \"email_verified\",\n  \"family_name\",\n  \"given_name\",\n  \"is_app_installed\",\n  \"language\",\n  \"locale\",\n  \"name\",\n  \"nickname\",\n  \"organization_id\",\n  \"phone_number\",\n  \"phone_number_verified\",\n  \"photos\",\n  \"picture\","
+  },
+  {
+   "id": "p5",
+   "kind": "registration",
+   "target": "https://login.salesforce.com/services/oauth2/register",
+   "method": "POST",
+   "at": "2026-12-05T07:39:51.718Z",
+   "status": 401,
+   "ok": false,
+   "summary": "Registration endpoint exists but refused an anonymous request (HTTP 401, invalid_client).",
+   "facts": {
+    "outcome": "protected",
+    "http_status": "401",
+    "error": "invalid_client"
+   },
+   "raw": "{\"error\":\"invalid_client\",\"error_description\":\"invalid client credentials\"}"
+  },
+  {
+   "id": "p7",
+   "kind": "endpoint",
+   "target": "https://login.salesforce.com/services/oauth2/authorize",
+   "method": "GET",
+   "at": "2026-12-05T07:39:52.018Z",
+   "status": 400,
+   "ok": true,
+   "summary": "Authorize endpoint answered HTTP 400; token endpoint answered HTTP 400 (redirect_uri_missing) to deliberately invalid requests.",
+   "facts": {
+    "authorize_status": "400",
+    "token_status": "400",
+    "token_error": "redirect_uri_missing"
+   },
+   "raw": "{\"error\":\"redirect_uri_missing\",\"error_description\":\"redirect_uri not provided\"}"
+  }
+ ],
+ "clocks": [
+  {
+   "route_id": "r1",
+   "first_token": {
+    "hands_on_min": {
+     "min": 10,
+     "max": 20
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 10,
+     "max": 20
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 10,
+     "max": 20
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 10,
+     "max": 20
+    }
+   },
+   "grounded": 1
+  },
+  {
+   "route_id": "r2",
+   "first_token": {
+    "hands_on_min": {
+     "min": 10,
+     "max": 20
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 10,
+     "max": 20
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 40,
+     "max": 80
+    },
+    "wait_days": {
+     "min": 28,
+     "max": 42
+    },
+    "cost_usd": {
+     "min": 999,
+     "max": 999
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 40,
+     "max": 80
+    }
+   },
+   "grounded": 1
+  }
+ ],
+ "corrections": [],
+ "log": [
+  {
+   "ms": 1,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Checking Composio's managed-auth directory"
+  },
+  {
+   "ms": 2,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Planning the investigation"
+  },
+  {
+   "ms": 1997,
+   "lane": "system",
+   "kind": "note",
+   "text": "Plan: probe 2 auth hosts, run 6 searches, open 2 known docs pages."
+  },
+  {
+   "ms": 1997,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Probing live endpoints and searching"
+  },
+  {
+   "ms": 1999,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:developer.salesforce.com create connected app oauth authorization code flow  [salesforce.com, force.com, salesforce.dev only]"
+  },
+  {
+   "ms": 2000,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:help.salesforce.com configure connected app oauth scopes  [salesforce.com, force.com, salesforce.dev only]"
+  },
+  {
+   "ms": 2001,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:help.salesforce.com connected app approval process unmanaged packages restrictions  [salesforce.com, force.com, salesforce.dev only]"
+  },
+  {
+   "ms": 2001,
+   "lane": "approval",
+   "kind": "search",
+   "text": "salesforce connected app published to all users approval requirements"
+  },
+  {
+   "ms": 2001,
+   "lane": "field",
+   "kind": "search",
+   "text": "salesforce connected app oauth pending approval blocked users reddit stack overflow"
+  },
+  {
+   "ms": 2002,
+   "lane": "field",
+   "kind": "search",
+   "text": "salesforce api limits connected app oauth issues github"
+  },
+  {
+   "ms": 2500,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Discovery document found for test.salesforce.com.",
+   "url": "https://test.salesforce.com/.well-known/openid-configuration",
+   "ok": true
+  },
+  {
+   "ms": 2500,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Registration endpoint exists but refused an anonymous request (HTTP 401, invalid_client).",
+   "url": "https://test.salesforce.com/services/oauth2/register",
+   "ok": false
+  },
+  {
+   "ms": 2500,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Authorize endpoint answered HTTP 400; token endpoint answered HTTP 400 (redirect_uri_missing) to deliberately invalid requests.",
+   "url": "https://test.salesforce.com/services/oauth2/authorize",
+   "ok": true
+  },
+  {
+   "ms": 2501,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f1 test.salesforce.com serves a live OAuth discovery document. Authorization endpoint: https://test.salesforce.com/services/oauth2/authorize. Token endpoint: https://test.salesforce.com/services/oauth2/token.",
+   "ok": true
+  },
+  {
+   "ms": 2501,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f2 test.salesforce.com advertises PKCE with S256.",
+   "ok": true
+  },
+  {
+   "ms": 2501,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f3 test.salesforce.com advertises these grant types: authorization_code, refresh_token.",
+   "ok": true
+  },
+  {
+   "ms": 2501,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f4 test.salesforce.com advertises dynamic client registration at https://test.salesforce.com/services/oauth2/register, but an unauthenticated request was refused (HTTP 401, invalid_client). Registration needs existing credentials, so a human still creates the app.",
+   "ok": true
+  },
+  {
+   "ms": 2501,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f5 Both OAuth endpoints for test.salesforce.com are live: they answered deliberately invalid requests with HTTP 400 (authorize) and HTTP 400 (token).",
+   "ok": true
+  },
+  {
+   "ms": 2680,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Discovery document found for login.salesforce.com.",
+   "url": "https://login.salesforce.com/.well-known/openid-configuration",
+   "ok": true
+  },
+  {
+   "ms": 2680,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Registration endpoint exists but refused an anonymous request (HTTP 401, invalid_client).",
+   "url": "https://login.salesforce.com/services/oauth2/register",
+   "ok": false
+  },
+  {
+   "ms": 2680,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Authorize endpoint answered HTTP 400; token endpoint answered HTTP 400 (redirect_uri_missing) to deliberately invalid requests.",
+   "url": "https://login.salesforce.com/services/oauth2/authorize",
+   "ok": true
+  },
+  {
+   "ms": 2681,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f6 login.salesforce.com serves a live OAuth discovery document. Authorization endpoint: https://login.salesforce.com/services/oauth2/authorize. Token endpoint: https://login.salesforce.com/services/oauth2/token.",
+   "ok": true
+  },
+  {
+   "ms": 2681,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f7 login.salesforce.com advertises PKCE with S256.",
+   "ok": true
+  },
+  {
+   "ms": 2681,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f8 login.salesforce.com advertises these grant types: authorization_code, refresh_token.",
+   "ok": true
+  },
+  {
+   "ms": 2681,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f9 login.salesforce.com advertises dynamic client registration at https://login.salesforce.com/services/oauth2/register, but an unauthenticated request was refused (HTTP 401, invalid_client). Registration needs existing credentials, so a human still creates the app.",
+   "ok": true
+  },
+  {
+   "ms": 2681,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f10 Both OAuth endpoints for login.salesforce.com are live: they answered deliberately invalid requests with HTTP 400 (authorize) and HTTP 400 (token).",
+   "ok": true
+  },
+  {
+   "ms": 3648,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://docs.composio.dev/toolkits/salesforce.md",
+   "url": "https://docs.composio.dev/toolkits/salesforce.md",
+   "ok": true
+  },
+  {
+   "ms": 18301,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://developer.salesforce.com/docs/apis/rest/guide/connected-app-setup",
+   "url": "https://developer.salesforce.com/docs/apis/rest/guide/connected-app-setup",
+   "ok": false
+  },
+  {
+   "ms": 19676,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Salesforce Help",
+   "url": "https://help.salesforce.com/s/articleView?id=sf.connected_app_client_credentials_setup.htm",
+   "ok": true
+  },
+  {
+   "ms": 19676,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Choosing which pages are worth reading"
+  },
+  {
+   "ms": 23169,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Three investigators reading and recording findings"
+  },
+  {
+   "ms": 23676,
+   "lane": "field",
+   "kind": "read",
+   "text": "Installing & Approving the Consensus Connected App for Salesforce",
+   "url": "https://support.goconsensus.com/draft-installing-and-approving-the-consensus-connected-app-for-salesforce",
+   "ok": true
+  },
+  {
+   "ms": 24032,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Salesforce Developers",
+   "url": "https://developer.salesforce.com/docs/platform/api-rest/guide/intro-oauth-and-connected-apps.html",
+   "ok": true
+  },
+  {
+   "ms": 24059,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Get Ready: Changes to Connected App Usage Restrictions Coming This September - Salesforce Admins",
+   "url": "https://admin.salesforce.com/blog/2025/get-ready-for-changes-to-connected-app-usage-restrictions",
+   "ok": true
+  },
+  {
+   "ms": 24088,
+   "lane": "field",
+   "kind": "read",
+   "text": "Salesforce Security Advisory: Connected App & OAuth Fixes (Oct 2025)",
+   "url": "https://www.concret.io/blog/salesforce-connected-app-restrictions-oct-2025",
+   "ok": true
+  },
+  {
+   "ms": 24960,
+   "lane": "field",
+   "kind": "read",
+   "text": "How to fix Salesforce OAuth error OAUTH_APPROVAL_ ERROR_GENERIC | Nango Blog",
+   "url": "https://www.nango.dev/blog/fix-salesforce-oauth-approval-error-generic",
+   "ok": true
+  },
+  {
+   "ms": 25526,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Architecting Inbound Governance with External Client Apps - Salesforce",
+   "url": "https://www.salesforce.com/blog/architecting-inbound-governance-external-client-apps",
+   "ok": true
+  },
+  {
+   "ms": 28297,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Salesforce Developers",
+   "url": "https://developer.salesforce.com/docs/platform/canvas-framework/guide/canvas-app-oauth-authentication.html",
+   "ok": true
+  },
+  {
+   "ms": 28314,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f11 Since September 2, 2025, Salesforce completely removed support for OAuth 2.0 Device Flow.",
+   "ok": true
+  },
+  {
+   "ms": 28316,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f12 Blocking uninstalled or unauthorized connected apps triggers the generic error OAUTH_APPROVAL_ERROR_GENERIC.",
+   "ok": true
+  },
+  {
+   "ms": 28316,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f13 A Sandbox refresh wipes installed Connected Apps and can strip license configurations required to show the Approve Uninstalled Connected Apps permission.",
+   "ok": true
+  },
+  {
+   "ms": 28317,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f14 Running the Match Production Licenses tool in Sandbox company information resyncs license definitions and restores missing permissions.",
+   "ok": true
+  },
+  {
+   "ms": 28317,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f15 Salesforce responses do not include an access token's expiration time in the token response.",
+   "ok": true
+  },
+  {
+   "ms": 30335,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Nothing But  .Net – OAuth 2.0 Web Server Authentication Flow",
+   "url": "https://developer.salesforce.com/blogs/2014/10/net-oauth-2-0-web-server-authentication-flow",
+   "ok": true
+  },
+  {
+   "ms": 32384,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f16 External Client Apps are now the primary way to define inbound external integrations in Salesforce as of the Spring 26 release.",
+   "ok": true
+  },
+  {
+   "ms": 32385,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f17 New connected apps can no longer be created as of Spring 26.",
+   "ok": true
+  },
+  {
+   "ms": 32462,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f18 To create an External Client App in Salesforce, open App Manager from Setup and click New External Client App, then enter an App Name, a Contact Email, and keep Distribution State as Local.",
+   "ok": true
+  },
+  {
+   "ms": 40362,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Salesforce Help",
+   "url": "https://help.salesforce.com/s/articleView?id=005228017&language=en_US&type=1",
+   "ok": true
+  },
+  {
+   "ms": 40395,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Salesforce Help",
+   "url": "https://help.salesforce.com/s/articleView?id=005132365&language=en_US&type=1",
+   "ok": true
+  },
+  {
+   "ms": 42916,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f19 Starting in early September 2025, uninstalled connected apps will no longer be accessible to most users.",
+   "ok": true
+  },
+  {
+   "ms": 42917,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f20 Users who already authorized an app may continue to use it, but only if the app doesn't rely on the OAuth 2.0 device flow.",
+   "ok": true
+  },
+  {
+   "ms": 42917,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Chasing follow-ups and returning rejected quotes"
+  },
+  {
+   "ms": 42918,
+   "lane": "approval",
+   "kind": "search",
+   "text": "salesforce connected app partner security review requirements"
+  },
+  {
+   "ms": 42919,
+   "lane": "approval",
+   "kind": "search",
+   "text": "salesforce appexchange publishing process verification requirements"
+  },
+  {
+   "ms": 46878,
+   "lane": "approval",
+   "kind": "read",
+   "text": "A Guide to Publishing Your First AppExchange App",
+   "url": "https://www.linkedin.com/pulse/guide-publishing-your-first-appexchange-app-sunny-chauhan-8txrc",
+   "ok": true
+  },
+  {
+   "ms": 49631,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Hidden Pitfalls You Should Beware of When Publishing Your AppExchange App | Salesforce Ben",
+   "url": "https://www.salesforceben.com/hidden-pitfalls-you-should-beware-of-when-publishing-your-appexchange-app",
+   "ok": true
+  },
+  {
+   "ms": 49714,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Salesforce Developers",
+   "url": "https://developer.salesforce.com/docs/platform/isvforce/guide/secure-code-ac-eca.html",
+   "ok": true
+  },
+  {
+   "ms": 62993,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Salesforce Help",
+   "url": "https://help.salesforce.com/s/articleView?id=005225370&language=da&type=1",
+   "ok": true
+  },
+  {
+   "ms": 65867,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f21 Before your product can be listed on AppExchange, you must submit your package for a comprehensive security review conducted by the Salesforce security team.",
+   "ok": true
+  },
+  {
+   "ms": 65868,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f22 The security review process typically takes four to six weeks.",
+   "ok": true
+  },
+  {
+   "ms": 65869,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f23 The security review fee for an initial security review or a resubmission is $999 if the solution is not free.",
+   "ok": true
+  },
+  {
+   "ms": 65870,
+   "lane": "system",
+   "kind": "stage",
+   "text": "A second checker tries to break the 4 claims that drive time and cost"
+  },
+  {
+   "ms": 68393,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Salesforce AppExchange security review process duration weeks"
+  },
+  {
+   "ms": 68394,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Salesforce security review fee 999 not free"
+  },
+  {
+   "ms": 68394,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Salesforce OAuth token response expires_in access token expiration time"
+  },
+  {
+   "ms": 68394,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Salesforce September 2025 uninstalled connected apps accessible to users"
+  },
+  {
+   "ms": 71261,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "When do Salesforce access tokens expire? - DEV Community",
+   "url": "https://dev.to/xkit/when-do-salesforce-access-tokens-expire-1ih9?comments_sort=oldest",
+   "ok": true
+  },
+  {
+   "ms": 71262,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "When do Salesforce access tokens expire? - DEV Community",
+   "url": "https://dev.to/xkit/when-do-salesforce-access-tokens-expire-1ih9",
+   "ok": true
+  },
+  {
+   "ms": 71346,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "How to Pass the Salesforce AppExchange Security Review: Penetration Testing Requirements, Timeline, and Cost (2026 Guide) | StealthNet AI",
+   "url": "https://stealthnet.ai/post/appexchange-security-review-penetration-testing-guide",
+   "ok": true
+  },
+  {
+   "ms": 71445,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Review Salesforce Connected Apps and Integration Users",
+   "url": "https://nhimg.org/how-to-review-salesforce-connected-apps-and-integration-users",
+   "ok": true
+  },
+  {
+   "ms": 71935,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Salesforce Connected App Usage Restrictions: Upcoming Changes (Effective September 2025)",
+   "url": "https://www.linkedin.com/pulse/salesforce-connected-app-usage-restrictions-upcoming-changes-a0wtc",
+   "ok": true
+  },
+  {
+   "ms": 73225,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Salesforce Security Review: How to Pass | Invadel",
+   "url": "https://invadel.com/blog/salesforce-appexchange-security-review",
+   "ok": true
+  },
+  {
+   "ms": 78170,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Salesforce AppExchange Security Review: How to Prepare and Pass in 2026",
+   "url": "https://magicfuse.co/blog/how-to-pass-salesforce-appexchange-security-review",
+   "ok": true
+  },
+  {
+   "ms": 78441,
+   "lane": "skeptic",
+   "kind": "note",
+   "text": "gemini-4-hydrogen did not answer (Daily free-tier quota for gemini-4-hydrogen is used up. It resets at midnight Pacific; or ). Trying the next model."
+  },
+  {
+   "ms": 81797,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f22 confirmed: Independent pages confirm that the security review process typically takes four to six weeks."
+  },
+  {
+   "ms": 81798,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f23 confirmed: Independent sources confirm the $999 fee for paid initial submissions and resubmissions."
+  },
+  {
+   "ms": 81798,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f15 confirmed: Independent sources confirm that Salesforce's OAuth implementation does not include the standard expires_in parameter in token responses."
+  },
+  {
+   "ms": 81799,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f19 confirmed: Independent documentation confirms that starting in early September 2025, uninstalled connected apps are no longer accessible to most users."
+  },
+  {
+   "ms": 81799,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Writing the guide from the findings"
+  },
+  {
+   "ms": 90717,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Assembling: evidence tiers, clocks, corrections"
+  }
+ ]
+}

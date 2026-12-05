@@ -1,0 +1,1821 @@
+{
+ "app_name": "Zoom",
+ "website": "https://marketplace.zoom.us/",
+ "one_liner": "An OAuth app is a General app built in the Zoom App Marketplace.",
+ "supports_oauth": "yes",
+ "archetype": "listing_review",
+ "headline": "First working token takes 20–45 min for your own account or internal team. Arbitrary external users can connect in 3 to 7 business days following marketplace review.",
+ "who_sets_up": "you_once",
+ "who_sets_up_note": "You set up the app once in the Zoom App Marketplace. However, external end users may need their own Zoom account admin to pre-approve the app before installation.",
+ "agent_ceiling": "drafts_only",
+ "agent_summary": "An agent can draft the scope justification text, prepare the test plan documentation, and generate test script templates. A human must sign in to the Zoom Marketplace console, complete 2FA, fill out security documentation (SSDLC/SAST/DAST), record the demo video, and submit for review.",
+ "biggest_risk": "Rejection during review due to missing scope justifications, failing to upload required security materials (SSDLC/SAST/DAST scans), or redirect URI mismatches when users sign in mid-flow.",
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Verify account developer permissions",
+   "actor": "you",
+   "detail": "Log in to your Zoom account. Ensure your user profile is either the account owner, account admin, or has been assigned the 'Zoom for developers' role. Without these permissions, app creation in the developer portal is blocked.",
+   "hands_on_minutes": {
+    "min": 5,
+    "max": 10
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [
+    {
+     "symptom": "Insufficient permissions to create developer app.",
+     "fix": "Ask your Zoom account owner or admin to grant you administrative permissions or assign the 'Zoom for developers' role to your profile."
+    }
+   ],
+   "finding_ids": [
+    "f14",
+    "f18",
+    "f31"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s2",
+   "title": "Create General app and retrieve credentials",
+   "actor": "you",
+   "detail": "Navigate to the Zoom App Marketplace development page and build a new General app using the new build flow. The portal automatically generates Client ID and Client Secret credentials on the Basic Info page.",
+   "hands_on_minutes": {
+    "min": 5,
+    "max": 15
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f16",
+    "f17",
+    "f19",
+    "f32"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s3",
+   "title": "Configure OAuth scopes and redirect URIs",
+   "actor": "you",
+   "detail": "In the app settings, set the OAuth redirect URI to https://backend.composio.dev/api/v3/toolkits/auth/callback. Select the granular scopes your integration requires. Ensure the callback path format matches Zoom requirements to avoid redirect errors.",
+   "hands_on_minutes": {
+    "min": 10,
+    "max": 20
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "An agent can draft scope selection rationales based on required Zoom API endpoints.",
+   "artifact": {
+    "title": "App Configuration Summary",
+    "format": "json",
+    "body": "{\n  \"app_type\": \"General\",\n  \"grant_types\": [\"authorization_code\", \"refresh_token\"],\n  \"redirect_uri\": \"https://backend.composio.dev/api/v3/toolkits/auth/callback\",\n  \"pkce_support\": \"S256\"\n}"
+   },
+   "blockers": [
+    {
+     "symptom": "error 4700 or Redirect URI mismatch",
+     "fix": "Verify that your callback URL matches the registered URL in the Zoom developer console exactly. Check if mid-flow authentication is altering path parameters."
+    }
+   ],
+   "finding_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f32",
+    "f33",
+    "f34"
+   ],
+   "milestone": "first_token"
+  },
+  {
+   "id": "s4",
+   "title": "Prepare review submission materials",
+   "actor": "you",
+   "detail": "Assemble security and testing documentation required for unlisted or public apps. You must provide SSDLC documentation, SAST scan results, DAST scan results, a Privacy Policy, and 3 out of 5 specified security policies. Prepare a test plan with credentials for two test accounts, and record a video walkthrough (e.g. Loom) demonstrating the app end-to-end.",
+   "hands_on_minutes": {
+    "min": 120,
+    "max": 240
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "An agent can generate an outline for the test plan, draft scope justification text for each requested scope, and prepare a Loom video script.",
+   "artifact": {
+    "title": "Scope Justification and Test Plan Draft",
+    "format": "markdown",
+    "body": "### Scope Justifications\n- **meeting:read**: Needed to retrieve scheduled Zoom meeting details for AI meeting assistance.\n- **user:read**: Needed to identify the connecting account holder.\n\n### Test Plan Instructions\n1. Log in with primary test account: `<TEST_ACCOUNT_1_EMAIL>` / `<PASSWORD>`.\n2. Initiate OAuth connection flow from app interface.\n3. Authorize requested permissions.\n4. Log in with secondary test account: `<TEST_ACCOUNT_2_EMAIL>` / `<PASSWORD>` to verify multi-tenant isolation.\n5. Access test meeting link: `<LOOM_VIDEO_URL>`."
+   },
+   "blockers": [
+    {
+     "symptom": "App review rejection due to missing scope justification",
+     "fix": "Ensure every requested scope has explicit, detailed rationale listed in the submission notes."
+    }
+   ],
+   "finding_ids": [
+    "f11",
+    "f13",
+    "f15",
+    "f23",
+    "f28"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s5",
+   "title": "Submit app for Marketplace review",
+   "actor": "you",
+   "detail": "Submit the completed app configuration, security policies, SAST/DAST reports, Privacy Policy link, test credentials, and Loom video link via the Zoom App Marketplace console.",
+   "hands_on_minutes": {
+    "min": 15,
+    "max": 30
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f11",
+    "f27"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s6",
+   "title": "Wait for Zoom Marketplace review approval",
+   "actor": "provider",
+   "detail": "The Zoom App Marketplace team reviews the submitted app, authorization URLs, security reports, and test video. Standard response for authorization URL sharing is 3 days (up to 72 hours SLA), with full review typically completing within 3 to 7 business days.",
+   "hands_on_minutes": {
+    "min": 0,
+    "max": 0
+   },
+   "wait_days": {
+    "min": 3,
+    "max": 7
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f11",
+    "f22",
+    "f26",
+    "f27",
+    "f29"
+   ],
+   "milestone": "production"
+  }
+ ],
+ "routes": [
+  {
+   "id": "r1",
+   "label": "Private / Internal App",
+   "when": "Use when you only need to connect your own team's Zoom account or run internal test flows without public distribution.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "is_default": false,
+   "outcome": "Working OAuth app for internal accounts. No review required."
+  },
+  {
+   "id": "r2",
+   "label": "Public / External Distribution App",
+   "when": "Use when arbitrary external Zoom end users need to connect their Zoom accounts to your application.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6"
+   ],
+   "is_default": true,
+   "outcome": "Approved Zoom Marketplace app accessible to external customers."
+  }
+ ],
+ "nuances": [
+  {
+   "title": "Token Expiry & Token Exchange Pattern",
+   "detail": "Zoom access tokens expire after 1 hour (3600 seconds) and refresh tokens expire after 90 days. Requesting a new access token before every single API request instead of caching will cause your app to be rejected during review.",
+   "finding_ids": [
+    "f20",
+    "f21",
+    "f24"
+   ]
+  },
+  {
+   "title": "Admin Pre-Approval Prompt for End Users",
+   "detail": "External users whose Zoom accounts restrict unapproved apps will encounter an 'Unable to install this app because it needs pre-approval by your account admin' error unless their IT admin pre-approves it.",
+   "finding_ids": [
+    "f25"
+   ]
+  },
+  {
+   "title": "Redirect URI Mismatch on Login Mid-Flow",
+   "detail": "If a user is not logged into Zoom prior to starting the OAuth flow, signing in during the auth redirection can lead to an 'Invalid request: Redirect URI mismatch' (error 4700) if the callback URI relies on unexpected path segments like /auth.",
+   "finding_ids": [
+    "f33",
+    "f34"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "What is the specific maximum user cap for unreviewed private/beta test apps prior to marketplace publication?",
+   "why_it_matters": "Determines how many external beta users can test your app before official marketplace review completion.",
+   "how_to_find_out": "Check Zoom Developer Forum or contact Zoom Developer Support."
+  }
+ ],
+ "slug": "zoom",
+ "query": "Zoom",
+ "origin": "library",
+ "generated_at": "2026-12-05T07:34:54.080Z",
+ "model": "gemini-3.5-flash-lite + gemini-3.6-flash",
+ "run": {
+  "duration_ms": 88182,
+  "searches": 13,
+  "pages_read": 26,
+  "probes": 4,
+  "input_tokens": 52951,
+  "output_tokens": 7997,
+  "rejected_quotes": 0,
+  "model_calls": 11,
+  "search_backend": "tavily"
+ },
+ "composio": {
+  "status": "managed",
+  "slug": "ZOOM",
+  "name": "Zoom",
+  "toolkit_url": "https://docs.composio.dev/toolkits/zoom",
+  "related": [
+   {
+    "name": "Zoom Team Chat",
+    "slug": "ZOOM_CHAT",
+    "managed": false
+   },
+   {
+    "name": "Zoominfo",
+    "slug": "ZOOMINFO",
+    "managed": false
+   }
+  ]
+ },
+ "findings": [
+  {
+   "id": "f1",
+   "by": "setup",
+   "text": "zoom.us serves a live OAuth discovery document. Authorization endpoint: https://zoom.us/oauth/authorize. Token endpoint: https://zoom.us/oauth/token.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:33:40.142Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f2",
+   "by": "setup",
+   "text": "zoom.us advertises PKCE with S256.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:33:40.142Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f3",
+   "by": "setup",
+   "text": "zoom.us advertises these grant types: authorization_code, refresh_token, client_credentials, urn:ietf:params:oauth:grant-type:jwt-bearer.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:33:40.142Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f4",
+   "by": "setup",
+   "text": "zoom.us advertises no dynamic client registration endpoint, so an OAuth client cannot be created through the OAuth protocol itself.",
+   "kind": "automation",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:33:40.142Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f5",
+   "by": "setup",
+   "text": "Both OAuth endpoints for zoom.us are live: they answered deliberately invalid requests with HTTP 302 (authorize) and HTTP 400 (token).",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p3",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:33:40.142Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f6",
+   "by": "setup",
+   "text": "mcp.zoom.us serves a live OAuth discovery document. Authorization endpoint: https://zoom.us/oauth/authorize. Token endpoint: https://zoom.us/oauth/token.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p4",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:33:40.616Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f7",
+   "by": "setup",
+   "text": "mcp.zoom.us advertises PKCE with S256.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p4",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:33:40.616Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f8",
+   "by": "setup",
+   "text": "mcp.zoom.us advertises these grant types: authorization_code, refresh_token, client_credentials, urn:ietf:params:oauth:grant-type:jwt-bearer.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p4",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:33:40.616Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f9",
+   "by": "setup",
+   "text": "mcp.zoom.us advertises no dynamic client registration endpoint, so an OAuth client cannot be created through the OAuth protocol itself.",
+   "kind": "automation",
+   "source": null,
+   "probe_id": "p4",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:33:40.616Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f10",
+   "by": "setup",
+   "text": "Both OAuth endpoints for mcp.zoom.us are live: they answered deliberately invalid requests with HTTP 302 (authorize) and HTTP 400 (token).",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p5",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:33:40.616Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f11",
+   "by": "approval",
+   "text": "Public and unlisted apps undergo a dedicated review process conducted by the Zoom App Marketplace team.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developers.zoom.us/docs/distribute/app-review-process",
+    "title": "",
+    "quote": "Public and unlisted apps undergo a dedicated review process.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:33:54.435Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f12",
+   "by": "approval",
+   "text": "Private and beta apps do not require review.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developers.zoom.us/docs/distribute/app-review-process",
+    "title": "",
+    "quote": "Private and beta apps do not require review.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:33:54.436Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f13",
+   "by": "approval",
+   "text": "For Authorization URL approval, mandatory evidence includes SSDLC documentation, SAST scan results, DAST scan results, a Privacy Policy, and any three of five specified security policies.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developers.zoom.us/docs/distribute/security-requirements",
+    "title": "",
+    "quote": "For Authorization URL approval (also referred to as Publishable URL approval), the following evidence is mandatory: SSDLC documentation, SAST scan results, DAST scan results, Privacy Policy, and any three of the following five artifacts: executive summary of a penetration test, security policy, incident management and response policy, vulnerability management procedures, or infrastructure/dependency management policy.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "near",
+    "score": 0.92,
+    "checked_at": "2026-12-05T07:33:54.436Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f14",
+   "by": "approval",
+   "text": "Zoom allows free accounts to develop and publish apps, provided that free account developers meet specific U.S. Government regulations and sanctions requirements.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developers.zoom.us/docs/distribute/app-submission/common-rejection-issues",
+    "title": "",
+    "quote": "Zoom allows free accounts to develop and publish apps.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:33:54.439Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f15",
+   "by": "approval",
+   "text": "You must provide a test plan as a document or demo video including login credentials for two different accounts and step-by-step instructions.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developers.zoom.us/docs/distribute/app-submission/common-rejection-issues",
+    "title": "",
+    "quote": "Include the following in your test plan: Login credentials for two different accounts (e.g., student/teacher or doctor/patient), if your integration requires a user account with specific data.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "near",
+    "score": 1,
+    "checked_at": "2026-12-05T07:33:54.439Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f16",
+   "by": "setup",
+   "text": "Developers create a General app on the Zoom App Marketplace to support the OAuth authorization flow.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.composio.dev/toolkits/zoom.md",
+    "title": "",
+    "quote": "Go to the Zoom App Marketplace and create a General app.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:33:54.445Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f17",
+   "by": "setup",
+   "text": "The exact console URL where a developer creates a Zoom app is the Zoom App Marketplace development page.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.composio.dev/toolkits/zoom.md",
+    "title": "",
+    "quote": "Go to the Zoom App Marketplace and create a General app.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:33:54.452Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f18",
+   "by": "setup",
+   "text": "To create an app, you must be either the Zoom account owner, account admin, or have been assigned the Zoom for developers role.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developers.zoom.us/docs/integrations/create",
+    "title": "",
+    "quote": "You are either the Zoom account owner, account admin, or have been assigned the Zoom for developers role.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:33:54.458Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f19",
+   "by": "setup",
+   "text": "The build flow automatically generates app credentials (client ID & client secret) for your app on the Basic Info page.",
+   "kind": "setup",
+   "source": {
+    "url": "https://developers.zoom.us/docs/integrations/create",
+    "title": "",
+    "quote": "The build flow automatically generates app credentials (client ID & client secret) for your app.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:33:54.458Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f20",
+   "by": "setup",
+   "text": "Zoom access tokens expire after 3600 seconds.",
+   "kind": "limit",
+   "source": {
+    "url": "https://developers.zoom.us/docs/integrations/oauth",
+    "title": "",
+    "quote": "\"expires_in\": 3600,",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "cited",
+   "check": {
+    "status": "no_quote",
+    "score": null,
+    "checked_at": "2026-12-05T07:33:54.459Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f21",
+   "by": "setup",
+   "text": "Zoom refresh tokens expire after 90 days.",
+   "kind": "limit",
+   "source": {
+    "url": "https://developers.zoom.us/docs/integrations/oauth",
+    "title": "",
+    "quote": "Refresh tokens expire after 90 days.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:33:54.459Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f22",
+   "by": "field",
+   "text": "Zoom app reviews for publishing usually take 5-7 business days.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://www.recall.ai/blog/explaining-the-zoom-app-submission-process",
+    "title": "Explaining the Zoom App Submission Process | Recall.ai Blog",
+    "quote": "After you add your Loom walkthrough, submit the app and wait for a Zoom app reviewer to get back to you (this usually takes 5-7 business days).",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:34:08.883Z"
+   },
+   "second": {
+    "verdict": "disputed",
+    "note": "Zoom's official developer blog states that the app review submission response time is within 5 business days, while standard SLA is up to 72 hours.",
+    "url": "https://developers.zoom.us/blog/how-long-does-app-review-take/",
+    "quote": "The app review submission response time is within 5 business days.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f23",
+   "by": "field",
+   "text": "If you forget any scope descriptions or to justify additional scopes, your Zoom app will be rejected.",
+   "kind": "gotcha",
+   "source": {
+    "url": "https://www.recall.ai/blog/explaining-the-zoom-app-submission-process",
+    "title": "Explaining the Zoom App Submission Process | Recall.ai Blog",
+    "quote": "Note that if you add additional scopes, you will need to justify why you need them. If you forget any scope descriptions, your app will be rejected.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:34:08.884Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f24",
+   "by": "field",
+   "text": "Zoom access tokens are valid for 1 hour, and making a request to /oauth/token before every API request will cause your app to be rejected.",
+   "kind": "limit",
+   "source": {
+    "url": "https://medium.com/zoom-developer-blog/how-to-get-your-app-published-to-the-zoom-app-marketplace-on-your-first-review-7d5c97b78d1a",
+    "title": "How to Get Your App Published to the Zoom App Marketplace on Your First Review!",
+    "quote": "If your app is making a request to /oauth/token before every other API request, we are going to reject it. Zoom’s access_token is valid for 1 Hour, and every 200-level response you receive from /oauth/token will include a refresh_token.",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:34:08.884Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f25",
+   "by": "field",
+   "text": "Users trying to install a Zoom app that requires pre-approval will see the message Unable to install this app because it needs pre-approval by your account admin.",
+   "kind": "setup",
+   "source": {
+    "url": "https://www.recall.ai/blog/explaining-the-zoom-app-submission-process",
+    "title": "Explaining the Zoom App Submission Process | Recall.ai Blog",
+    "quote": "If your users are seeing a message like \"Unable to install this app because it needs pre-approval by your account admin\", they'll need to request pre-approval from their Zoom administrator.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:34:08.885Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f26",
+   "by": "approval",
+   "text": "A member of the Zoom app review team responds to your request to share authorization URLs no longer than 3-4 business days.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://developers.zoom.us/docs/distribute/sharing-private-and-beta-apps",
+    "title": "",
+    "quote": "A member of the Zoom app review team responds to your request no longer than 3-4 business days.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:34:17.301Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Zoom documentation specifies that receiving an authorization URL takes 72 hours (3 business days) once requirements are met.",
+    "url": "https://developers.zoom.us/docs/distribute/app-submission/authorization-url-faq",
+    "quote": "72hrs - once all requirements have been met.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f27",
+   "by": "approval",
+   "text": "The app review submission response time is within 5 business days according to the Zoom Developer Blog.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://developers.zoom.us/blog/how-long-does-app-review-take",
+    "title": "How long does the App Review Process take? - Zoom Developer Blog",
+    "quote": "The app review submission response time is within 5 business days.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:34:17.301Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f28",
+   "by": "approval",
+   "text": "To minimize ambiguity, record a Loom walking through your app from login to end and paste the link in the Release Notes field.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://docs.recall.ai/docs/step-3-submit-your-zoom-app-for-review",
+    "title": "Step 3: Submit your Zoom app for Review",
+    "quote": "To minimize any ambiguity and ensure your first app submission is successful, record a Loom of yourself walking through your app (from login/account creation to end) and paste the loom link in the Release Notes field",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:34:17.301Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f29",
+   "by": "approval",
+   "text": "Zoom app review typically takes 5-7 business days after adding your Loom walkthrough.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://docs.recall.ai/docs/step-3-submit-your-zoom-app-for-review",
+    "title": "Step 3: Submit your Zoom app for Review",
+    "quote": "After you add your Loom walkthrough, submit the app and you should wait for a Zoom app reviewer to get back to you (this usually takes 5-7 business days)",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:34:17.302Z"
+   },
+   "second": {
+    "verdict": "unconfirmed",
+    "note": "None of the provided independent pages mention a specific review timeline tied to adding a Loom walkthrough.",
+    "url": "https://developers.zoom.us/blog/how-long-does-app-review-take/",
+    "quote": "The app review submission response time is within 5 business days.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f30",
+   "by": "approval",
+   "text": "Zoom SDK Application review typically takes 2-3 weeks.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://docs.recall.ai/docs/step-3-submit-your-zoom-app-for-review",
+    "title": "Step 3: Submit your Zoom app for Review",
+    "quote": "How long does the Zoom SDK Application review take? It typically takes 2-3 weeks.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:34:17.303Z"
+   },
+   "second": {
+    "verdict": "unconfirmed",
+    "note": "None of the provided independent sources mention a 2-3 week timeline for Zoom SDK Application review.",
+    "url": "https://developers.zoom.us/blog/how-long-does-app-review-take/",
+    "quote": "The app review submission response time is within 5 business days.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f31",
+   "by": "setup",
+   "text": "Before creating or managing apps on the Zoom Developer Platform, your Zoom account user profile must have the necessary developer permissions enabled.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developers.zoom.us/docs/build-flow/before-you-build/",
+    "title": "",
+    "quote": "Before creating or managing apps on the Zoom Developer Platform, your Zoom account user profile must have the necessary developer permissions enabled.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:34:18.029Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f32",
+   "by": "setup",
+   "text": "Newly created apps use granular scopes, including new apps created using the new build flow, new Server-to-server apps, and new apps using the legacy build flow.",
+   "kind": "setup",
+   "source": {
+    "url": "https://developers.zoom.us/docs/integrations/oauth-scopes-overview/",
+    "title": "Integrations - OAuth scopes - Integrations - Zoom Developer Docs",
+    "quote": "Newly created apps use granular scopes, including new apps created using the new build flow, new Server-to-server apps, and new apps using the legacy build flow.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:34:18.029Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f33",
+   "by": "field",
+   "text": "Zoom OAuth implementation can result in error 4700 due to a redirect URL mismatch if the callback URL contains the /auth path segment.",
+   "kind": "setup",
+   "source": {
+    "url": "https://devforum.zoom.us/t/request-insights-help-zoom-oauth-callback-url-mismatch-resulting-in-error-4700/121429",
+    "title": "Request insights & help - - Zoom OAuth callback URL mismatch resulting in error 4700 - App Marketplace - Zoom Developer Forum",
+    "quote": "Bottom Line Up Front - We’re experiencing a Zoom OAuth callback URL mismatch resulting in error 4700 during the authentication flow.",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:34:19.602Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f34",
+   "by": "field",
+   "text": "When requesting an access token from Zoom, developers may receive the error {\"reason\":\"Invalid request : Redirect URI mismatch.\",\"error\":\"invalid_request\"} if the user has to sign into Zoom during the OAuth flow rather than being logged in beforehand.",
+   "kind": "gotcha",
+   "source": {
+    "url": "https://devforum.zoom.us/t/invalid-request-redirect-uri-mismatch-when-requesting-access-token-after-signing-into-zoom-during-oauth-flow/28387",
+    "title": "\"Invalid request : Redirect URI mismatch.\" when requesting access token after signing into Zoom during OAuth flow - API and Webhooks - Zoom Developer Forum",
+    "quote": "If they are required to sign into Zoom during the OAuth flow, the error “Invalid request : Redirect URI mismatch” is returned when requesting the access token from Zoom.",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:34:19.602Z"
+   },
+   "second": null
+  }
+ ],
+ "probes": [
+  {
+   "id": "p2",
+   "kind": "discovery",
+   "target": "https://zoom.us/.well-known/oauth-authorization-server/oauth/authorize",
+   "method": "GET",
+   "at": "2026-12-05T07:33:39.892Z",
+   "status": 200,
+   "ok": true,
+   "summary": "Discovery document found for zoom.us.",
+   "facts": {
+    "authorization_endpoint": "https://zoom.us/oauth/authorize",
+    "token_endpoint": "https://zoom.us/oauth/token",
+    "pkce": "S256",
+    "grant_types": "authorization_code, refresh_token, client_credentials, urn:ietf:params:oauth:grant-type:jwt-bearer",
+    "token_auth_methods": "client_secret_basic",
+    "registration_endpoint": "none",
+    "scopes_listed": "3 (openid, email, profile)",
+    "device_flow": "advertised"
+   },
+   "raw": "{\n \"issuer\": \"https://zoom.us\",\n \"authorization_endpoint\": \"https://zoom.us/oauth/authorize\",\n \"token_endpoint\": \"https://zoom.us/oauth/token\",\n \"response_types_supported\": [\n  \"code\"\n ],\n \"grant_types_supported\": [\n  \"authorization_code\",\n  \"refresh_token\",\n  \"client_credentials\",\n  \"urn:ietf:params:oauth:grant-type:jwt-bearer\"\n ],\n \"token_endpoint_auth_methods_supported\": [\n  \"client_secret_basic\"\n ],\n \"code_challenge_methods_supported\": [\n  \"S256\"\n ],\n \"service_documentation\": \"https://developers.zoom.us/docs/integrations/oauth/\",\n \"device_authorization_endpoint\": \"https://zoom.us/oauth/devicecode\",\n \"userinfo_endpoint\": \"https://zoom.us/v1/userinfo\",\n \"revocation_endpoint\": \"https://zoom.us/oauth/revoke\",\n \"jwks_uri\": \"https://zoom.us/oauth2/oidc/jwks\",\n \"response_modes_supported\": [\n  \"query\",\n  \"fragment\",\n  \"form_post\"\n ],\n \"subject_types_supported\": [\n  \"public\"\n ],\n \"id_token_signing_alg_values_supported\": [\n  \"RS256\"\n ],\n \"scopes_supported\": [\n  \"openid\",\n  \"email\",\n  \"profile\"\n ],\n \"claims_supported\": [\n  \"aud\",\n  \"email\",\n  \"email_verified\",\n  \"exp\",\n  \"family_name\",\n  \"given_name\",\n  \"iat\",\n  \"iss\",\n  \"name\",\n  \"picture\",\n  \"sub\"\n ],\n \"authorization_response_iss_parameter_supported\": true\n}"
+  },
+  {
+   "id": "p3",
+   "kind": "endpoint",
+   "target": "https://zoom.us/oauth/authorize",
+   "method": "GET",
+   "at": "2026-12-05T07:33:40.141Z",
+   "status": 302,
+   "ok": true,
+   "summary": "Authorize endpoint answered HTTP 302; token endpoint answered HTTP 400 (invalid_client) to deliberately invalid requests.",
+   "facts": {
+    "authorize_status": "302",
+    "token_status": "400",
+    "token_error": "invalid_client"
+   },
+   "raw": "{\"reason\":\"Invalid client_id or client_secret\",\"error\":\"invalid_client\"}"
+  },
+  {
+   "id": "p4",
+   "kind": "discovery",
+   "target": "https://mcp.zoom.us/.well-known/oauth-authorization-server",
+   "method": "GET",
+   "at": "2026-12-05T07:33:40.348Z",
+   "status": 200,
+   "ok": true,
+   "summary": "Discovery document found for mcp.zoom.us.",
+   "facts": {
+    "authorization_endpoint": "https://zoom.us/oauth/authorize",
+    "token_endpoint": "https://zoom.us/oauth/token",
+    "pkce": "S256",
+    "grant_types": "authorization_code, refresh_token, client_credentials, urn:ietf:params:oauth:grant-type:jwt-bearer",
+    "token_auth_methods": "client_secret_basic",
+    "registration_endpoint": "none",
+    "scopes_listed": "3 (openid, email, profile)",
+    "device_flow": "advertised"
+   },
+   "raw": "{\n \"issuer\": \"https://zoom.us\",\n \"authorization_endpoint\": \"https://zoom.us/oauth/authorize\",\n \"token_endpoint\": \"https://zoom.us/oauth/token\",\n \"response_types_supported\": [\n  \"code\"\n ],\n \"grant_types_supported\": [\n  \"authorization_code\",\n  \"refresh_token\",\n  \"client_credentials\",\n  \"urn:ietf:params:oauth:grant-type:jwt-bearer\"\n ],\n \"token_endpoint_auth_methods_supported\": [\n  \"client_secret_basic\"\n ],\n \"code_challenge_methods_supported\": [\n  \"S256\"\n ],\n \"service_documentation\": \"https://developers.zoom.us/docs/integrations/oauth/\",\n \"device_authorization_endpoint\": \"https://zoom.us/oauth/devicecode\",\n \"userinfo_endpoint\": \"https://zoom.us/v1/userinfo\",\n \"revocation_endpoint\": \"https://zoom.us/oauth/revoke\",\n \"jwks_uri\": \"https://zoom.us/oauth2/oidc/jwks\",\n \"response_modes_supported\": [\n  \"query\",\n  \"fragment\",\n  \"form_post\"\n ],\n \"subject_types_supported\": [\n  \"public\"\n ],\n \"id_token_signing_alg_values_supported\": [\n  \"RS256\"\n ],\n \"scopes_supported\": [\n  \"openid\",\n  \"email\",\n  \"profile\"\n ],\n \"claims_supported\": [\n  \"aud\",\n  \"email\",\n  \"email_verified\",\n  \"exp\",\n  \"family_name\",\n  \"given_name\",\n  \"iat\",\n  \"iss\",\n  \"name\",\n  \"picture\",\n  \"sub\"\n ],\n \"authorization_response_iss_parameter_supported\": true\n}"
+  },
+  {
+   "id": "p5",
+   "kind": "endpoint",
+   "target": "https://zoom.us/oauth/authorize",
+   "method": "GET",
+   "at": "2026-12-05T07:33:40.615Z",
+   "status": 302,
+   "ok": true,
+   "summary": "Authorize endpoint answered HTTP 302; token endpoint answered HTTP 400 (invalid_client) to deliberately invalid requests.",
+   "facts": {
+    "authorize_status": "302",
+    "token_status": "400",
+    "token_error": "invalid_client"
+   },
+   "raw": "{\"reason\":\"Invalid client_id or client_secret\",\"error\":\"invalid_client\"}"
+  }
+ ],
+ "clocks": [
+  {
+   "route_id": "r1",
+   "first_token": {
+    "hands_on_min": {
+     "min": 20,
+     "max": 45
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 20,
+     "max": 45
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 20,
+     "max": 45
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 20,
+     "max": 45
+    }
+   },
+   "grounded": 1
+  },
+  {
+   "route_id": "r2",
+   "first_token": {
+    "hands_on_min": {
+     "min": 20,
+     "max": 45
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 20,
+     "max": 45
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 155,
+     "max": 315
+    },
+    "wait_days": {
+     "min": 3,
+     "max": 7
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 155,
+     "max": 315
+    }
+   },
+   "grounded": 1
+  }
+ ],
+ "corrections": [
+  {
+   "kind": "disputed",
+   "what": "Zoom app reviews for publishing usually take 5-7 business days.",
+   "detail": "An independent check disagreed: Zoom's official developer blog states that the app review submission response time is within 5 business days, while standard SLA is up to 72 hours. (https://developers.zoom.us/blog/how-long-does-app-review-take/)"
+  },
+  {
+   "kind": "headline_corrected",
+   "what": "The headline gave “15 minutes” for a first working token",
+   "detail": "The steps on the usual route add up to 20–45 min of hands-on time, so the headline was changed to match. Totals are computed by code, not by the writing model."
+  }
+ ],
+ "log": [
+  {
+   "ms": 1,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Checking Composio's managed-auth directory"
+  },
+  {
+   "ms": 1,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Planning the investigation"
+  },
+  {
+   "ms": 13483,
+   "lane": "system",
+   "kind": "note",
+   "text": "Plan: probe 1 auth host, run 7 searches, open 2 known docs pages."
+  },
+  {
+   "ms": 13483,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Probing live endpoints and searching"
+  },
+  {
+   "ms": 13485,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:zoom.us OAuth app creation guide scopes redirect url  [zoom.us, zoomgov.com only]"
+  },
+  {
+   "ms": 13486,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:zoom.us Server-to-Server OAuth vs OAuth app  [zoom.us, zoomgov.com only]"
+  },
+  {
+   "ms": 13487,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:zoom.us marketplace app review publication requirements verification  [zoom.us, zoomgov.com only]"
+  },
+  {
+   "ms": 13487,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:zoom.us general app publishing requirements restriction"
+  },
+  {
+   "ms": 13488,
+   "lane": "field",
+   "kind": "search",
+   "text": "Zoom marketplace app review rejection reasons developer forum"
+  },
+  {
+   "ms": 13488,
+   "lane": "field",
+   "kind": "search",
+   "text": "site:reddit.com/r/webdev Zoom OAuth app verification nightmare"
+  },
+  {
+   "ms": 13488,
+   "lane": "field",
+   "kind": "search",
+   "text": "site:stackoverflow.com Zoom OAuth app pending review stuck"
+  },
+  {
+   "ms": 14023,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://docs.composio.dev/toolkits/zoom.md",
+   "url": "https://docs.composio.dev/toolkits/zoom.md",
+   "ok": true
+  },
+  {
+   "ms": 14243,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Discovery document found for zoom.us.",
+   "url": "https://zoom.us/.well-known/oauth-authorization-server/oauth/authorize",
+   "ok": true
+  },
+  {
+   "ms": 14243,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Authorize endpoint answered HTTP 302; token endpoint answered HTTP 400 (invalid_client) to deliberately invalid requests.",
+   "url": "https://zoom.us/oauth/authorize",
+   "ok": true
+  },
+  {
+   "ms": 14243,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f1 zoom.us serves a live OAuth discovery document. Authorization endpoint: https://zoom.us/oauth/authorize. Token endpoint: https://zoom.us/oauth/token.",
+   "ok": true
+  },
+  {
+   "ms": 14243,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f2 zoom.us advertises PKCE with S256.",
+   "ok": true
+  },
+  {
+   "ms": 14243,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f3 zoom.us advertises these grant types: authorization_code, refresh_token, client_credentials, urn:ietf:params:oauth:grant-type:jwt-bearer.",
+   "ok": true
+  },
+  {
+   "ms": 14243,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f4 zoom.us advertises no dynamic client registration endpoint, so an OAuth client cannot be created through the OAuth protocol itself.",
+   "ok": true
+  },
+  {
+   "ms": 14243,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f5 Both OAuth endpoints for zoom.us are live: they answered deliberately invalid requests with HTTP 302 (authorize) and HTTP 400 (token).",
+   "ok": true
+  },
+  {
+   "ms": 14716,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Discovery document found for mcp.zoom.us.",
+   "url": "https://mcp.zoom.us/.well-known/oauth-authorization-server",
+   "ok": true
+  },
+  {
+   "ms": 14717,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Authorize endpoint answered HTTP 302; token endpoint answered HTTP 400 (invalid_client) to deliberately invalid requests.",
+   "url": "https://zoom.us/oauth/authorize",
+   "ok": true
+  },
+  {
+   "ms": 14717,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f6 mcp.zoom.us serves a live OAuth discovery document. Authorization endpoint: https://zoom.us/oauth/authorize. Token endpoint: https://zoom.us/oauth/token.",
+   "ok": true
+  },
+  {
+   "ms": 14717,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f7 mcp.zoom.us advertises PKCE with S256.",
+   "ok": true
+  },
+  {
+   "ms": 14717,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f8 mcp.zoom.us advertises these grant types: authorization_code, refresh_token, client_credentials, urn:ietf:params:oauth:grant-type:jwt-bearer.",
+   "ok": true
+  },
+  {
+   "ms": 14717,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f9 mcp.zoom.us advertises no dynamic client registration endpoint, so an OAuth client cannot be created through the OAuth protocol itself.",
+   "ok": true
+  },
+  {
+   "ms": 14717,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f10 Both OAuth endpoints for mcp.zoom.us are live: they answered deliberately invalid requests with HTTP 302 (authorize) and HTTP 400 (token).",
+   "ok": true
+  },
+  {
+   "ms": 18377,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Page not found — Zoom Developers",
+   "url": "https://marketplace.zoom.us/docs/guides/auth/oauth",
+   "ok": true
+  },
+  {
+   "ms": 19788,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Zoom Developer Platform",
+   "url": "https://marketplace.zoom.us/docs/guides/publish/publish-app",
+   "ok": true
+  },
+  {
+   "ms": 19788,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Choosing which pages are worth reading"
+  },
+  {
+   "ms": 23782,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Three investigators reading and recording findings"
+  },
+  {
+   "ms": 24222,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://developers.zoom.us/docs/internal-apps",
+   "url": "https://developers.zoom.us/docs/internal-apps",
+   "ok": true
+  },
+  {
+   "ms": 24224,
+   "lane": "approval",
+   "kind": "read",
+   "text": "https://developers.zoom.us/docs/distribute/app-review-process",
+   "url": "https://developers.zoom.us/docs/distribute/app-review-process",
+   "ok": true
+  },
+  {
+   "ms": 24230,
+   "lane": "approval",
+   "kind": "read",
+   "text": "https://developers.zoom.us/docs/distribute/security-requirements",
+   "url": "https://developers.zoom.us/docs/distribute/security-requirements",
+   "ok": true
+  },
+  {
+   "ms": 24233,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://developers.zoom.us/docs/integrations/oauth",
+   "url": "https://developers.zoom.us/docs/integrations/oauth",
+   "ok": true
+  },
+  {
+   "ms": 24239,
+   "lane": "field",
+   "kind": "read",
+   "text": "Explaining the Zoom App Submission Process | Recall.ai Blog",
+   "url": "https://www.recall.ai/blog/explaining-the-zoom-app-submission-process",
+   "ok": true
+  },
+  {
+   "ms": 24248,
+   "lane": "approval",
+   "kind": "read",
+   "text": "https://developers.zoom.us/docs/distribute/app-submission/common-rejection-issues",
+   "url": "https://developers.zoom.us/docs/distribute/app-submission/common-rejection-issues",
+   "ok": true
+  },
+  {
+   "ms": 24279,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://developers.zoom.us/docs/integrations/create",
+   "url": "https://developers.zoom.us/docs/integrations/create",
+   "ok": true
+  },
+  {
+   "ms": 28537,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f11 Public and unlisted apps undergo a dedicated review process conducted by the Zoom App Marketplace team.",
+   "ok": true
+  },
+  {
+   "ms": 28537,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f12 Private and beta apps do not require review.",
+   "ok": true
+  },
+  {
+   "ms": 28540,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f13 For Authorization URL approval, mandatory evidence includes SSDLC documentation, SAST scan results, DAST scan results, a Privacy Policy, and any three of five specified security policies.",
+   "ok": true
+  },
+  {
+   "ms": 28540,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f14 Zoom allows free accounts to develop and publish apps, provided that free account developers meet specific U.S. Government regulations and sanctions requirements.",
+   "ok": true
+  },
+  {
+   "ms": 28544,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f15 You must provide a test plan as a document or demo video including login credentials for two different accounts and step-by-step instructions.",
+   "ok": true
+  },
+  {
+   "ms": 28553,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f16 Developers create a General app on the Zoom App Marketplace to support the OAuth authorization flow.",
+   "ok": true
+  },
+  {
+   "ms": 28559,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f17 The exact console URL where a developer creates a Zoom app is the Zoom App Marketplace development page.",
+   "ok": true
+  },
+  {
+   "ms": 28559,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f18 To create an app, you must be either the Zoom account owner, account admin, or have been assigned the Zoom for developers role.",
+   "ok": true
+  },
+  {
+   "ms": 28560,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f19 The build flow automatically generates app credentials (client ID & client secret) for your app on the Basic Info page.",
+   "ok": true
+  },
+  {
+   "ms": 28560,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f20 Zoom access tokens expire after 3600 seconds.",
+   "ok": true
+  },
+  {
+   "ms": 28560,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f21 Zoom refresh tokens expire after 90 days.",
+   "ok": true
+  },
+  {
+   "ms": 29501,
+   "lane": "field",
+   "kind": "read",
+   "text": "How to get started with an OAuth App for Zoom API connected to Apps Script",
+   "url": "https://stackoverflow.com/questions/64337718/how-to-get-started-with-an-oauth-app-for-zoom-api-connected-to-apps-script",
+   "ok": true
+  },
+  {
+   "ms": 39440,
+   "lane": "field",
+   "kind": "read",
+   "text": "How to Get Your App Published to the Zoom App Marketplace on Your First Review!",
+   "url": "https://medium.com/zoom-developer-blog/how-to-get-your-app-published-to-the-zoom-app-marketplace-on-your-first-review-7d5c97b78d1a",
+   "ok": true
+  },
+  {
+   "ms": 42985,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f22 Zoom app reviews for publishing usually take 5-7 business days.",
+   "ok": true
+  },
+  {
+   "ms": 42985,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f23 If you forget any scope descriptions or to justify additional scopes, your Zoom app will be rejected.",
+   "ok": true
+  },
+  {
+   "ms": 42986,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f24 Zoom access tokens are valid for 1 hour, and making a request to /oauth/token before every API request will cause your app to be rejected.",
+   "ok": true
+  },
+  {
+   "ms": 42987,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f25 Users trying to install a Zoom app that requires pre-approval will see the message Unable to install this app because it needs pre-approval by your account admin.",
+   "ok": true
+  },
+  {
+   "ms": 42987,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Chasing follow-ups and returning rejected quotes"
+  },
+  {
+   "ms": 42987,
+   "lane": "approval",
+   "kind": "search",
+   "text": "Zoom app review timeline duration days"
+  },
+  {
+   "ms": 42988,
+   "lane": "field",
+   "kind": "search",
+   "text": "Zoom marketplace oauth redirect url mismatch error"
+  },
+  {
+   "ms": 43441,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://developers.zoom.us/docs/build-flow/before-you-build/",
+   "url": "https://developers.zoom.us/docs/build-flow/before-you-build/",
+   "ok": true
+  },
+  {
+   "ms": 44530,
+   "lane": "approval",
+   "kind": "read",
+   "text": "https://developers.zoom.us/docs/distribute/sharing-private-and-beta-apps",
+   "url": "https://developers.zoom.us/docs/distribute/sharing-private-and-beta-apps",
+   "ok": true
+  },
+  {
+   "ms": 45788,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Step 3: Submit your Zoom app for Review",
+   "url": "https://docs.recall.ai/docs/step-3-submit-your-zoom-app-for-review",
+   "ok": true
+  },
+  {
+   "ms": 45937,
+   "lane": "field",
+   "kind": "read",
+   "text": "Request insights & help - - Zoom OAuth callback URL mismatch resulting in error 4700 - App Marketplace - Zoom Developer Forum",
+   "url": "https://devforum.zoom.us/t/request-insights-help-zoom-oauth-callback-url-mismatch-resulting-in-error-4700/121429",
+   "ok": true
+  },
+  {
+   "ms": 45949,
+   "lane": "field",
+   "kind": "read",
+   "text": "\"Invalid request : Redirect URI mismatch.\" when requesting access token after signing into Zoom during OAuth flow - API and Webhooks - Zoom Developer Forum",
+   "url": "https://devforum.zoom.us/t/invalid-request-redirect-uri-mismatch-when-requesting-access-token-after-signing-into-zoom-during-oauth-flow/28387",
+   "ok": true
+  },
+  {
+   "ms": 46599,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Integrations - OAuth scopes - Integrations - Zoom Developer Docs",
+   "url": "https://developers.zoom.us/docs/integrations/oauth-scopes-overview/",
+   "ok": true
+  },
+  {
+   "ms": 47235,
+   "lane": "approval",
+   "kind": "read",
+   "text": "How long does the App Review Process take? - Zoom Developer Blog",
+   "url": "https://developers.zoom.us/blog/how-long-does-app-review-take",
+   "ok": true
+  },
+  {
+   "ms": 50476,
+   "lane": "field",
+   "kind": "read",
+   "text": "Page not found — Zoom Developers",
+   "url": "https://marketplace.zoom.us/docs/guides/authorization/oauth-with-zoom",
+   "ok": true
+  },
+  {
+   "ms": 51402,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f26 A member of the Zoom app review team responds to your request to share authorization URLs no longer than 3-4 business days.",
+   "ok": true
+  },
+  {
+   "ms": 51402,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f27 The app review submission response time is within 5 business days according to the Zoom Developer Blog.",
+   "ok": true
+  },
+  {
+   "ms": 51403,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f28 To minimize ambiguity, record a Loom walking through your app from login to end and paste the link in the Release Notes field.",
+   "ok": true
+  },
+  {
+   "ms": 51404,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f29 Zoom app review typically takes 5-7 business days after adding your Loom walkthrough.",
+   "ok": true
+  },
+  {
+   "ms": 51405,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f30 Zoom SDK Application review typically takes 2-3 weeks.",
+   "ok": true
+  },
+  {
+   "ms": 52130,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f31 Before creating or managing apps on the Zoom Developer Platform, your Zoom account user profile must have the necessary developer permissions enabled.",
+   "ok": true
+  },
+  {
+   "ms": 52131,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f32 Newly created apps use granular scopes, including new apps created using the new build flow, new Server-to-server apps, and new apps using the legacy build flow.",
+   "ok": true
+  },
+  {
+   "ms": 53703,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f33 Zoom OAuth implementation can result in error 4700 due to a redirect URL mismatch if the callback URL contains the /auth path segment.",
+   "ok": true
+  },
+  {
+   "ms": 53703,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f34 When requesting an access token from Zoom, developers may receive the error {\"reason\":\"Invalid request : Redirect URI mismatch.\",\"error\":\"invalid_request\"} if the user has to sign into Zoom during the OAuth flow rather than being logged in beforehand.",
+   "ok": true
+  },
+  {
+   "ms": 53704,
+   "lane": "system",
+   "kind": "stage",
+   "text": "A second checker tries to break the 4 claims that drive time and cost"
+  },
+  {
+   "ms": 56002,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Zoom app marketplace review time business days publishing"
+  },
+  {
+   "ms": 56003,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Zoom app review Loom walkthrough business days"
+  },
+  {
+   "ms": 56003,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Zoom SDK application review time weeks"
+  },
+  {
+   "ms": 56003,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Zoom app review team authorization URLs response time"
+  },
+  {
+   "ms": 59802,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "https://developers.zoom.us/docs/distribute/app-submission/authorization-url-faq",
+   "url": "https://developers.zoom.us/docs/distribute/app-submission/authorization-url-faq",
+   "ok": true
+  },
+  {
+   "ms": 60631,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Getting Approved on the Zoom App Marketplace",
+   "url": "https://www.sponja.ai/blog/zoom-app-marketplace-approval",
+   "ok": true
+  },
+  {
+   "ms": 60659,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Why is the app review communication so slow? - App Marketplace - Zoom Developer Forum",
+   "url": "https://devforum.zoom.us/t/why-is-the-app-review-communication-so-slow/139349",
+   "ok": true
+  },
+  {
+   "ms": 61769,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Loom Review 2026: Is It Worth It for Small Business Owners? -",
+   "url": "https://nomoretabs.com/loom-review-2026-small-business",
+   "ok": true
+  },
+  {
+   "ms": 61965,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Loom vs Zoom",
+   "url": "https://blog.mean.ceo/loom-vs-zoom",
+   "ok": true
+  },
+  {
+   "ms": 62624,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "File not found · zoom/zoom-plugin-claude",
+   "url": "https://github.com/zoom/zoom-plugin/blob/main/skills/general/use-cases/marketplace-publishing.md",
+   "ok": true
+  },
+  {
+   "ms": 62865,
+   "lane": "skeptic",
+   "kind": "note",
+   "text": "gemini-4-hydrogen did not answer (Daily free-tier quota for gemini-4-hydrogen is used up. It resets at midnight Pacific; or ). Trying the next model."
+  },
+  {
+   "ms": 71900,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f22 disputed: Zoom's official developer blog states that the app review submission response time is within 5 business days, while standard SLA is up to 72 hours."
+  },
+  {
+   "ms": 71900,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f29 unconfirmed: None of the provided independent pages mention a specific review timeline tied to adding a Loom walkthrough."
+  },
+  {
+   "ms": 71901,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f30 unconfirmed: None of the provided independent sources mention a 2-3 week timeline for Zoom SDK Application review."
+  },
+  {
+   "ms": 71901,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f26 confirmed: Zoom documentation specifies that receiving an authorization URL takes 72 hours (3 business days) once requirements are met."
+  },
+  {
+   "ms": 71901,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Writing the guide from the findings"
+  },
+  {
+   "ms": 88181,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Assembling: evidence tiers, clocks, corrections"
+  }
+ ]
+}

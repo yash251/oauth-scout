@@ -1,0 +1,1379 @@
+{
+ "app_name": "Linear",
+ "website": "https://linear.app/settings/api",
+ "one_liner": "An OAuth application in Linear is created in your workspace's API settings at https://linear.app/settings/api, or registered dynamically on mcp.linear.app.",
+ "supports_oauth": "yes",
+ "archetype": "instant",
+ "headline": "First working token in 5 to 15 minutes; arbitrary end users can connect immediately with no app review. An agent can also register an OAuth client automatically in seconds on mcp.linear.app.",
+ "who_sets_up": "you_once",
+ "who_sets_up_note": "You create one OAuth application in your Linear workspace (or register via mcp.linear.app) and plug the client ID and secret into Composio; end users then authorize your app.",
+ "agent_ceiling": "full",
+ "agent_summary": "An agent can obtain working OAuth client credentials alone by calling the open dynamic client registration endpoint at https://mcp.linear.app/register. For a standard workspace OAuth app with a client secret and custom branding, a human must sign in to Linear's API settings and paste the values.",
+ "biggest_risk": "Linear access tokens expire after 24 hours and refresh tokens rotate with only a 30-minute grace period, so a lost refresh response or race condition will break user connections with Invalid refresh token.",
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Sign in to Linear API settings",
+   "actor": "you",
+   "detail": "Sign in to your Linear workspace and open the API settings page at https://linear.app/settings/api. Locate the OAuth applications section to create a new third-party app.",
+   "hands_on_minutes": {
+    "min": 1,
+    "max": 3
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f11"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s2",
+   "title": "Create the OAuth application",
+   "actor": "you",
+   "detail": "Click to create a New OAuth application in https://linear.app/settings/api, or import an OAuth app manifest. Enter your app name, developer name, and set the callback URL to https://backend.composio.dev/api/v3/toolkits/auth/callback.",
+   "hands_on_minutes": {
+    "min": 3,
+    "max": 7
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "The agent can prepare the exact form values and manifest fields, including the Composio redirect URI and default scopes.",
+   "artifact": {
+    "title": "Linear OAuth app fields",
+    "format": "text",
+    "body": "Application name: <YOUR_APP_NAME>, Developer name: <YOUR_COMPANY_NAME>, Callback URLs: https://backend.composio.dev/api/v3/toolkits/auth/callback, Default scopes: read, write, issues:create, comments:create"
+   },
+   "blockers": [
+    {
+     "symptom": "Webhook signing secret is silently overwritten with a lin_wh_ value.",
+     "fix": "Leave the Webhook signing secret field alone; Linear auto-generates it server-side and ignores any pasted value."
+    }
+   ],
+   "finding_ids": [
+    "f9",
+    "f11",
+    "f12",
+    "f14"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s3",
+   "title": "Save credentials and test first token",
+   "actor": "you",
+   "detail": "Copy the generated Client ID and Client Secret from your new Linear OAuth application into your Composio auth config. Run a test OAuth connection with your own Linear account using the default scopes (read, write, issues:create, comments:create).",
+   "hands_on_minutes": {
+    "min": 2,
+    "max": 5
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [
+    {
+     "symptom": "Invalid grant: code verifier is invalid when using Auth.js or NextAuth.",
+     "fix": "Explicitly set the checks field to include only state instead of defaulting to pkce."
+    }
+   ],
+   "finding_ids": [
+    "f10",
+    "f11",
+    "f12"
+   ],
+   "milestone": "first_token"
+  },
+  {
+   "id": "s4",
+   "title": "Enable end-user connections in production",
+   "actor": "you",
+   "detail": "Once your test token succeeds, enable the Linear integration for your end users. Linear does not require an app review or marketplace listing for third-party OAuth apps, so arbitrary external users can connect immediately.",
+   "hands_on_minutes": {
+    "min": 1,
+    "max": 3
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f16",
+    "f17"
+   ],
+   "milestone": "production"
+  },
+  {
+   "id": "s5",
+   "title": "Register public client on mcp.linear.app",
+   "actor": "agent",
+   "detail": "Send an unauthenticated POST request to https://mcp.linear.app/register with your client metadata and redirect URI. Linear issues a client_id immediately with HTTP 201 and requires no human login or client secret.",
+   "hands_on_minutes": {
+    "min": 1,
+    "max": 2
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "",
+   "artifact": {
+    "title": "Dynamic client registration request",
+    "format": "bash",
+    "body": "curl -X POST https://mcp.linear.app/register -H \"Content-Type: application/json\" -d '{\"client_name\":\"<YOUR_APP_NAME>\",\"redirect_uris\":[\"https://backend.composio.dev/api/v3/toolkits/auth/callback\"],\"grant_types\":[\"authorization_code\",\"refresh_token\"],\"token_endpoint_auth_method\":\"none\"}'"
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f6"
+   ],
+   "milestone": "first_token"
+  },
+  {
+   "id": "s6",
+   "title": "Connect end users via mcp.linear.app",
+   "actor": "agent",
+   "detail": "Direct end users to https://mcp.linear.app/authorize using PKCE with S256 and exchange codes at https://mcp.linear.app/token. Arbitrary users can authorize immediately with no app review.",
+   "hands_on_minutes": {
+    "min": 1,
+    "max": 2
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f7"
+   ],
+   "milestone": "production"
+  }
+ ],
+ "routes": [
+  {
+   "id": "r1",
+   "label": "Standard workspace OAuth app",
+   "when": "You want a standard Linear OAuth app with a client secret and custom branding for Composio.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "is_default": true,
+   "outcome": "A production-ready Linear OAuth app with client ID and secret that any external Linear user can authorize."
+  },
+  {
+   "id": "r2",
+   "label": "Automated registration on mcp.linear.app",
+   "when": "An agent needs to register a public OAuth client programmatically with zero human steps.",
+   "step_ids": [
+    "s5",
+    "s6"
+   ],
+   "is_default": false,
+   "outcome": "A dynamically registered public client_id on mcp.linear.app using PKCE S256 with no client secret."
+  }
+ ],
+ "nuances": [
+  {
+   "title": "24-hour access tokens and rotating refresh tokens",
+   "detail": "Linear access tokens expire after 24 hours. Refresh tokens rotate on use with a 30-minute grace period; after that, a spent or unknown refresh token fails with HTTP 400 invalid_request and Invalid refresh token.",
+   "finding_ids": [
+    "f13",
+    "f18",
+    "f19"
+   ]
+  },
+  {
+   "title": "Token revocation requires token_type_hint",
+   "detail": "Calling Linear's revocation endpoint without the token_type_hint parameter returns a 401 Token not found error and leaves the grant active.",
+   "finding_ids": [
+    "f20"
+   ]
+  },
+  {
+   "title": "Client-credentials tokens have no refresh token",
+   "detail": "If you use the client_credentials grant, tokens act as the app actor, expire after 30 days, and do not include a refresh token.",
+   "finding_ids": [
+    "f15"
+   ]
+  },
+  {
+   "title": "No OAuth discovery document on linear.app",
+   "detail": "Unlike mcp.linear.app, linear.app publishes no OAuth or OIDC discovery document at standard well-known paths, so endpoints must be configured from documentation.",
+   "finding_ids": [
+    "f1",
+    "f8"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "Does Linear enforce any undocumented user caps or rate-limit tiers on newly created third-party OAuth apps?",
+   "why_it_matters": "High-volume agent products could hit unexpected throttling if unverified apps have lower limits.",
+   "how_to_find_out": "Ask Linear support or check workspace API rate-limit headers under load."
+  },
+  {
+   "question": "Does Linear plan to introduce a formal app review or granular permissioning process for third-party OAuth apps?",
+   "why_it_matters": "A future review requirement could affect existing integrations or require re-verification.",
+   "how_to_find_out": "Monitor Linear's changelog and OAuth 2.0 documentation."
+  }
+ ],
+ "slug": "linear",
+ "query": "Linear",
+ "origin": "library",
+ "generated_at": "2026-12-05T07:28:01.916Z",
+ "model": "gemini-3.5-flash-lite + gemini-4-hydrogen",
+ "run": {
+  "duration_ms": 172745,
+  "searches": 12,
+  "pages_read": 24,
+  "probes": 4,
+  "input_tokens": 47613,
+  "output_tokens": 6437,
+  "rejected_quotes": 0,
+  "model_calls": 10,
+  "search_backend": "tavily"
+ },
+ "composio": {
+  "status": "managed",
+  "slug": "LINEAR",
+  "name": "Linear",
+  "toolkit_url": "https://docs.composio.dev/toolkits/linear",
+  "related": []
+ },
+ "findings": [
+  {
+   "id": "f1",
+   "by": "setup",
+   "text": "mcp.linear.app serves a live OAuth discovery document. Authorization endpoint: https://mcp.linear.app/authorize. Token endpoint: https://mcp.linear.app/token.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:25:13.027Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f2",
+   "by": "setup",
+   "text": "mcp.linear.app advertises PKCE with S256.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:25:13.027Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f3",
+   "by": "setup",
+   "text": "mcp.linear.app advertises these grant types: authorization_code, refresh_token, urn:ietf:params:oauth:grant-type:jwt-bearer.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:25:13.027Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f4",
+   "by": "setup",
+   "text": "mcp.linear.app accepts public clients (token endpoint auth method \"none\"), so a client secret is not always required.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:25:13.027Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f5",
+   "by": "setup",
+   "text": "mcp.linear.app supports Client ID Metadata Documents: a client can identify itself by a URL it hosts instead of pre-registering an app.",
+   "kind": "automation",
+   "source": null,
+   "probe_id": "p2",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:25:13.027Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f6",
+   "by": "setup",
+   "text": "Dynamic client registration is open at https://mcp.linear.app/register: our unauthenticated request was issued a client_id (HTTP 201). An agent can obtain OAuth client credentials here with no human step and no app review.",
+   "kind": "automation",
+   "source": null,
+   "probe_id": "p3",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:25:13.027Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f7",
+   "by": "setup",
+   "text": "Both OAuth endpoints for mcp.linear.app are live: they answered deliberately invalid requests with HTTP 400 (authorize) and HTTP 401 (token).",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p4",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:25:13.027Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f8",
+   "by": "setup",
+   "text": "linear.app publishes no OAuth discovery document at the standard well-known paths, so endpoints and capabilities have to come from its docs.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p5",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:25:13.848Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f9",
+   "by": "field",
+   "text": "Linear's New OAuth application form includes a Webhook signing secret field that looks editable but is actually auto-generated server-side, and anything pasted in is silently overwritten with Linear's own lin_wh_ value.",
+   "kind": "gotcha",
+   "source": {
+    "url": "https://github.com/duyet/oma/blob/main/skills/oma/integrations-linear.md",
+    "title": "oma/skills/oma/integrations-linear.md at main · duyet/oma · GitHub",
+    "quote": "Linear's \"New OAuth application\" form has a \"Webhook signing secret\" field that looks editable but is actually auto-generated server-side: anything pasted in is silently overwritten with Linear's own lin_wh_… value.",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:25:26.372Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f10",
+   "by": "field",
+   "text": "When configuring Auth.js / NextAuth with Linear, developers encounter the error Invalid grant: code verifier is invalid unless the checks field is explicitly set to include only state instead of defaulting to pkce.",
+   "kind": "setup",
+   "source": {
+    "url": "https://github.com/nextauthjs/next-auth/discussions/9283",
+    "title": "ERROR: 'Invalid grant: code verifier is invalid' for Linear custom provider · nextauthjs/next-auth · Discussion #9283 · GitHub",
+    "quote": "For me the fix was update the checks field to [\"state\"]",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:25:26.372Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f11",
+   "by": "setup",
+   "text": "Linear OAuth applications are created in your workspace's API settings at https://linear.app/settings/api.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.composio.dev/toolkits/linear.md",
+    "title": "",
+    "quote": "Sign in to Linear and open your workspace's API settings.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:25:27.020Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f12",
+   "by": "setup",
+   "text": "The default auth config requests read, write, issues:create, and comments:create scopes.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.composio.dev/toolkits/linear.md",
+    "title": "",
+    "quote": "The default auth config requests read, write, issues:create, and comments:create.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "near",
+    "score": 1,
+    "checked_at": "2026-12-05T07:25:27.024Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f13",
+   "by": "setup",
+   "text": "Linear access tokens are valid for 24 hours and will need to be refreshed when they expire.",
+   "kind": "limit",
+   "source": {
+    "url": "https://linear.app/developers/oauth-2-0-authentication",
+    "title": "OAuth 2.0 authentication – Linear Developers",
+    "quote": "The access token is valid for 24 hours and will need to be refreshed when they expires.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "near",
+    "score": 0.86,
+    "checked_at": "2026-12-05T07:25:27.036Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Nango's Linear OAuth guide confirms that Linear access tokens expire in 24 hours and must be refreshed.",
+    "url": "https://nango.dev/blog/linear-oauth-refresh-token-invalid-grant",
+    "quote": "Linear access tokens expire in 24 hours when refresh tokens are enabled. Refresh tokens before they expire to keep connections active and avoid unexpected failures.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f14",
+   "by": "setup",
+   "text": "OAuth app manifests let developers define a Linear OAuth app as structured data instead of filling the form manually.",
+   "kind": "automation",
+   "source": {
+    "url": "https://linear.app/developers/oauth-app-manifests",
+    "title": "OAuth application manifests – Linear Developers",
+    "quote": "OAuth app manifests let developers define a Linear OAuth app as structured data instead of filling the form manually.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:25:27.038Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f15",
+   "by": "setup",
+   "text": "Client-credentials tokens use the app actor, are valid for 30 days, and do not include a refresh token.",
+   "kind": "limit",
+   "source": {
+    "url": "https://linear.app/developers/oauth-2-0-authentication",
+    "title": "OAuth 2.0 authentication – Linear Developers",
+    "quote": "Client-credentials tokens use the app actor, are valid for 30 days, and do not include a refresh token.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:25:27.038Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "An independent Linear API integration reference confirms that client_credentials tokens represent the app, last 30 days, and have no refresh token.",
+    "url": "https://github.com/agileandy/linear-api/blob/main/references/auth.md",
+    "quote": "The script POSTs grant_type=client_credentials to Linear, gets a 30-day token, and writes it to .env as LINEAR_API_KEY . No browser, no consent screen, no refresh dance — just a token.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f16",
+   "by": "approval",
+   "text": "Linear currently lacks an official app store or extension library with granular permission controls for third-party OAuth apps.",
+   "kind": "setup",
+   "source": {
+    "url": "https://www.marcusmth.com/linear-oauth-learnings",
+    "title": "How Linear Can Build a Safer OAuth App Ecosystem (Lessons from Launching Linear Top Issue)",
+    "quote": "Unlike Slack, Notion, or GitHub, there's no official app store or extension library with granular permission controls.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:25:33.262Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f17",
+   "by": "approval",
+   "text": "Third-party integrations in the Linear ecosystem face an all-or-nothing trust decision without a review process or sandboxing.",
+   "kind": "gotcha",
+   "source": {
+    "url": "https://www.marcusmth.com/linear-oauth-learnings",
+    "title": "How Linear Can Build a Safer OAuth App Ecosystem (Lessons from Launching Linear Top Issue)",
+    "quote": "Every OAuth app is an all-or-nothing trust decision",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:25:33.262Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f18",
+   "by": "field",
+   "text": "Linear access tokens last 24 hours, and Linear’s refresh tokens rotate, with a 30-minute grace period in which a used one is still accepted.",
+   "kind": "limit",
+   "source": {
+    "url": "https://r28-ai-inc.mintlify.app/charter/auth/providers/linear",
+    "title": "Linear OAuth - Charter Docs",
+    "quote": "Linear access tokens last 24 hours, and Linear’s refresh tokens rotate, with a\n30-minute grace period in which a used one is still accepted.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:25:34.429Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Linear's official OAuth 2.0 documentation confirms that access tokens last 24 hours and refresh tokens rotate with a 30-minute retry window for lost responses.",
+    "url": "https://linear.app/developers/oauth-2-0-authentication.md",
+    "quote": "If a refresh succeeds but its response is lost, retry with the same refresh token within 30 minutes of the original successful refresh to recover the replacement credentials.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f19",
+   "by": "field",
+   "text": "Linear refuses a refresh token that is spent, past its 30-minute grace, or unknown with invalid_request and the message \"Invalid refresh token\" in a 400 status.",
+   "kind": "gotcha",
+   "source": {
+    "url": "https://r28-ai-inc.mintlify.app/charter/auth/providers/linear",
+    "title": "Linear OAuth - Charter Docs",
+    "quote": "Linear refuses a refresh token that is spent, past its 30-minute grace, or unknown with invalid_request (“Invalid refresh token”) in a 400 , where RFC 6749 says invalid_grant .",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:25:34.429Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f20",
+   "by": "field",
+   "text": "Without the token_type_hint parameter, revoking a Linear refresh token returns a 401 Token not found error and the grant remains active.",
+   "kind": "gotcha",
+   "source": {
+    "url": "https://r28-ai-inc.mintlify.app/charter/auth/providers/linear",
+    "title": "Linear OAuth - Charter Docs",
+    "quote": "without it, a live refresh token gets 401 Token not found and the grant stays.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:25:34.430Z"
+   },
+   "second": null
+  }
+ ],
+ "probes": [
+  {
+   "id": "p2",
+   "kind": "discovery",
+   "target": "https://mcp.linear.app/.well-known/oauth-authorization-server",
+   "method": "GET",
+   "at": "2026-12-05T07:25:12.218Z",
+   "status": 200,
+   "ok": true,
+   "summary": "Discovery document found for mcp.linear.app.",
+   "facts": {
+    "authorization_endpoint": "https://mcp.linear.app/authorize",
+    "token_endpoint": "https://mcp.linear.app/token",
+    "pkce": "S256",
+    "grant_types": "authorization_code, refresh_token, urn:ietf:params:oauth:grant-type:jwt-bearer",
+    "token_auth_methods": "client_secret_basic, client_secret_post, none",
+    "registration_endpoint": "https://mcp.linear.app/register",
+    "scopes_listed": "4 (read, write, openid, email)",
+    "client_id_metadata_document": "supported"
+   },
+   "raw": "{\n \"issuer\": \"https://mcp.linear.app\",\n \"authorization_endpoint\": \"https://mcp.linear.app/authorize\",\n \"token_endpoint\": \"https://mcp.linear.app/token\",\n \"registration_endpoint\": \"https://mcp.linear.app/register\",\n \"scopes_supported\": [\n  \"read\",\n  \"write\",\n  \"openid\",\n  \"email\"\n ],\n \"response_types_supported\": [\n  \"code\"\n ],\n \"response_modes_supported\": [\n  \"query\"\n ],\n \"grant_types_supported\": [\n  \"authorization_code\",\n  \"refresh_token\",\n  \"urn:ietf:params:oauth:grant-type:jwt-bearer\"\n ],\n \"authorization_grant_profiles_supported\": [\n  \"urn:ietf:params:oauth:grant-profile:id-jag\"\n ],\n \"token_endpoint_auth_methods_supported\": [\n  \"client_secret_basic\",\n  \"client_secret_post\",\n  \"none\"\n ],\n \"revocation_endpoint\": \"https://mcp.linear.app/token\",\n \"code_challenge_methods_supported\": [\n  \"S256\"\n ],\n \"authorization_response_iss_parameter_supported\": true,\n \"client_id_metadata_document_supported\": true,\n \"resource\": \"https://mcp.linear.app/mcp\",\n \"resource_metadata\": \"https://mcp.linear.app/.well-known/oauth-protected-resource/mcp\",\n \"jwks_uri\": \"https://mcp.linear.app/.well-known/jwks.json\",\n \"id_token_signing_alg_values_supported\": [\n  \"RS256\"\n ],\n \"subject_types_supported\": [\n  \"public\"\n ],\n \"claims_supported\": [\n  \"sub\",\n  \"iss\",\n  \"aud\",\n  \"exp\",\n  \"iat\",\n  \"email\",\n  \"email_verified\"\n ]\n}"
+  },
+  {
+   "id": "p3",
+   "kind": "registration",
+   "target": "https://mcp.linear.app/register",
+   "method": "POST",
+   "at": "2026-12-05T07:25:12.684Z",
+   "status": 201,
+   "ok": true,
+   "summary": "Anonymous client registration succeeded: we were issued a client_id.",
+   "facts": {
+    "outcome": "open",
+    "http_status": "201"
+   },
+   "raw": "{\"client_id\":\"<issued, discarded>\", ...}"
+  },
+  {
+   "id": "p4",
+   "kind": "endpoint",
+   "target": "https://mcp.linear.app/authorize",
+   "method": "GET",
+   "at": "2026-12-05T07:25:13.027Z",
+   "status": 400,
+   "ok": true,
+   "summary": "Authorize endpoint answered HTTP 400; token endpoint answered HTTP 401 (invalid_client) to deliberately invalid requests.",
+   "facts": {
+    "authorize_status": "400",
+    "token_status": "401",
+    "token_error": "invalid_client"
+   },
+   "raw": "{\"error\":\"invalid_client\",\"error_description\":\"Client ID is required\"}"
+  },
+  {
+   "id": "p5",
+   "kind": "discovery",
+   "target": "https://linear.app/oauth/authorize/.well-known/openid-configuration",
+   "method": "GET",
+   "at": "2026-12-05T07:25:13.848Z",
+   "status": null,
+   "ok": false,
+   "summary": "No OAuth/OIDC discovery document at the standard well-known paths.",
+   "facts": {},
+   "raw": "200 https://linear.app/oauth/authorize/.well-known/openid-configuration\n200 https://linear.app/oauth/authorize/.well-known/oauth-authorization-server\n404 https://linear.app/.well-known/oauth-authorization-server/oauth/authorize\n404 https://linear.app/.well-known/oauth-authorization-server\n404 https://linear.app/.well-known/openid-configuration"
+  }
+ ],
+ "clocks": [
+  {
+   "route_id": "r1",
+   "first_token": {
+    "hands_on_min": {
+     "min": 6,
+     "max": 15
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 6,
+     "max": 15
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 7,
+     "max": 18
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 7,
+     "max": 18
+    }
+   },
+   "grounded": 0
+  },
+  {
+   "route_id": "r2",
+   "first_token": {
+    "hands_on_min": {
+     "min": 1,
+     "max": 2
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 1,
+     "max": 2
+    },
+    "human_min": {
+     "min": 0,
+     "max": 0
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 2,
+     "max": 4
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 2,
+     "max": 4
+    },
+    "human_min": {
+     "min": 0,
+     "max": 0
+    }
+   },
+   "grounded": 1
+  }
+ ],
+ "corrections": [],
+ "log": [
+  {
+   "ms": 1,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Checking Composio's managed-auth directory"
+  },
+  {
+   "ms": 1,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Planning the investigation"
+  },
+  {
+   "ms": 2755,
+   "lane": "system",
+   "kind": "note",
+   "text": "Plan: probe 1 auth host, run 6 searches, open 2 known docs pages."
+  },
+  {
+   "ms": 2755,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Probing live endpoints and searching"
+  },
+  {
+   "ms": 2756,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:linear.dev/docs OAuth application setup redirect uri  [linear.app, linear.dev only]"
+  },
+  {
+   "ms": 2756,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:linear.app developer oauth create application api  [linear.app, linear.dev only]"
+  },
+  {
+   "ms": 2757,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:linear.dev/docs OAuth verification app review production access  [linear.app, linear.dev only]"
+  },
+  {
+   "ms": 2757,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:linear.app oauth public app verification requirements"
+  },
+  {
+   "ms": 2757,
+   "lane": "field",
+   "kind": "search",
+   "text": "Linear OAuth app verification rejected site:github.com"
+  },
+  {
+   "ms": 2757,
+   "lane": "field",
+   "kind": "search",
+   "text": "Linear API OAuth rate limits issues site:reddit.com"
+  },
+  {
+   "ms": 2789,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://linear.dev/docs/oauth",
+   "url": "https://linear.dev/docs/oauth",
+   "ok": false
+  },
+  {
+   "ms": 2789,
+   "lane": "approval",
+   "kind": "read",
+   "text": "https://linear.dev/docs/oauth-verification",
+   "url": "https://linear.dev/docs/oauth-verification",
+   "ok": false
+  },
+  {
+   "ms": 3466,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://docs.composio.dev/toolkits/linear.md",
+   "url": "https://docs.composio.dev/toolkits/linear.md",
+   "ok": true
+  },
+  {
+   "ms": 3856,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Discovery document found for mcp.linear.app.",
+   "url": "https://mcp.linear.app/.well-known/oauth-authorization-server",
+   "ok": true
+  },
+  {
+   "ms": 3856,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Anonymous client registration succeeded: we were issued a client_id.",
+   "url": "https://mcp.linear.app/register",
+   "ok": true
+  },
+  {
+   "ms": 3856,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "Authorize endpoint answered HTTP 400; token endpoint answered HTTP 401 (invalid_client) to deliberately invalid requests.",
+   "url": "https://mcp.linear.app/authorize",
+   "ok": true
+  },
+  {
+   "ms": 3856,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f1 mcp.linear.app serves a live OAuth discovery document. Authorization endpoint: https://mcp.linear.app/authorize. Token endpoint: https://mcp.linear.app/token.",
+   "ok": true
+  },
+  {
+   "ms": 3856,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f2 mcp.linear.app advertises PKCE with S256.",
+   "ok": true
+  },
+  {
+   "ms": 3856,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f3 mcp.linear.app advertises these grant types: authorization_code, refresh_token, urn:ietf:params:oauth:grant-type:jwt-bearer.",
+   "ok": true
+  },
+  {
+   "ms": 3856,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f4 mcp.linear.app accepts public clients (token endpoint auth method \"none\"), so a client secret is not always required.",
+   "ok": true
+  },
+  {
+   "ms": 3856,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f5 mcp.linear.app supports Client ID Metadata Documents: a client can identify itself by a URL it hosts instead of pre-registering an app.",
+   "ok": true
+  },
+  {
+   "ms": 3856,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f6 Dynamic client registration is open at https://mcp.linear.app/register: our unauthenticated request was issued a client_id (HTTP 201). An agent can obtain OAuth client credentials here with no human step and no app review.",
+   "ok": true
+  },
+  {
+   "ms": 3856,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f7 Both OAuth endpoints for mcp.linear.app are live: they answered deliberately invalid requests with HTTP 400 (authorize) and HTTP 401 (token).",
+   "ok": true
+  },
+  {
+   "ms": 4677,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "No OAuth/OIDC discovery document at the standard well-known paths.",
+   "url": "https://linear.app/oauth/authorize/.well-known/openid-configuration",
+   "ok": false
+  },
+  {
+   "ms": 4677,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f8 linear.app publishes no OAuth discovery document at the standard well-known paths, so endpoints and capabilities have to come from its docs.",
+   "ok": true
+  },
+  {
+   "ms": 6338,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Choosing which pages are worth reading"
+  },
+  {
+   "ms": 13670,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Three investigators reading and recording findings"
+  },
+  {
+   "ms": 14247,
+   "lane": "approval",
+   "kind": "read",
+   "text": "https://linear.app/.well-known/oauth-app-manifest.schema.json",
+   "url": "https://linear.app/.well-known/oauth-app-manifest.schema.json",
+   "ok": true
+  },
+  {
+   "ms": 14289,
+   "lane": "field",
+   "kind": "read",
+   "text": "oma/skills/oma/integrations-linear.md at main · duyet/oma · GitHub",
+   "url": "https://github.com/duyet/oma/blob/main/skills/oma/integrations-linear.md",
+   "ok": true
+  },
+  {
+   "ms": 14367,
+   "lane": "setup",
+   "kind": "read",
+   "text": "MCP server – Linear Docs",
+   "url": "https://linear.app/docs/mcp",
+   "ok": true
+  },
+  {
+   "ms": 14371,
+   "lane": "setup",
+   "kind": "read",
+   "text": "OAuth application manifests – Linear Developers",
+   "url": "https://linear.app/developers/oauth-app-manifests",
+   "ok": true
+  },
+  {
+   "ms": 14377,
+   "lane": "approval",
+   "kind": "read",
+   "text": "https://linear.app/developers/oauth-app-manifests.md",
+   "url": "https://linear.app/developers/oauth-app-manifests.md",
+   "ok": true
+  },
+  {
+   "ms": 14387,
+   "lane": "field",
+   "kind": "read",
+   "text": "ERROR: 'Invalid grant: code verifier is invalid' for Linear custom provider · nextauthjs/next-auth · Discussion #9283 · GitHub",
+   "url": "https://github.com/nextauthjs/next-auth/discussions/9283",
+   "ok": true
+  },
+  {
+   "ms": 14718,
+   "lane": "setup",
+   "kind": "read",
+   "text": "OAuth actor authorization – Linear Developers",
+   "url": "https://linear.app/developers/oauth-actor-authorization",
+   "ok": true
+  },
+  {
+   "ms": 14721,
+   "lane": "field",
+   "kind": "read",
+   "text": "[BUG] Oauth2 with linear.app is broken · Issue #259 · slackapi/deno-slack-sdk · GitHub",
+   "url": "https://github.com/slackapi/deno-slack-sdk/issues/259",
+   "ok": true
+  },
+  {
+   "ms": 14724,
+   "lane": "field",
+   "kind": "read",
+   "text": "[MCP] Linear OAuth flow fails in both CLI and Desktop App · Issue #11585 · openai/codex · GitHub",
+   "url": "https://github.com/openai/codex/issues/11585",
+   "ok": true
+  },
+  {
+   "ms": 14979,
+   "lane": "setup",
+   "kind": "read",
+   "text": "OAuth 2.0 authentication – Linear Developers",
+   "url": "https://linear.app/developers/oauth-2-0-authentication",
+   "ok": true
+  },
+  {
+   "ms": 17201,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f9 Linear's New OAuth application form includes a Webhook signing secret field that looks editable but is actually auto-generated server-side, and anything pasted in is silently overwritten with Linear's own lin_wh_ value.",
+   "ok": true
+  },
+  {
+   "ms": 17202,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f10 When configuring Auth.js / NextAuth with Linear, developers encounter the error Invalid grant: code verifier is invalid unless the checks field is explicitly set to include only state instead of defaulting to pkce.",
+   "ok": true
+  },
+  {
+   "ms": 17853,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f11 Linear OAuth applications are created in your workspace's API settings at https://linear.app/settings/api.",
+   "ok": true
+  },
+  {
+   "ms": 17865,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f12 The default auth config requests read, write, issues:create, and comments:create scopes.",
+   "ok": true
+  },
+  {
+   "ms": 17867,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f13 Linear access tokens are valid for 24 hours and will need to be refreshed when they expire.",
+   "ok": true
+  },
+  {
+   "ms": 17867,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f14 OAuth app manifests let developers define a Linear OAuth app as structured data instead of filling the form manually.",
+   "ok": true
+  },
+  {
+   "ms": 17868,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f15 Client-credentials tokens use the app actor, are valid for 30 days, and do not include a refresh token.",
+   "ok": true
+  },
+  {
+   "ms": 17868,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Chasing follow-ups and returning rejected quotes"
+  },
+  {
+   "ms": 17868,
+   "lane": "approval",
+   "kind": "search",
+   "text": "Linear app review process verification requirements"
+  },
+  {
+   "ms": 17868,
+   "lane": "approval",
+   "kind": "search",
+   "text": "Linear OAuth app limits test users approval"
+  },
+  {
+   "ms": 17868,
+   "lane": "field",
+   "kind": "search",
+   "text": "Linear oauth app review verification timeline"
+  },
+  {
+   "ms": 20217,
+   "lane": "approval",
+   "kind": "read",
+   "text": "How Linear Can Build a Safer OAuth App Ecosystem (Lessons from Launching Linear Top Issue)",
+   "url": "https://www.marcusmth.com/linear-oauth-learnings",
+   "ok": true
+  },
+  {
+   "ms": 20244,
+   "lane": "field",
+   "kind": "read",
+   "text": "Linear OAuth - Charter Docs",
+   "url": "https://r28-ai-inc.mintlify.app/charter/auth/providers/linear",
+   "ok": true
+  },
+  {
+   "ms": 20279,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Linear.app Safety Review (Excellent Trust Score)",
+   "url": "https://gridinsoft.com/online-virus-scanner/url/linear-app",
+   "ok": true
+  },
+  {
+   "ms": 20540,
+   "lane": "field",
+   "kind": "read",
+   "text": "Linear Developers",
+   "url": "https://developers.linear.app/docs/oauth/authentication",
+   "ok": true
+  },
+  {
+   "ms": 20566,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Linear Review: Workflow Fit, Limits & Pricing",
+   "url": "https://www.pilotstack.online/reviews/linear",
+   "ok": true
+  },
+  {
+   "ms": 20831,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Google OAuth 100 User Limit: How to Scale Past the Cap (2026) – Unipile",
+   "url": "https://www.unipile.com/google-oauth-100-user-limit",
+   "ok": true
+  },
+  {
+   "ms": 21710,
+   "lane": "field",
+   "kind": "read",
+   "text": "Oauth App Publishing Timelines - API and Webhooks - Zoom Developer Forum",
+   "url": "https://devforum.zoom.us/t/oauth-app-publishing-timelines/13132",
+   "ok": true
+  },
+  {
+   "ms": 24091,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f16 Linear currently lacks an official app store or extension library with granular permission controls for third-party OAuth apps.",
+   "ok": true
+  },
+  {
+   "ms": 24091,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f17 Third-party integrations in the Linear ecosystem face an all-or-nothing trust decision without a review process or sandboxing.",
+   "ok": true
+  },
+  {
+   "ms": 25258,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f18 Linear access tokens last 24 hours, and Linear’s refresh tokens rotate, with a 30-minute grace period in which a used one is still accepted.",
+   "ok": true
+  },
+  {
+   "ms": 25259,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f19 Linear refuses a refresh token that is spent, past its 30-minute grace, or unknown with invalid_request and the message \"Invalid refresh token\" in a 400 status.",
+   "ok": true
+  },
+  {
+   "ms": 25259,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f20 Without the token_type_hint parameter, revoking a Linear refresh token returns a 401 Token not found error and the grant remains active.",
+   "ok": true
+  },
+  {
+   "ms": 25259,
+   "lane": "system",
+   "kind": "stage",
+   "text": "A second checker tries to break the 3 claims that drive time and cost"
+  },
+  {
+   "ms": 26249,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "linear api token expiration 24 hours refresh token rotation grace period 30 minutes"
+  },
+  {
+   "ms": 26249,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "linear oauth access token validity 24 hours refresh"
+  },
+  {
+   "ms": 26249,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "linear api client credentials app actor valid 30 days no refresh token"
+  },
+  {
+   "ms": 28931,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "https://linear.app/developers/oauth-2-0-authentication.md",
+   "url": "https://linear.app/developers/oauth-2-0-authentication.md",
+   "ok": true
+  },
+  {
+   "ms": 28964,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "https://www.janbrennenstuhl.eu/refresh-token-lifetime",
+   "url": "https://www.janbrennenstuhl.eu/refresh-token-lifetime",
+   "ok": true
+  },
+  {
+   "ms": 29106,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "linear-api/references/auth.md at main · agileandy/linear-api · GitHub",
+   "url": "https://github.com/agileandy/linear-api/blob/main/references/auth.md",
+   "ok": true
+  },
+  {
+   "ms": 30050,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Linear OAuth refresh token invalid_grant — What it means & how to fix it | Nango Blog",
+   "url": "https://nango.dev/blog/linear-oauth-refresh-token-invalid-grant",
+   "ok": true
+  },
+  {
+   "ms": 149205,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f18 confirmed: Linear's official OAuth 2.0 documentation confirms that access tokens last 24 hours and refresh tokens rotate with a 30-minute retry window for lost responses."
+  },
+  {
+   "ms": 149205,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f13 confirmed: Nango's Linear OAuth guide confirms that Linear access tokens expire in 24 hours and must be refreshed."
+  },
+  {
+   "ms": 149205,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f15 confirmed: An independent Linear API integration reference confirms that client_credentials tokens represent the app, last 30 days, and have no refresh token."
+  },
+  {
+   "ms": 149205,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Writing the guide from the findings"
+  },
+  {
+   "ms": 172744,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Assembling: evidence tiers, clocks, corrections"
+  }
+ ]
+}

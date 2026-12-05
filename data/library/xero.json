@@ -1,0 +1,1475 @@
+{
+ "app_name": "Xero",
+ "website": "https://developer.xero.com/app/manage",
+ "one_liner": "An OAuth 2.0 web app created in the Xero Developer Portal under My Apps.",
+ "supports_oauth": "yes",
+ "archetype": "scope_review",
+ "headline": "You can get a working OAuth token in 20 minutes, but lifting the 5-uncertified-apps-per-organisation cap requires a security assessment taking around 5 working days to complete and 5 to 10 working days for Xero to review.",
+ "who_sets_up": "you_once",
+ "who_sets_up_note": "You register one OAuth app in the Xero Developer Portal and plug its Client ID and Client Secret into Composio for all end users.",
+ "agent_ceiling": "drafts_only",
+ "agent_summary": "The agent can prepare your app registration fields, redirect URI, and scope list. A human must sign in to the Xero Developer Portal, create the app, generate the secret, and complete the security assessment.",
+ "biggest_risk": "Uncertified apps are capped at 5 per customer Xero organisation, and passing Xero's security assessment (required for Plus Tier and Journals API access) adds 2 to 3 weeks of preparation and review.",
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Sign in to Xero Developer Portal",
+   "actor": "you",
+   "detail": "Go to developer.xero.com/app/manage (or developer.xero.com/myapps/) and sign in with your Xero account.",
+   "hands_on_minutes": {
+    "min": 5,
+    "max": 10
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f4",
+    "f18"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s2",
+   "title": "Create a new OAuth web app",
+   "actor": "you",
+   "detail": "Open Apps and click New app. Enter your App name, Company or application URL, and Redirect URI (https://backend.composio.dev/api/v3/toolkits/auth/callback), then select Auth code flow for a web app.",
+   "hands_on_minutes": {
+    "min": 10,
+    "max": 15
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "The agent prepared the exact field values and Composio redirect URI for you to paste.",
+   "artifact": {
+    "title": "Xero New App Form Values",
+    "format": "text",
+    "body": "App name: <YOUR_APP_NAME> | Company or application URL: <YOUR_COMPANY_OR_APP_URL> | Integration type: Web app (Auth code flow) | Redirect URI: https://backend.composio.dev/api/v3/toolkits/auth/callback"
+   },
+   "blockers": [
+    {
+     "symptom": "Redirect URI rejected during app creation",
+     "fix": "Ensure the Redirect URI uses HTTPS (only localhost is exempt from HTTPS)."
+    }
+   ],
+   "finding_ids": [
+    "f4",
+    "f5",
+    "f19",
+    "f20"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s3",
+   "title": "Generate and save client credentials",
+   "actor": "you",
+   "detail": "In your new app's configuration page, copy the Client ID, click Generate a secret, and copy the Client Secret. Enter both into Composio and ensure your initial authorization requests include the offline_access scope.",
+   "hands_on_minutes": {
+    "min": 5,
+    "max": 5
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [
+    {
+     "symptom": "No refresh token returned after user authorization",
+     "fix": "Include the offline_access scope in the initial authorization request."
+    }
+   ],
+   "finding_ids": [
+    "f6",
+    "f9"
+   ],
+   "milestone": "first_token"
+  },
+  {
+   "id": "s4",
+   "title": "Complete Xero security assessment",
+   "actor": "you",
+   "detail": "Complete Xero's security assessment to certify your app for the Plus Tier and Journals API access. Xero notes this typically takes around 5 working days of effort to complete.",
+   "hands_on_minutes": {
+    "min": 120,
+    "max": 300
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f11",
+    "f12",
+    "f13",
+    "f14"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s5",
+   "title": "Wait for Xero security assessment review",
+   "actor": "provider",
+   "detail": "Wait for Xero to review your security assessment answers. Xero's documented timeline is 5 to 10 working days (7 to 14 calendar days).",
+   "hands_on_minutes": {
+    "min": 0,
+    "max": 0
+   },
+   "wait_days": {
+    "min": 7,
+    "max": 14
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "documented",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f11",
+    "f13"
+   ],
+   "milestone": "production"
+  },
+  {
+   "id": "s6",
+   "title": "Submit app for Xero Marketplace listing",
+   "actor": "you",
+   "detail": "Prepare and submit your app listing for the Xero App Store if you want public marketplace discovery.",
+   "hands_on_minutes": {
+    "min": 60,
+    "max": 120
+   },
+   "wait_days": {
+    "min": 0,
+    "max": 0
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "estimated",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f15"
+   ],
+   "milestone": "none"
+  },
+  {
+   "id": "s7",
+   "title": "Wait for Marketplace listing review",
+   "actor": "provider",
+   "detail": "Wait for Xero to review your marketplace listing submission. Community reports indicate 4 to 8 weeks from submission to listing.",
+   "hands_on_minutes": {
+    "min": 0,
+    "max": 0
+   },
+   "wait_days": {
+    "min": 28,
+    "max": 56
+   },
+   "cost_usd": {
+    "min": 0,
+    "max": 0,
+    "note": ""
+   },
+   "estimate_basis": "reported",
+   "agent_assist": "",
+   "artifact": {
+    "title": "",
+    "format": "none",
+    "body": ""
+   },
+   "blockers": [],
+   "finding_ids": [
+    "f15"
+   ],
+   "milestone": "none"
+  }
+ ],
+ "routes": [
+  {
+   "id": "r1",
+   "label": "Uncertified app (testing / small scale)",
+   "when": "Take this route to get a working token immediately for testing or if your customers' Xero organisations have fewer than 5 uncertified apps connected.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "is_default": false,
+   "outcome": "Working OAuth credentials in Composio, subject to Xero's limit of 5 uncertified apps per customer organisation and no Journals API access."
+  },
+  {
+   "id": "r2",
+   "label": "Certified app (Plus Tier)",
+   "when": "Take this route for production multi-organisation apps that need to bypass the 5-uncertified-apps-per-organisation cap or use the Journals API.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5"
+   ],
+   "is_default": true,
+   "outcome": "Certified Plus Tier OAuth app without the 5-uncertified-apps cap, subject to annual security re-assessment."
+  },
+  {
+   "id": "r3",
+   "label": "Xero Marketplace listing",
+   "when": "Take this route only if you also want your certified app listed publicly in the Xero App Store.",
+   "step_ids": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7"
+   ],
+   "is_default": false,
+   "outcome": "Certified Plus Tier OAuth app listed publicly on the Xero App Store."
+  }
+ ],
+ "nuances": [
+  {
+   "title": "Short-lived access tokens and 60-day refresh tokens",
+   "detail": "Xero access tokens expire after 30 minutes. Refresh tokens expire after 60 days, and Xero accepts the previous refresh token for 30 minutes after rotation.",
+   "finding_ids": [
+    "f2",
+    "f3",
+    "f7",
+    "f8"
+   ]
+  },
+  {
+   "title": "Granular scopes required for new apps",
+   "detail": "Apps created from March 2, 2026 cannot use the broad accounting.transactions scope and must request granular scopes instead.",
+   "finding_ids": [
+    "f21"
+   ]
+  },
+  {
+   "title": "Annual security re-assessment",
+   "detail": "Multi-organisation apps must repeat Xero's security assessment annually.",
+   "finding_ids": [
+    "f14"
+   ]
+  },
+  {
+   "title": "No OIDC/OAuth discovery document",
+   "detail": "login.xero.com does not publish an OAuth/OIDC discovery document at standard .well-known paths, so endpoints must be configured from Xero's documentation.",
+   "finding_ids": [
+    "f1"
+   ]
+  },
+  {
+   "title": "Custom Connections discontinued for new purchases",
+   "detail": "Xero Custom Connections (AU$10/month) stopped being sold for new purchases on 1 December 2026.",
+   "finding_ids": [
+    "f17"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "question": "What are the exact granular scope names replacing accounting.transactions for your specific Xero actions?",
+   "why_it_matters": "Apps created from March 2, 2026 cannot use accounting.transactions, and requesting invalid scopes will fail authorization.",
+   "how_to_find_out": "Check Xero's OAuth 2.0 scopes documentation in the Xero Developer Portal."
+  },
+  {
+   "question": "Does Xero support automated app creation via CLI or Terraform?",
+   "why_it_matters": "Determines whether app provisioning can be automated in CI/CD rather than performed manually in the portal.",
+   "how_to_find_out": "Check Xero Developer Portal documentation or contact Xero developer support."
+  }
+ ],
+ "slug": "xero",
+ "query": "Xero",
+ "origin": "library",
+ "generated_at": "2026-12-05T07:22:06.962Z",
+ "model": "gemini-3.5-flash-lite + gemini-4-hydrogen",
+ "run": {
+  "duration_ms": 164858,
+  "searches": 13,
+  "pages_read": 24,
+  "probes": 1,
+  "input_tokens": 257853,
+  "output_tokens": 9234,
+  "rejected_quotes": 0,
+  "model_calls": 10,
+  "search_backend": "tavily"
+ },
+ "composio": {
+  "status": "byo",
+  "slug": "XERO",
+  "name": "Xero",
+  "toolkit_url": "https://docs.composio.dev/toolkits/xero",
+  "related": []
+ },
+ "findings": [
+  {
+   "id": "f1",
+   "by": "setup",
+   "text": "login.xero.com publishes no OAuth discovery document at the standard well-known paths, so endpoints and capabilities have to come from its docs.",
+   "kind": "endpoint",
+   "source": null,
+   "probe_id": "p1",
+   "tier": "probed",
+   "check": {
+    "status": "probe",
+    "score": null,
+    "checked_at": "2026-12-05T07:19:25.159Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f2",
+   "by": "field",
+   "text": "Xero access tokens expire after half an hour.",
+   "kind": "limit",
+   "source": {
+    "url": "https://github.com/airbytehq/airbyte/issues/38928",
+    "title": "[source-xero] Access tokens getting expired without refreshing · Issue #38928 · airbytehq/airbyte · GitHub",
+    "quote": "the access_token expires in 30 minutes, and there is no where in the codebase that we refresh the tokens using the https://identity.xero.com/connect/token endpoint (we've removed it since the 1.0.0 release).",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:34.881Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Xero's developer FAQ confirms that all Xero access tokens expire after 30 minutes.",
+    "url": "https://developer.xero.com/faq",
+    "quote": "All Xero access tokens expire after 30 minutes.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f3",
+   "by": "field",
+   "text": "Xero accepts the previous refresh token for 30 minutes after it has been rotated.",
+   "kind": "limit",
+   "source": {
+    "url": "https://github.com/XeroAPI/xero-node/issues/382",
+    "title": "Getting invalid_grant after about a week · Issue #382 · XeroAPI/xero-node · GitHub",
+    "quote": "Xero accepts the previous refresh token for 30 minutes ( token types ).",
+    "type": "community"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:34.881Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f4",
+   "by": "setup",
+   "text": "Developers create a Xero app by signing in to the Xero Developer Portal at developer.xero.com/app/manage, opening apps, and clicking New app.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.composio.dev/toolkits/xero.md",
+    "title": "",
+    "quote": "Sign in to the Xero Developer Portal, open your apps, and click New app.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "near",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:38.554Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f5",
+   "by": "setup",
+   "text": "The Xero app creation form asks for an App name, Company or application URL, Redirect URI, and the Auth code flow for a web app.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.composio.dev/toolkits/xero.md",
+    "title": "",
+    "quote": "Enter an App name and Company or application URL, and select the Auth code flow for a web app.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "near",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:38.574Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f6",
+   "by": "setup",
+   "text": "After creating the Xero app, developers can find the Client ID in the app's configuration and generate a Client Secret by clicking Generate a secret.",
+   "kind": "setup",
+   "source": {
+    "url": "https://docs.composio.dev/toolkits/xero.md",
+    "title": "",
+    "quote": "Open the app's configuration and copy the Client ID. Click Generate a secret and copy the Client Secret.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "near",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:38.583Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f7",
+   "by": "setup",
+   "text": "Xero access tokens expire after 30 minutes.",
+   "kind": "limit",
+   "source": {
+    "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+    "title": "The standard authorization code flow — Xero Developer",
+    "quote": "Access tokens expire after 30 minutes.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:38.602Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f8",
+   "by": "setup",
+   "text": "Xero refresh tokens expire after 60 days.",
+   "kind": "limit",
+   "source": {
+    "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+    "title": "The standard authorization code flow — Xero Developer",
+    "quote": "Refresh tokens expire after 60 days.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:38.603Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f9",
+   "by": "setup",
+   "text": "Developers must request the offline_access scope during initial user authorization to obtain a refresh token.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+    "title": "The standard authorization code flow — Xero Developer",
+    "quote": "You get a refresh token by requesting the offline_access scope during the initial user authorization.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:38.603Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f10",
+   "by": "approval",
+   "text": "Each organisation or practice is limited to connecting a maximum of five uncertified apps.",
+   "kind": "limit",
+   "source": {
+    "url": "https://developer.xero.com/documentation/guides/oauth2/limits/",
+    "title": "OAuth 2.0 API limits — Xero Developer",
+    "quote": "Each organisation or practice is limited to connecting a maximum of five uncertified apps.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:37.032Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f11",
+   "by": "approval",
+   "text": "Once certified you'll be upgraded to the Plus Tier.",
+   "kind": "setup",
+   "source": {
+    "url": "https://developer.xero.com/documentation/xero-app-store/app-partner-guides/certification-checkpoints/",
+    "title": "Certification checkpoints — Xero Developer",
+    "quote": "Once certified you'll be upgraded to the Plus Tier.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:39.101Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f12",
+   "by": "approval",
+   "text": "The Builder plan includes Journals API access, so your app will be subject to an approval process which includes a short security assessment.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developer.xero.com/faq/xero-ecosystem-security-requirements-update",
+    "title": "Xero Ecosystem Security Requirements Update FAQs — Xero Developer",
+    "quote": "The Builder plan includes Journals API access, so your app will be subject to an approval process which includes a short security assessment.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:39.102Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f13",
+   "by": "approval",
+   "text": "Typically the assessment takes around 5 working days to complete, followed by 5-10 working days for us to assess your answers.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://developer.xero.com/faq/xero-ecosystem-security-requirements-update",
+    "title": "Xero Ecosystem Security Requirements Update FAQs — Xero Developer",
+    "quote": "Typically the assessment takes around 5 working days to complete, followed by 5-10 working days for us to assess your answers.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:39.102Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Xero's main developer FAQ confirms the 5 working days completion and 5-10 working days assessment timeline.",
+    "url": "https://developer.xero.com/faq",
+    "quote": "Typically the assessment takes around 5 working days to complete, followed by 5-10 working days for us to assess your answers.",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f14",
+   "by": "approval",
+   "text": "The security assessment will need to be undertaken annually for multi organisation apps.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://developer.xero.com/faq/xero-ecosystem-security-requirements-update",
+    "title": "Xero Ecosystem Security Requirements Update FAQs — Xero Developer",
+    "quote": "The security assessment will need to be undertaken annually for multi organisation apps.",
+    "type": "official"
+   },
+   "probe_id": null,
+   "tier": "quoted",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:39.102Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f15",
+   "by": "field",
+   "text": "Xero marketplace listing review timeline varies, but allow four to eight weeks from submission to listing.",
+   "kind": "timeline",
+   "source": {
+    "url": "https://www.inboxledger.app/blog/integrate-with-xero-complete-guide",
+    "title": "Integrate with Xero: Complete Developer Guide (2026)",
+    "quote": "Timeline varies, but allow four to eight weeks from submission to listing.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:44.009Z"
+   },
+   "second": {
+    "verdict": "unconfirmed",
+    "note": "None of the independent pages specify a four to eight week review timeline for Xero marketplace listings.",
+    "url": null,
+    "quote": null,
+    "quote_ok": false
+   }
+  },
+  {
+   "id": "f16",
+   "by": "field",
+   "text": "Xero limits individual file attachments to 25 MB.",
+   "kind": "limit",
+   "source": {
+    "url": "https://www.inboxledger.app/blog/integrate-with-xero-complete-guide",
+    "title": "Integrate with Xero: Complete Developer Guide (2026)",
+    "quote": "Xero limits individual file attachments to 25 MB, per the Xero Accounting API attachments documentation .",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:44.009Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f17",
+   "by": "field",
+   "text": "Xero Custom Connections require a fee of AU$10/mo.",
+   "kind": "cost",
+   "source": {
+    "url": "https://blog0.featherbear.cc/post/using-xero-from-a-developer-s-perspective",
+    "title": "Using Xero from a Developer's Perspective · Andrew's OLD Blog",
+    "quote": "Custom Connection - AU$10/mo",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:44.009Z"
+   },
+   "second": {
+    "verdict": "confirmed",
+    "note": "Independent sources confirm the $10 AUD per month fee for Xero Custom Connections, though Xero stopped selling new ones on 1 December 2026.",
+    "url": "https://kenomont.com/blog/xero-api-pricing-2026-integrations",
+    "quote": "Xero lists it at $10 AUD per month (including GST) for each custom connection",
+    "quote_ok": true
+   }
+  },
+  {
+   "id": "f18",
+   "by": "setup",
+   "text": "For Xero, developers would login to developer.xero.com and define an App at https://developer.xero.com/myapps/",
+   "kind": "setup",
+   "source": {
+    "url": "https://cknotes.com/xero-redirect-uri-for-oauth2-and-desktop-apps",
+    "title": "Xero Redirect URI for OAuth2 and Desktop Apps – Chilkat Tech Notes",
+    "quote": "For Xero, you would login to developer.xero.com and define an App at https://developer.xero.com/myapps/",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:46.178Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f19",
+   "by": "setup",
+   "text": "For desktop apps, your redirect URI will be a localhost URL that begins with http:// and uses a port number that no other process on the computer is likely to use.",
+   "kind": "setup",
+   "source": {
+    "url": "https://cknotes.com/xero-redirect-uri-for-oauth2-and-desktop-apps",
+    "title": "Xero Redirect URI for OAuth2 and Desktop Apps – Chilkat Tech Notes",
+    "quote": "For desktop apps, your redirect URI will be a “localhost” URL that begins with “http://” (not “https://” ) and uses a port number that no other process on the computer is likely to use.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:46.179Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f20",
+   "by": "setup",
+   "text": "It is mandatory requirement that a redirect URI has to be an HTTPS URL, except for localhost.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://satvasolutions.com/blog/guide-on-xero-oauth-2-integration-with-native-ios-app-using-pkce",
+    "title": "",
+    "quote": "No. Xero requires HTTPS redirect URIs, except for localhost.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:46.179Z"
+   },
+   "second": null
+  },
+  {
+   "id": "f21",
+   "by": "setup",
+   "text": "Apps created from March 2, 2026 can't use the old broad accounting.transactions scope and must use granular scopes instead.",
+   "kind": "requirement",
+   "source": {
+    "url": "https://www.apideck.com/blog/how-to-get-xero-api-key",
+    "title": "",
+    "quote": "Apps created from March 2, 2026 can't use the old broad `accounting.transactions` scope.",
+    "type": "third_party"
+   },
+   "probe_id": null,
+   "tier": "reported",
+   "check": {
+    "status": "exact",
+    "score": 1,
+    "checked_at": "2026-12-05T07:19:46.180Z"
+   },
+   "second": null
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "kind": "discovery",
+   "target": "https://login.xero.com/identity/connect/authorize/.well-known/openid-configuration",
+   "method": "GET",
+   "at": "2026-12-05T07:19:25.157Z",
+   "status": null,
+   "ok": false,
+   "summary": "No OAuth/OIDC discovery document at the standard well-known paths.",
+   "facts": {},
+   "raw": "404 https://login.xero.com/identity/connect/authorize/.well-known/openid-configuration\n404 https://login.xero.com/identity/connect/authorize/.well-known/oauth-authorization-server\n404 https://login.xero.com/.well-known/oauth-authorization-server/identity/connect/authorize\n302 https://login.xero.com/.well-known/oauth-authorization-server\n302 https://login.xero.com/.well-known/openid-configuration"
+  }
+ ],
+ "clocks": [
+  {
+   "route_id": "r1",
+   "first_token": {
+    "hands_on_min": {
+     "min": 20,
+     "max": 30
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 20,
+     "max": 30
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 20,
+     "max": 30
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 20,
+     "max": 30
+    }
+   },
+   "grounded": 0
+  },
+  {
+   "route_id": "r2",
+   "first_token": {
+    "hands_on_min": {
+     "min": 20,
+     "max": 30
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 20,
+     "max": 30
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 140,
+     "max": 330
+    },
+    "wait_days": {
+     "min": 7,
+     "max": 14
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 140,
+     "max": 330
+    }
+   },
+   "grounded": 0.4
+  },
+  {
+   "route_id": "r3",
+   "first_token": {
+    "hands_on_min": {
+     "min": 20,
+     "max": 30
+    },
+    "wait_days": {
+     "min": 0,
+     "max": 0
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 20,
+     "max": 30
+    }
+   },
+   "total": {
+    "hands_on_min": {
+     "min": 200,
+     "max": 450
+    },
+    "wait_days": {
+     "min": 35,
+     "max": 70
+    },
+    "cost_usd": {
+     "min": 0,
+     "max": 0
+    },
+    "agent_min": {
+     "min": 0,
+     "max": 0
+    },
+    "human_min": {
+     "min": 200,
+     "max": 450
+    }
+   },
+   "grounded": 0.42857142857142855
+  }
+ ],
+ "corrections": [],
+ "log": [
+  {
+   "ms": 0,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Checking Composio's managed-auth directory"
+  },
+  {
+   "ms": 2,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Planning the investigation"
+  },
+  {
+   "ms": 1826,
+   "lane": "system",
+   "kind": "note",
+   "text": "Plan: probe 1 auth host, run 6 searches, open 3 known docs pages."
+  },
+  {
+   "ms": 1826,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Probing live endpoints and searching"
+  },
+  {
+   "ms": 1827,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:developer.xero.com create app oauth2  [xero.com only]"
+  },
+  {
+   "ms": 1827,
+   "lane": "setup",
+   "kind": "search",
+   "text": "site:developer.xero.com authorization code flow redirect uri  [xero.com only]"
+  },
+  {
+   "ms": 1827,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:developer.xero.com app certification process requirements  [xero.com only]"
+  },
+  {
+   "ms": 1828,
+   "lane": "approval",
+   "kind": "search",
+   "text": "site:developer.xero.com rate limits limits standard plan"
+  },
+  {
+   "ms": 1828,
+   "lane": "field",
+   "kind": "search",
+   "text": "xero api app certification delay rejected developer forum stackoverflow"
+  },
+  {
+   "ms": 1828,
+   "lane": "field",
+   "kind": "search",
+   "text": "xero oauth2 token refresh errors site:github.com"
+  },
+  {
+   "ms": 2400,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://docs.composio.dev/toolkits/xero.md",
+   "url": "https://docs.composio.dev/toolkits/xero.md",
+   "ok": true
+  },
+  {
+   "ms": 3053,
+   "lane": "setup",
+   "kind": "probe",
+   "text": "No OAuth/OIDC discovery document at the standard well-known paths.",
+   "url": "https://login.xero.com/identity/connect/authorize/.well-known/openid-configuration",
+   "ok": false
+  },
+  {
+   "ms": 3055,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f1 login.xero.com publishes no OAuth discovery document at the standard well-known paths, so endpoints and capabilities have to come from its docs.",
+   "ok": true
+  },
+  {
+   "ms": 3513,
+   "lane": "approval",
+   "kind": "read",
+   "text": "OAuth 2.0 API limits — Xero Developer",
+   "url": "https://developer.xero.com/documentation/oauth2/limits",
+   "ok": true
+  },
+  {
+   "ms": 4973,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://developer.xero.com/documentation/oauth2/guides/oauth2-scopes",
+   "url": "https://developer.xero.com/documentation/oauth2/guides/oauth2-scopes",
+   "ok": true
+  },
+  {
+   "ms": 6190,
+   "lane": "setup",
+   "kind": "read",
+   "text": "OAuth 2.0 — Xero Developer",
+   "url": "https://developer.xero.com/documentation/oauth2/overview",
+   "ok": true
+  },
+  {
+   "ms": 6191,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Choosing which pages are worth reading"
+  },
+  {
+   "ms": 8447,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Three investigators reading and recording findings"
+  },
+  {
+   "ms": 9171,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Xero Ecosystem Security Requirements Update FAQs — Xero Developer",
+   "url": "https://developer.xero.com/faq/xero-ecosystem-security-requirements-update",
+   "ok": true
+  },
+  {
+   "ms": 9358,
+   "lane": "field",
+   "kind": "read",
+   "text": "[source-xero] Access tokens getting expired without refreshing · Issue #38928 · airbytehq/airbyte · GitHub",
+   "url": "https://github.com/airbytehq/airbyte/issues/38928",
+   "ok": true
+  },
+  {
+   "ms": 9635,
+   "lane": "field",
+   "kind": "read",
+   "text": "Getting invalid_grant after about a week · Issue #382 · XeroAPI/xero-node · GitHub",
+   "url": "https://github.com/XeroAPI/xero-node/issues/382",
+   "ok": true
+  },
+  {
+   "ms": 10106,
+   "lane": "setup",
+   "kind": "read",
+   "text": "The standard authorization code flow — Xero Developer",
+   "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+   "ok": true
+  },
+  {
+   "ms": 12228,
+   "lane": "setup",
+   "kind": "read",
+   "text": "The Proof Key for Code Exchange (PKCE) flow — Xero Developer",
+   "url": "https://developer.xero.com/documentation/guides/oauth2/pkce-flow",
+   "ok": true
+  },
+  {
+   "ms": 12471,
+   "lane": "approval",
+   "kind": "read",
+   "text": "Certification checkpoints — Xero Developer",
+   "url": "https://developer.xero.com/documentation/xero-app-store/app-partner-guides/certification-checkpoints",
+   "ok": true
+  },
+  {
+   "ms": 12777,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f2 Xero access tokens expire after half an hour.",
+   "ok": true
+  },
+  {
+   "ms": 12778,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f3 Xero accepts the previous refresh token for 30 minutes after it has been rotated.",
+   "ok": true
+  },
+  {
+   "ms": 16470,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f4 Developers create a Xero app by signing in to the Xero Developer Portal at developer.xero.com/app/manage, opening apps, and clicking New app.",
+   "ok": true
+  },
+  {
+   "ms": 16479,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f5 The Xero app creation form asks for an App name, Company or application URL, Redirect URI, and the Auth code flow for a web app.",
+   "ok": true
+  },
+  {
+   "ms": 16498,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f6 After creating the Xero app, developers can find the Client ID in the app's configuration and generate a Client Secret by clicking Generate a secret.",
+   "ok": true
+  },
+  {
+   "ms": 16499,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f7 Xero access tokens expire after 30 minutes.",
+   "ok": true
+  },
+  {
+   "ms": 16499,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f8 Xero refresh tokens expire after 60 days.",
+   "ok": true
+  },
+  {
+   "ms": 16499,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f9 Developers must request the offline_access scope during initial user authorization to obtain a refresh token.",
+   "ok": true
+  },
+  {
+   "ms": 16997,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f10 Each organisation or practice is limited to connecting a maximum of five uncertified apps.",
+   "ok": true
+  },
+  {
+   "ms": 16998,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f11 Once certified you'll be upgraded to the Plus Tier.",
+   "ok": true
+  },
+  {
+   "ms": 16998,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f12 The Builder plan includes Journals API access, so your app will be subject to an approval process which includes a short security assessment.",
+   "ok": true
+  },
+  {
+   "ms": 16998,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f13 Typically the assessment takes around 5 working days to complete, followed by 5-10 working days for us to assess your answers.",
+   "ok": true
+  },
+  {
+   "ms": 16998,
+   "lane": "approval",
+   "kind": "finding",
+   "text": "f14 The security assessment will need to be undertaken annually for multi organisation apps.",
+   "ok": true
+  },
+  {
+   "ms": 16998,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Chasing follow-ups and returning rejected quotes"
+  },
+  {
+   "ms": 16999,
+   "lane": "setup",
+   "kind": "search",
+   "text": "xero developer portal app creation prerequisites account type"
+  },
+  {
+   "ms": 16999,
+   "lane": "setup",
+   "kind": "search",
+   "text": "xero redirect uri rules wildcard localhost"
+  },
+  {
+   "ms": 16999,
+   "lane": "field",
+   "kind": "search",
+   "text": "xero oauth application approval time limits developer center"
+  },
+  {
+   "ms": 19359,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Build for your own organisation — Xero Developer",
+   "url": "https://developer.xero.com/build-for-your-own-org",
+   "ok": true
+  },
+  {
+   "ms": 19496,
+   "lane": "field",
+   "kind": "read",
+   "text": "Using Xero from a Developer's Perspective · Andrew's OLD Blog",
+   "url": "https://blog0.featherbear.cc/post/using-xero-from-a-developer-s-perspective",
+   "ok": true
+  },
+  {
+   "ms": 19667,
+   "lane": "field",
+   "kind": "read",
+   "text": "Integrate with Xero: Complete Developer Guide (2026)",
+   "url": "https://www.inboxledger.app/blog/integrate-with-xero-complete-guide",
+   "ok": true
+  },
+  {
+   "ms": 20283,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://www.apideck.com/blog/how-to-get-xero-api-key",
+   "url": "https://www.apideck.com/blog/how-to-get-xero-api-key",
+   "ok": true
+  },
+  {
+   "ms": 20934,
+   "lane": "setup",
+   "kind": "read",
+   "text": "Xero Redirect URI for OAuth2 and Desktop Apps – Chilkat Tech Notes",
+   "url": "https://cknotes.com/xero-redirect-uri-for-oauth2-and-desktop-apps",
+   "ok": true
+  },
+  {
+   "ms": 21905,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f15 Xero marketplace listing review timeline varies, but allow four to eight weeks from submission to listing.",
+   "ok": true
+  },
+  {
+   "ms": 21905,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f16 Xero limits individual file attachments to 25 MB.",
+   "ok": true
+  },
+  {
+   "ms": 21906,
+   "lane": "field",
+   "kind": "finding",
+   "text": "f17 Xero Custom Connections require a fee of AU$10/mo.",
+   "ok": true
+  },
+  {
+   "ms": 22003,
+   "lane": "setup",
+   "kind": "read",
+   "text": "https://satvasolutions.com/blog/guide-on-xero-oauth-2-integration-with-native-ios-app-using-pkce",
+   "url": "https://satvasolutions.com/blog/guide-on-xero-oauth-2-integration-with-native-ios-app-using-pkce",
+   "ok": true
+  },
+  {
+   "ms": 24075,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f18 For Xero, developers would login to developer.xero.com and define an App at https://developer.xero.com/myapps/",
+   "ok": true
+  },
+  {
+   "ms": 24075,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f19 For desktop apps, your redirect URI will be a localhost URL that begins with http:// and uses a port number that no other process on the computer is likely to use.",
+   "ok": true
+  },
+  {
+   "ms": 24076,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f20 It is mandatory requirement that a redirect URI has to be an HTTPS URL, except for localhost.",
+   "ok": true
+  },
+  {
+   "ms": 24077,
+   "lane": "setup",
+   "kind": "finding",
+   "text": "f21 Apps created from March 2, 2026 can't use the old broad accounting.transactions scope and must use granular scopes instead.",
+   "ok": true
+  },
+  {
+   "ms": 24077,
+   "lane": "system",
+   "kind": "stage",
+   "text": "A second checker tries to break the 4 claims that drive time and cost"
+  },
+  {
+   "ms": 25500,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Xero marketplace app listing review timeline submission weeks"
+  },
+  {
+   "ms": 25501,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Xero app security review assessment working days"
+  },
+  {
+   "ms": 25502,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Xero Custom Connections monthly fee AU dollar per month"
+  },
+  {
+   "ms": 25502,
+   "lane": "skeptic",
+   "kind": "search",
+   "text": "Xero OAuth 2.0 access token expiry lifetime minutes"
+  },
+  {
+   "ms": 28009,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Xero API Pricing 2026: Developer Plans and Who Pays",
+   "url": "https://kenomont.com/blog/xero-api-pricing-2026-integrations",
+   "ok": true
+  },
+  {
+   "ms": 28405,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Pricing and Policy Updates FAQs — Xero Developer",
+   "url": "https://developer.xero.com/faq/pricing-and-policy-updates#Xero-App-Store-Listing-Required",
+   "ok": true
+  },
+  {
+   "ms": 28423,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Xero Developer Frequently asked questions — Xero Developer",
+   "url": "https://developer.xero.com/faq",
+   "ok": true
+  },
+  {
+   "ms": 28487,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Xero App Store in Focus: We answer your most frequently asked questions - YouTube",
+   "url": "https://www.youtube.com/watch?v=5GINDUU49p4",
+   "ok": true
+  },
+  {
+   "ms": 30030,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "How to get your XERO App listed on the XERO Marketplace.",
+   "url": "https://maze.digital/digital-explorers/a-guide-to-listing-your-app-on-xero-marketplace",
+   "ok": true
+  },
+  {
+   "ms": 39345,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "Xero stops selling Custom Connections 1 December: what now",
+   "url": "https://aldohushi.com.au/blog/xero-custom-connections-mysql-imis",
+   "ok": true
+  },
+  {
+   "ms": 44446,
+   "lane": "skeptic",
+   "kind": "read",
+   "text": "fmAccounting Link (Xero Edition) v1 OAuth 2.0 Update Guide",
+   "url": "https://www.databuzz.com.au/fmaccounting-link-xero-edition-v1-update-guide",
+   "ok": true
+  },
+  {
+   "ms": 54820,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f15 unconfirmed: None of the independent pages specify a four to eight week review timeline for Xero marketplace listings."
+  },
+  {
+   "ms": 54821,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f13 confirmed: Xero's main developer FAQ confirms the 5 working days completion and 5-10 working days assessment timeline."
+  },
+  {
+   "ms": 54822,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f17 confirmed: Independent sources confirm the $10 AUD per month fee for Xero Custom Connections, though Xero stopped selling new ones on 1 December 2026."
+  },
+  {
+   "ms": 54823,
+   "lane": "skeptic",
+   "kind": "second",
+   "text": "f2 confirmed: Xero's developer FAQ confirms that all Xero access tokens expire after 30 minutes."
+  },
+  {
+   "ms": 54823,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Writing the guide from the findings"
+  },
+  {
+   "ms": 164858,
+   "lane": "system",
+   "kind": "stage",
+   "text": "Assembling: evidence tiers, clocks, corrections"
+  }
+ ]
+}
