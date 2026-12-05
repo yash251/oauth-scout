@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Reports and audit records are read from disk at request time, so they have to ship with every server bundle.
+  outputFileTracingIncludes: {
+    "/*": ["./data/library/**/*.json", "./data/audit/**/*.json"],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
