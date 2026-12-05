@@ -4,32 +4,36 @@ import { TIER_META, type Tier } from "@/lib/types";
 /* Small presentational pieces shared by server and client components. No hooks here. */
 
 export const TIER_CLASS: Record<Tier, { text: string; bg: string; border: string }> = {
-  probed: { text: "text-tested", bg: "bg-tested", border: "border-tested" },
-  quoted: { text: "text-doc", bg: "bg-doc", border: "border-doc" },
-  reported: { text: "text-report", bg: "bg-report", border: "border-report" },
-  cited: { text: "text-unverified", bg: "bg-unverified", border: "border-unverified" },
-  inferred: { text: "text-inferred", bg: "bg-inferred", border: "border-inferred" },
+  probed: { text: "text-ink", bg: "bg-ink", border: "border-ink" },
+  quoted: { text: "text-ink", bg: "bg-ink", border: "border-ink" },
+  reported: { text: "text-ink-2", bg: "bg-ink-2", border: "border-ink-2" },
+  cited: { text: "text-ink-3", bg: "bg-ink-3", border: "border-ink-3" },
+  inferred: { text: "text-ink-3", bg: "bg-ink-3", border: "border-rule" },
 };
 
-/** Solid mark = something stands behind the claim. Hollow = nothing verifiable does. */
+/**
+ * Evidence is told apart by shape, so it survives greyscale and colour blindness:
+ * filled = tested by us, half = documented by the provider, ring = reported by others,
+ * dashed ring = named but unverified, dotted ring = the editor's own inference.
+ */
+const TIER_MARK: Record<Tier, string> = {
+  probed: "bg-current",
+  quoted: "bg-[linear-gradient(90deg,currentColor_50%,transparent_50%)]",
+  reported: "",
+  cited: "border-dashed",
+  inferred: "border-dotted",
+};
+
 export function TierDot({ tier, className = "" }: { tier: Tier; className?: string }) {
-  const c = TIER_CLASS[tier];
-  const hollow = tier === "cited" || tier === "inferred";
-  return (
-    <span
-      aria-hidden
-      className={`inline-block size-2 shrink-0 rounded-full border ${c.border} ${hollow ? "bg-transparent" : c.bg} ${tier === "probed" ? "rounded-[2px]" : ""} ${className}`}
-    />
-  );
+  return <span aria-hidden className={`inline-block size-[9px] shrink-0 rounded-full border-[1.5px] border-current ${TIER_MARK[tier]} ${className}`} />;
 }
 
 export function TierBadge({ tier, count }: { tier: Tier; count?: number }) {
-  const c = TIER_CLASS[tier];
   return (
-    <span className={`stamp inline-flex items-center gap-1.5 whitespace-nowrap ${c.text}`} title={TIER_META[tier].meaning}>
+    <span className={`stamp inline-flex items-center gap-1.5 whitespace-nowrap ${TIER_CLASS[tier].text}`} title={TIER_META[tier].meaning}>
       <TierDot tier={tier} />
-      {count !== undefined ? `${count} ` : ""}
       {TIER_META[tier].label}
+      {count !== undefined ? <span className="num">{count}</span> : null}
     </span>
   );
 }
@@ -39,32 +43,33 @@ export function Logo({ className = "size-6" }: { className?: string }) {
     <svg viewBox="0 0 24 24" fill="none" aria-hidden className={className}>
       <circle cx="12" cy="12" r="8.25" stroke="currentColor" strokeWidth="1.5" />
       <path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="m15.4 8.6-2 4.8-4.8 2 2-4.8 4.8-2Z" fill="var(--color-signal)" />
+      <path d="m15.4 8.6-2 4.8-4.8 2 2-4.8 4.8-2Z" fill="var(--color-accent)" />
     </svg>
   );
 }
 
+const NAV = "py-3 text-ink-2 underline decoration-transparent underline-offset-4 hover:text-ink hover:decoration-ink";
+
 export function SiteHeader() {
   const repo = process.env.NEXT_PUBLIC_REPO_URL;
   return (
-    <header className="sticky top-0 z-30 border-b border-rule bg-paper/90 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 text-ink">
-          <Logo />
-          <span className="font-display text-lg leading-none font-semibold tracking-tight">OAuth Scout</span>
+    <header className="sticky top-0 z-30 border-t-[3px] border-b border-t-ink border-b-rule-2 bg-paper/95 backdrop-blur">
+      <div className="mx-auto flex h-12 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Link href="/" className="py-3 text-[0.95rem] font-semibold tracking-tight text-ink">
+          OAuth Scout
         </Link>
-        <nav className="flex items-center gap-1 text-sm text-ink-2">
-          <Link href="/#library" className="rounded px-2.5 py-1.5 hover:bg-rule-2 hover:text-ink">
+        <nav className="flex items-center gap-5 text-[0.8125rem]">
+          <Link href="/#library" className={NAV}>
             Reports
           </Link>
-          <Link href="/audit" className="rounded px-2.5 py-1.5 hover:bg-rule-2 hover:text-ink">
+          <Link href="/audit" className={NAV}>
             Audit
           </Link>
-          <Link href="/#method" className="hidden rounded px-2.5 py-1.5 hover:bg-rule-2 hover:text-ink sm:block">
+          <Link href="/#method" className={`hidden sm:block ${NAV}`}>
             Method
           </Link>
           {repo ? (
-            <a href={repo} className="rounded px-2.5 py-1.5 hover:bg-rule-2 hover:text-ink" target="_blank" rel="noreferrer">
+            <a href={repo} className={NAV} target="_blank" rel="noreferrer">
               Source
             </a>
           ) : null}
@@ -76,14 +81,14 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 border-t border-rule">
-      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-ink-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p>OAuth Scout. A take-home project for Composio, not a Composio product. Reports are generated by agents; read the evidence tags.</p>
-        <p className="flex gap-4">
-          <Link href="/audit" className="underline decoration-rule underline-offset-4 hover:text-ink">
+    <footer className="mt-20 border-t border-ink">
+      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-[0.8125rem] text-ink-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p>OAuth Scout. A take-home project for Composio, not a Composio product. Reports are generated by agents; read the evidence marks.</p>
+        <p className="flex gap-5">
+          <Link href="/audit" className="py-2 underline decoration-rule underline-offset-4 hover:text-ink hover:decoration-ink">
             Audit
           </Link>
-          <a href="/llms.txt" className="underline decoration-rule underline-offset-4 hover:text-ink">
+          <a href="/llms.txt" className="py-2 underline decoration-rule underline-offset-4 hover:text-ink hover:decoration-ink">
             llms.txt
           </a>
         </p>
@@ -92,12 +97,13 @@ export function SiteFooter() {
   );
 }
 
+/** Every section opens with a full-width ink rule, the way a ledger opens a new account. */
 export function SectionTitle({ kicker, title, children }: { kicker: string; title: string; children?: React.ReactNode }) {
   return (
-    <div className="mb-5">
+    <div className="mb-4 border-t border-ink pt-3">
       <p className="stamp text-ink-3">{kicker}</p>
-      <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-ink sm:text-[1.7rem]">{title}</h2>
-      {children ? <p className="mt-1.5 max-w-2xl text-[0.95rem] leading-relaxed text-ink-2">{children}</p> : null}
+      <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink sm:text-[1.4rem]">{title}</h2>
+      {children ? <p className="mt-1.5 max-w-[68ch] text-[0.9rem] leading-relaxed text-ink-2">{children}</p> : null}
     </div>
   );
 }
