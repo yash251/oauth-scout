@@ -115,3 +115,49 @@ export function fmtElapsed(span: ClockSpan): string {
   if (span.wait_days.max > 0) return fmtDays(span.wait_days);
   return fmtMinutes(span.hands_on_min);
 }
+
+/* ---------- headline check ---------- */
+
+const STATED_TIME =
+  /((?:under|within|less than|about|around|roughly|approximately)\s+|~\s*)?(?:(\d+(?:\.\d+)?)\s*(?:to|-|–|—)\s*)?(\d+(?:\.\d+)?|an|a|one)\s*(minutes?|mins?|hours?|hrs?)\b/i;
+
+export interface HeadlineFix {
+  headline: string;
+  said: string;
+  computed: string;
+}
+
+/**
+ * The headline is written by a model; the clock is added up by code from the steps.
+ * When the time the headline gives for a first working token cannot be squared with the clock,
+ * the clock wins: the phrase is replaced and the caller logs the change.
+ * Only the opening clause is checked, and only if it is about the token; later clauses are about review waits.
+ */
+export function reconcileHeadline(headline: string, firstToken: { min: number; max: number } | undefined): HeadlineFix | null {
+  if (!firstToken || firstToken.max <= 0) return null;
+  const cut = headline.search(/[.;](?:\s|$)|\bbut\b/i);
+  const clause = cut < 0 ? headline : headline.slice(0, cut);
+  if (!/token/i.test(clause)) return null;
+  const m = STATED_TIME.exec(clause);
+  if (!m) return null;
+
+  const perUnit = /^h/i.test(m[4]) ? 60 : 1;
+  const hi = (/^\d/.test(m[3]) ? Number(m[3]) : 1) * perUnit;
+  const qualifier = (m[1] ?? "").trim().toLowerCase();
+  let lo = m[2] ? Number(m[2]) * perUnit : hi;
+  let top = hi;
+  if (/^(under|within|less than)$/.test(qualifier)) lo = 0;
+  else if (qualifier) {
+    lo *= 0.75;
+    top *= 1.25;
+  }
+  // A quarter of slack either way: "15 minutes" for a 15–25 minute clock is fair, for a 20–45 minute clock it is not.
+  if (lo * 0.75 <= firstToken.max && top * 1.25 >= firstToken.min) return null;
+
+  const computed = fmtMinutes(firstToken);
+  return {
+    headline: headline.slice(0, m.index) + computed + headline.slice(m.index + m[0].length),
+    said: m[0].trim(),
+    computed,
+  };
+}

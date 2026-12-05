@@ -1,4 +1,4 @@
-import { computeClocks } from "../clocks";
+import { computeClocks, defaultRoute, reconcileHeadline } from "../clocks";
 import { lookupComposio } from "../composio";
 import { callJson, llmConfig, type JsonCall, type LLMConfig, type Usage } from "../llm";
 import { probeOAuthServer } from "../probes";
@@ -550,6 +550,18 @@ export async function runScout(query: string, sink: Emit): Promise<Guide> {
   /* assemble */
   run.emit("system", { t: "stage", stage: "assemble", label: "Assembling: evidence tiers, clocks, corrections" });
   const draft = tidy(drafted, new Set(run.findings.map((f) => f.id)));
+  const clocks = computeClocks(draft);
+  // The writing model words the headline; the totals are added up by code. Where they disagree, code wins and says so.
+  const usual = defaultRoute(draft);
+  const fix = reconcileHeadline(draft.headline, clocks.find((c) => c.route_id === usual?.id)?.first_token?.hands_on_min);
+  if (fix) {
+    draft.headline = fix.headline;
+    run.corrections.push({
+      kind: "headline_corrected",
+      what: `The headline gave “${fix.said}” for a first working token`,
+      detail: `The steps on the usual route add up to ${fix.computed} of hands-on time, so the headline was changed to match. Totals are computed by code, not by the writing model.`,
+    });
+  }
   const slug = slugify(draft.app_name || app) || slugify(input) || "app";
 
   const guide: Guide = {
@@ -573,7 +585,7 @@ export async function runScout(query: string, sink: Emit): Promise<Guide> {
     composio,
     findings: run.findings,
     probes: run.probes,
-    clocks: computeClocks(draft),
+    clocks,
     corrections: run.corrections,
     log: run.log,
   };

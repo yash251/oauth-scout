@@ -6,7 +6,7 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { computeClocks, fmtDays, fmtMinutes } from "../lib/clocks";
+import { computeClocks, fmtDays, fmtMinutes, reconcileHeadline } from "../lib/clocks";
 import type { StepDraft } from "../lib/types";
 import { checkQuote, officialDomains, sourceTypeForUrl } from "../lib/verify";
 import { excerpt } from "../lib/web";
@@ -111,4 +111,17 @@ test("a page that is one enormous paragraph cannot swallow the prompt budget", (
   const out = excerpt(giant, "review days", 7500);
   assert.ok(out.length < 9000, `excerpt was ${out.length} characters`);
   assert.ok(out.includes("Review takes 10 business days."));
+});
+
+test("headline: a stated first-token time that the steps contradict is replaced by the clock", () => {
+  const fix = reconcileHeadline("First working token takes 15 minutes for your own account. Review takes 3 to 7 business days.", { min: 20, max: 45 });
+  assert.equal(fix?.said, "15 minutes");
+  assert.equal(fix?.headline, "First working token takes 20–45 min for your own account. Review takes 3 to 7 business days.");
+});
+
+test("headline: a time inside or near the clock is left alone, and review waits are never touched", () => {
+  assert.equal(reconcileHeadline("You can get a working OAuth token in 20 minutes, but review takes 5 working days.", { min: 20, max: 30 }), null);
+  assert.equal(reconcileHeadline("You can get a working token in under 15 minutes.", { min: 10, max: 20 }), null);
+  assert.equal(reconcileHeadline("First working token takes 30 to 60 minutes in Testing mode, but production takes 6 weeks.", { min: 25, max: 55 }), null);
+  assert.equal(reconcileHeadline("GitHub requires zero review. Listing takes 2 hours of paperwork.", { min: 7, max: 15 }), null);
 });

@@ -262,7 +262,7 @@ export interface LogLine {
 }
 
 export interface Correction {
-  kind: "quote_rejected" | "disputed" | "dead_endpoint" | "field_test";
+  kind: "quote_rejected" | "disputed" | "dead_endpoint" | "headline_corrected" | "field_test";
   what: string;
   detail: string;
 }
