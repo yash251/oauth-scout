@@ -18,6 +18,16 @@ const RUNTIME_DIR = process.env.VERCEL ? path.join("/tmp", "oauth-scout", "guide
 const BLOB_PREFIX = "guides/";
 
 const blobEnabled = () => !!process.env.BLOB_READ_WRITE_TOKEN;
+
+/**
+ * The Blob SDK reads the clock before it does any I/O. Under Cache Components a prerender has to be told
+ * that request-time work starts here, or the build fails on the first page that lists live reports.
+ */
+async function blob() {
+  const { io } = await import("next/cache");
+  await io();
+  return import("@vercel/blob");
+}
 const safe = (slug: string) => slug.replace(/[^a-z0-9-]/g, "").slice(0, 64);
 
 async function readJson(file: string): Promise<Guide | null> {
@@ -52,7 +62,7 @@ export async function getGuide(slug: string): Promise<Guide | null> {
 async function getRuntime(slug: string): Promise<Guide | null> {
   if (blobEnabled()) {
     try {
-      const { head } = await import("@vercel/blob");
+      const { head } = await blob();
       const meta = await head(`${BLOB_PREFIX}${slug}.json`);
       const res = await fetch(meta.url, { cache: "no-store" });
       return res.ok ? ((await res.json()) as Guide) : null;
@@ -67,7 +77,7 @@ export async function saveGuide(guide: Guide): Promise<void> {
   const slug = safe(guide.slug);
   const body = JSON.stringify(guide);
   if (blobEnabled()) {
-    const { put } = await import("@vercel/blob");
+    const { put } = await blob();
     await put(`${BLOB_PREFIX}${slug}.json`, body, {
       access: "public",
       contentType: "application/json",
@@ -87,7 +97,7 @@ export async function listLibrary(): Promise<Guide[]> {
 export async function listLive(): Promise<Guide[]> {
   if (blobEnabled()) {
     try {
-      const { list } = await import("@vercel/blob");
+      const { list } = await blob();
       const { blobs } = await list({ prefix: BLOB_PREFIX, limit: 100 });
       const guides = await Promise.all(
         blobs.map(async (b) => {
