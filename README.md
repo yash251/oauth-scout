@@ -6,6 +6,8 @@ A developer gives an app name. An agent walks that provider's OAuth app setup an
 
 Take-home for the Composio APM (Integrations) role. Not a Composio product.
 
+**Live:** https://oauth-scout.vercel.app · **Audit of its own claims:** https://oauth-scout.vercel.app/audit
+
 ![Twelve providers on one time axis: hatched bars are time spent waiting on someone else](docs/library.png)
 
 ## The problem, as I read it
@@ -31,7 +33,9 @@ A generated setup guide that is confidently wrong is worse than no guide, becaus
 
 | Live run | Report |
 | --- | --- |
-| ![A live investigation with three investigator lanes](docs/live.png) | ![A report: verdict, two clocks, the handoff line](docs/report.png) |
+| ![A live investigation with three investigator lanes](docs/live.png) | ![A report: the two clocks and the evidence in a rail, the path and steps beside it](docs/report.png) |
+
+![One step with its receipts open: each claim, the quoted sentence, the source, and what the code check found](docs/receipts.png)
 
 ## Run it
 
@@ -52,7 +56,7 @@ pnpm typecheck && pnpm lint
 
 Without any key the app still serves the library, the audit page and the exports. Any OpenAI-compatible endpoint works instead of Gemini: set `LLM_API_KEY` and `LLM_BASE_URL` (see `.env.example`).
 
-**Deploy:** import the repo into Vercel and set the same environment variables. Add a Blob store (`BLOB_READ_WRITE_TOKEN`) if live reports should outlive a serverless instance; without one the report is still streamed to the browser that asked for it.
+**Deploy:** import the repo into Vercel and set the same environment variables, then add a public Blob store (`vercel blob create-store <name> --access public`), which sets `BLOB_READ_WRITE_TOKEN`. Without a Blob store a finished report is still streamed to the browser that asked for it, but a reload can reach an instance that never saw it. The live demo has one.
 
 ## Key decisions
 
@@ -92,7 +96,8 @@ A quote that is not on the page is rejected, shown in the run, and handed back o
 - The unauthenticated probes run against live provider endpoints on every investigation; each report lists the requests and responses.
 - Dynamic client registration was attempted for real where advertised. The probe registers a public client named `OAuth Scout probe (unused, safe to delete)`, never stores what comes back, and can be switched off with `SCOUT_DCR_ATTEMPT=0`.
 - The quote gate, the source classifier and the clock arithmetic are deterministic and were exercised with accepting and rejecting cases.
-- The live flow was driven through a real browser from the home page to a finished report.
+- The live flow was driven through a real browser from the home page to a finished report, locally and on the deployed site. On the deployment an app outside the library (Airtable) took 84 seconds, and the report was still there after a reload and for a second visitor.
+- The pages were measured at a 390px viewport for horizontal overflow after a long URL in a report widened the page; none remains on the home page, the audit page or five reports.
 
 **Supported by sources**
 - Everything tagged Documented or Reported, with the quote and link in each report's evidence ledger.
@@ -102,7 +107,7 @@ A quote that is not on the page is rejected, shown in the run, and handed back o
 - No provider approval was completed or attempted, and no console was logged into. Approval timelines are the provider's stated numbers or developers' reports.
 - Hands-on minutes are the editor model's estimates unless a step says otherwise.
 - No person has yet followed a report with a real developer account. `data/audit/field-tests.json` is where that record goes; the audit page shows the section once it has entries.
-- The Vercel Blob storage path is written but has not been run against a real Blob store.
+- Live reports on the deployment are stored in a public Blob store, with no expiry and no moderation. That was run once end to end, not under load.
 
 ## What checking taught me, and what changed
 
@@ -118,6 +123,7 @@ Each of these was found by running the pipeline on real providers and reading th
 | The fast model, when it had to write a report, chose the quick internal route as the usual one. | Code enforces that the usual route reaches production. |
 | A docs page delivered as one giant paragraph put 258k tokens into a single run. | Page excerpts split oversized blocks and have a hard cap. |
 | The strongest free model allows about twenty calls a day and sometimes takes two minutes. | A list of editor models with short timeouts and fallback, so runs keep finishing. |
+| On the first deployment a finished live report was gone after a reload: the instance that answered the reload had never seen it. | The deployment now stores live reports in Vercel Blob, and the README says what happens without it. Turning that on broke the build once (the storage client reads the clock during prerender), which is fixed in `lib/store.ts`. |
 | One report's headline said a first token takes 15 minutes while its own steps added up to 20–45. | Code now compares the headline's first-token time with the computed clock, rewrites it when they cannot both be true, and logs the change as a correction. |
 
 ## Limitations
@@ -137,6 +143,10 @@ Each of these was found by running the pipeline on real providers and reading th
 3. A browser agent that walks the console in the developer's own session, turning “drafts” steps into “config as code”.
 4. Expose the reports as an MCP server so an agent can ask “what gates stand between me and Xero?” mid-task.
 
+## Design
+
+The interface follows [`DESIGN.md`](DESIGN.md), a system I call Ledger: ink on near-white, hairline rules, one accent, no cards. Two rules carry meaning. Evidence tiers are told apart by the shape of their mark, so they survive greyscale. Hatching always means waiting on someone else and is used for nothing else.
+
 ## Layout
 
 ```
@@ -146,7 +156,8 @@ app/                    pages and API routes (Next.js 16, App Router)
   g/[slug]              the report, plus guide.md and guide.json
   scout                 the live run
   audit                 what the checks caught
-components/             report view, live run, library chart
+components/             report view, live run, library table
+DESIGN.md               the design system ("Ledger") the interface follows
 lib/
   agent/run.ts          the pipeline
   agent/prompts.ts      prompts and output schemas
