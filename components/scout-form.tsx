@@ -17,9 +17,9 @@ export function ScoutForm({ examples = [], initial = "", autoFocus = false }: { 
           e.preventDefault();
           go(value);
         }}
-        className="flex flex-col gap-2 sm:flex-row"
+        className="flex flex-col"
       >
-        <label htmlFor="app" className="sr-only">
+        <label htmlFor="app" className="mb-1.5 text-[0.8125rem] font-medium text-ink">
           App name or website
         </label>
         <input
@@ -31,27 +31,22 @@ export function ScoutForm({ examples = [], initial = "", autoFocus = false }: { 
           autoFocus={autoFocus}
           autoComplete="off"
           spellCheck={false}
-          placeholder="App name or website, e.g. Calendly or pipedrive.com"
-          className="h-13 w-full min-w-0 shrink-0 rounded-md sm:w-auto sm:flex-1 sm:shrink border border-ink bg-card px-4 text-base text-ink placeholder:text-ink-3 focus:outline-2 focus:outline-offset-2 focus:outline-ink"
+          placeholder="e.g. Calendly or pipedrive.com"
+          className="h-11 w-full rounded-xs border border-ink bg-card px-3 text-base text-ink placeholder:text-ink-3"
         />
         <button
           type="submit"
-          disabled={value.trim().length < 2}
-          className="h-13 shrink-0 cursor-pointer rounded-md bg-ink px-6 text-base font-medium whitespace-nowrap text-paper transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="mt-2 flex h-11 cursor-pointer items-center justify-between rounded-xs bg-accent px-3.5 text-[0.95rem] font-medium text-white hover:bg-[#1e40af] active:translate-y-px"
         >
-          Send the scout
+          <span>Investigate</span>
+          <span className="font-mono text-xs opacity-85">1–2 min</span>
         </button>
       </form>
       {examples.length ? (
-        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-ink-2">
+        <p className="mt-2 flex flex-wrap items-center gap-x-3 text-[0.8125rem] text-ink-3">
           <span>Not in the library yet:</span>
           {examples.map((e) => (
-            <button
-              key={e}
-              type="button"
-              onClick={() => go(e)}
-              className="cursor-pointer rounded-full border border-rule bg-card px-3 py-1 text-ink-2 transition-colors hover:border-ink hover:text-ink"
-            >
+            <button key={e} type="button" onClick={() => go(e)} className="cursor-pointer py-2.5 text-ink-2 underline decoration-rule underline-offset-4 hover:text-accent hover:decoration-accent">
               {e}
             </button>
           ))}
