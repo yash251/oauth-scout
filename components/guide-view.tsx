@@ -23,10 +23,10 @@ import { hostOfUrl, SectionTitle, TIER_CLASS, TierBadge, TierDot } from "./ui";
  * ------------------------------------------------------------------ */
 
 const ACTOR: Record<StepDraft["actor"], { label: string; chip: string; bar: string }> = {
-  you: { label: "You", chip: "bg-ink text-paper", bar: "bg-ink" },
-  agent: { label: "Agent", chip: "bg-agent text-white", bar: "bg-agent" },
-  provider: { label: "Provider", chip: "border border-report text-report", bar: "text-report hatch" },
-  customer_admin: { label: "Customer's admin", chip: "bg-admin text-white", bar: "bg-admin" },
+  you: { label: "You", chip: "border border-ink bg-ink text-paper", bar: "bg-ink" },
+  agent: { label: "Agent", chip: "border border-agent bg-agent text-white", bar: "bg-agent" },
+  provider: { label: "Provider", chip: "border border-ink text-ink", bar: "text-ink hatch" },
+  customer_admin: { label: "Customer's admin", chip: "border border-dashed border-ink text-ink", bar: "bg-admin" },
 };
 
 const NO_CEILING = "No part of this setup can be delegated to an agent.";
@@ -56,7 +56,13 @@ const CHECK: Record<Finding["check"]["status"], string> = {
  * Small parts
  * ------------------------------------------------------------------ */
 
-function CopyButton({ text, label = "Copy", className = "" }: { text: string | (() => string); label?: string; className?: string }) {
+const COPY_TONE = {
+  plain: "border-rule bg-card text-ink-2 hover:border-ink hover:text-ink",
+  agent: "border-agent bg-card text-agent hover:bg-agent hover:text-white",
+  dark: "border-white/30 bg-transparent text-[#d4d4d8] hover:border-white hover:text-white",
+};
+
+function CopyButton({ text, label = "Copy", tone = "plain" }: { text: string | (() => string); label?: string; tone?: keyof typeof COPY_TONE }) {
   const [done, setDone] = useState(false);
   return (
     <button
@@ -70,7 +76,7 @@ function CopyButton({ text, label = "Copy", className = "" }: { text: string | (
           /* clipboard blocked; nothing sensible to do */
         }
       }}
-      className={`stamp cursor-pointer rounded border border-rule bg-card px-2.5 py-1.5 text-ink-2 transition-colors hover:border-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${className}`}
+      className={`stamp min-h-9 cursor-pointer rounded-xs border px-2.5 py-1.5 ${COPY_TONE[tone]}`}
     >
       <span aria-live="polite">{done ? "Copied" : label}</span>
     </button>
@@ -79,15 +85,15 @@ function CopyButton({ text, label = "Copy", className = "" }: { text: string | (
 
 function CodeBlock({ title, body, lang }: { title: string; body: string; lang?: string }) {
   return (
-    <div className="overflow-hidden rounded-md border border-rule bg-[#211f1a]">
+    <div className="overflow-hidden rounded-md border border-rule bg-[#18181b]">
       <div className="flex items-center justify-between gap-3 border-b border-white/10 px-3 py-1.5">
-        <span className="stamp truncate text-[#b9b1a0]">
+        <span className="stamp truncate text-[#a1a1aa]">
           {title}
           {lang && lang !== "text" ? ` · ${lang}` : ""}
         </span>
-        <CopyButton text={body} className="border-white/20 bg-transparent text-[#d8d0bf] hover:border-white hover:text-white" />
+        <CopyButton text={body} tone="dark" />
       </div>
-      <pre className="max-h-96 overflow-auto p-3 font-mono text-[0.8rem] leading-relaxed whitespace-pre-wrap text-[#efe9db]">{body}</pre>
+      <pre className="max-h-96 overflow-auto p-3 font-mono text-[0.8rem] leading-relaxed whitespace-pre-wrap text-[#f4f4f5]">{body}</pre>
     </div>
   );
 }
@@ -95,7 +101,7 @@ function CodeBlock({ title, body, lang }: { title: string; body: string; lang?: 
 function FindingCard({ f, probes }: { f: Finding; probes: Map<string, Probe> }) {
   const probe = f.probe_id ? probes.get(f.probe_id) : undefined;
   return (
-    <li id={`finding-${f.id}`} className={`rounded-md border-l-2 bg-card px-3.5 py-3 ${TIER_CLASS[f.tier].border}`}>
+    <li id={`finding-${f.id}`} className={`border-l-2 bg-card py-2.5 pr-3 pl-3.5 ${TIER_CLASS[f.tier].border}`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="font-mono text-xs text-ink-3">{f.id}</span>
         <TierBadge tier={f.tier} />
@@ -105,9 +111,9 @@ function FindingCard({ f, probes }: { f: Finding; probes: Map<string, Probe> }) 
       <p className="mt-1.5 text-[0.95rem] leading-relaxed text-ink">{f.text}</p>
       {f.source ? (
         <div className="mt-2 text-sm text-ink-2">
-          {f.source.quote ? <p className="prose-quote italic">“{f.source.quote}”</p> : null}
+          {f.source.quote ? <p className="prose-quote">“{f.source.quote}”</p> : null}
           <p className="mt-1.5">
-            <a href={f.source.url} target="_blank" rel="noreferrer" className="break-all underline decoration-rule underline-offset-4 hover:text-ink">
+            <a href={f.source.url} target="_blank" rel="noreferrer" className="break-all underline decoration-rule underline-offset-4 hover:text-accent hover:decoration-accent">
               {hostOfUrl(f.source.url)}
             </a>
             <span className="text-ink-3">
@@ -135,7 +141,7 @@ function FindingCard({ f, probes }: { f: Finding; probes: Map<string, Probe> }) 
           {f.second.url && f.second.quote_ok ? (
             <>
               {" "}
-              <a href={f.second.url} target="_blank" rel="noreferrer" className="underline decoration-rule underline-offset-4 hover:text-ink">
+              <a href={f.second.url} target="_blank" rel="noreferrer" className="underline decoration-rule underline-offset-4 hover:text-accent hover:decoration-accent">
                 {hostOfUrl(f.second.url)}
               </a>
             </>
@@ -147,9 +153,9 @@ function FindingCard({ f, probes }: { f: Finding; probes: Map<string, Probe> }) 
 }
 
 function SecondBadge({ verdict }: { verdict: "confirmed" | "disputed" | "unconfirmed" }) {
-  const cls = verdict === "confirmed" ? "text-tested" : verdict === "disputed" ? "text-signal" : "text-ink-3";
-  const label = verdict === "confirmed" ? "✓ independently confirmed" : verdict === "disputed" ? "! disputed by second check" : "second check: unconfirmed";
-  return <span className={`stamp ${cls}`}>{label}</span>;
+  const cls = verdict === "confirmed" ? "border-ink text-ink" : verdict === "disputed" ? "border-ink bg-ink text-paper" : "border-dashed border-ink-3 text-ink-3";
+  const label = verdict === "confirmed" ? "second check: confirmed" : verdict === "disputed" ? "second check: disputed" : "second check: unconfirmed";
+  return <span className={`stamp rounded-xs border px-1.5 py-px whitespace-nowrap ${cls}`}>{label}</span>;
 }
 
 function tierCounts(findings: Finding[]): [Tier, number][] {
@@ -161,35 +167,34 @@ function tierCounts(findings: Finding[]): [Tier, number][] {
  * ------------------------------------------------------------------ */
 
 function ClockTile({ kicker, span, missing, showCost }: { kicker: string; span: ClockSpan | null; missing: string; showCost?: boolean }) {
+  const big = "num text-[2rem] leading-[1.05] font-semibold tracking-[-0.04em] text-ink";
   return (
-    <div className="flex-1 p-5 sm:p-6">
+    <div className="border-t border-ink pt-2.5 pb-4">
       <p className="stamp text-ink-3">{kicker}</p>
       {span ? (
-        <dl className="mt-3 space-y-3">
+        <dl className="mt-2 space-y-2">
           <div>
-            <dd className="font-display text-3xl leading-none font-semibold tracking-tight text-ink sm:text-4xl">{fmtMinutes(span.hands_on_min)}</dd>
-            <dt className="mt-1.5 flex items-center gap-2 text-sm text-ink-2">
-              <span aria-hidden className="inline-block h-2.5 w-5 rounded-[2px] bg-ink" />
-              of your hands-on time
+            <dd className={big}>{fmtMinutes(span.hands_on_min)}</dd>
+            <dt className="mt-0.5 flex items-center gap-2 text-[0.8125rem] text-ink-3">
+              <span aria-hidden className="inline-block h-2 w-4 bg-ink" />
+              hands-on
             </dt>
           </div>
           <div>
-            <dd className={`font-display text-3xl leading-none font-semibold tracking-tight sm:text-4xl ${span.wait_days.max > 0 ? "text-report" : "text-ink"}`}>
-              {fmtDays(span.wait_days)}
-            </dd>
-            <dt className="mt-1.5 flex items-center gap-2 text-sm text-ink-2">
-              <span aria-hidden className="hatch inline-block h-2.5 w-5 rounded-[2px] border border-report text-report" />
+            <dd className={big}>{fmtDays(span.wait_days)}</dd>
+            <dt className="mt-0.5 flex items-center gap-2 text-[0.8125rem] text-ink-3">
+              <span aria-hidden className="hatch inline-block h-2 w-4 border border-ink text-ink" />
               waiting on someone else
             </dt>
           </div>
           {showCost ? (
-            <div className="text-sm text-ink-2">
-              Fees found: <span className="font-medium text-ink">{fmtCost(span.cost_usd)}</span>
+            <div className="text-[0.8125rem] text-ink-3">
+              Fees found: <span className="num font-medium text-ink">{fmtCost(span.cost_usd)}</span>
             </div>
           ) : null}
         </dl>
       ) : (
-        <p className="mt-3 text-sm text-ink-2">{missing}</p>
+        <p className="mt-2 text-[0.8125rem] text-ink-2">{missing}</p>
       )}
     </div>
   );
@@ -202,11 +207,11 @@ function Runway({ steps }: { steps: StepDraft[] }) {
   const wTotal = waits.reduce((a, x) => a + x.v, 0);
   if (eTotal === 0 && wTotal === 0) return null;
   return (
-    <div className="space-y-3 border-t border-rule px-5 py-4 sm:px-6" role="img" aria-label="Where the time goes, step by step">
+    <div className="space-y-3" role="img" aria-label="Where the time goes, step by step">
       {eTotal > 0 ? (
         <div>
           <p className="stamp mb-1.5 text-ink-3">Hands-on, by step</p>
-          <div className="flex h-7 gap-0.5 overflow-hidden rounded">
+          <div className="flex h-6 gap-px overflow-hidden">
             {effort.map(({ s, i, v }) => (
               <div
                 key={s.id}
@@ -223,15 +228,15 @@ function Runway({ steps }: { steps: StepDraft[] }) {
       {wTotal > 0 ? (
         <div>
           <p className="stamp mb-1.5 text-ink-3">Waiting, by step</p>
-          <div className="flex h-7 gap-0.5 overflow-hidden rounded">
+          <div className="flex h-6 gap-px overflow-hidden">
             {waits.map(({ s, i, v }) => (
               <div
                 key={s.id}
                 title={`${i + 1}. ${s.title}: ${fmtDays(s.wait_days)}`}
                 style={{ flexGrow: Math.max(v, wTotal * 0.05) }}
-                className="hatch flex min-w-5 basis-0 items-center justify-center border border-report font-mono text-[0.7rem] text-report"
+                className="hatch flex min-w-5 basis-0 items-center justify-center border border-ink font-mono text-[0.7rem] text-ink"
               >
-                <span className="rounded-sm bg-card px-1">{i + 1}</span>
+                <span className="bg-paper px-1">{i + 1}</span>
               </div>
             ))}
           </div>
@@ -242,13 +247,13 @@ function Runway({ steps }: { steps: StepDraft[] }) {
           .filter((a) => steps.some((s) => s.actor === a))
           .map((a) => (
             <li key={a} className="flex items-center gap-1.5">
-              <span aria-hidden className={`inline-block size-2.5 rounded-[2px] ${ACTOR[a].bar}`} />
+              <span aria-hidden className={`inline-block size-2.5 ${ACTOR[a].bar}`} />
               {ACTOR[a].label}
             </li>
           ))}
         {wTotal > 0 ? (
           <li className="flex items-center gap-1.5">
-            <span aria-hidden className="hatch inline-block size-2.5 rounded-[2px] border border-report text-report" />
+            <span aria-hidden className="hatch inline-block size-2.5 border border-ink text-ink" />
             Waiting
           </li>
         ) : null}
@@ -295,7 +300,7 @@ function Stuck({ guide }: { guide: Guide }) {
 
   const step = answer ? guide.steps.find((s) => s.id === answer.step_id) : undefined;
   return (
-    <div className="rounded-lg border border-rule bg-card p-5">
+    <div className="border border-rule-2 bg-card p-4 sm:p-5">
       <label htmlFor="stuck" className="block text-sm font-medium text-ink">
         Paste the error message or the reviewer&apos;s email
       </label>
@@ -306,14 +311,14 @@ function Stuck({ guide }: { guide: Guide }) {
         onChange={(e) => setText(e.target.value)}
         rows={3}
         placeholder={`e.g. "redirect_uri did not match any configured URIs"`}
-        className="mt-3 w-full rounded-md border border-rule bg-paper px-3 py-2 font-mono text-sm text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none"
+        className="mt-3 w-full rounded-xs border border-ink bg-card px-3 py-2 font-mono text-sm text-ink placeholder:text-ink-3"
       />
       <div className="mt-3 flex items-center gap-3">
         <button
           type="button"
           disabled={busy || text.trim().length < 8}
           onClick={ask}
-          className="cursor-pointer rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="h-11 cursor-pointer rounded-xs bg-accent px-4 text-sm font-medium text-white hover:bg-[#1e40af] disabled:cursor-not-allowed disabled:opacity-45"
         >
           {busy ? "Reading the report…" : "What does this mean?"}
         </button>
@@ -376,105 +381,123 @@ export function GuideView({ guide, cached = false }: { guide: Guide; cached?: bo
   const secondChecked = g.findings.filter((f) => f.second);
 
   return (
-    <article className="mx-auto max-w-5xl px-4 pb-10 sm:px-6">
+    <article className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
       {/* ---------- masthead ---------- */}
-      <header className="pt-8 sm:pt-12">
-        <p className="stamp flex flex-wrap gap-x-3 gap-y-1 text-ink-3">
-          <span>Field report</span>
-          <span>Investigated {date}</span>
-          <span>{g.origin === "library" ? "Library" : "Live run"}</span>
-          <span>
-            {g.run.pages_read} pages · {g.run.probes} probes · {Math.round(g.run.duration_ms / 1000)}s
-          </span>
-        </p>
-        <div className="mt-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <h1 className="font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">{g.app_name}</h1>
-          <div className="flex flex-wrap gap-2">
-            <CopyButton text={() => `${window.location.origin}/g/${g.slug}`} label="Copy link" />
-            <CopyButton text={() => guideToMarkdown(g, origin)} label="Copy as Markdown" />
-            <CopyButton text={() => agentPrompt(g, origin)} label="Hand to your agent" className="border-agent text-agent hover:border-agent hover:text-agent" />
+      <header className="pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-rule-2 pb-3">
+          <p className="text-[0.8125rem] text-ink-3">
+            <Link href="/#library" className="underline decoration-transparent underline-offset-4 hover:text-ink hover:decoration-ink">
+              Reports
+            </Link>{" "}
+            / <span className="font-medium text-ink">{g.app_name}</span>
+          </p>
+          <p className="stamp num text-ink-3">
+            {g.origin === "library" ? "Library" : "Live run"} · investigated {date} · {g.run.pages_read} pages · {g.run.probes} probes · {Math.round(g.run.duration_ms / 1000)}s
+          </p>
+        </div>
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div>
+            <h1 className="text-4xl leading-none font-semibold tracking-[-0.04em] text-ink sm:text-5xl">{g.app_name}</h1>
+            <p className="mt-2 max-w-[68ch] text-[0.95rem] text-ink-2">{g.one_liner}</p>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <span className="stamp rounded-xs border border-ink px-2 py-1 text-ink" title={ARCHETYPE_META[g.archetype].blurb}>
+              {ARCHETYPE_META[g.archetype].label}
+            </span>
+            <span className={`stamp rounded-xs border px-2 py-1 ${managed ? "border-ink bg-ink text-paper" : g.composio.status === "byo" ? "border-ink text-ink" : "border-dashed border-ink-3 text-ink-2"}`}>
+              {managed ? "Composio managed" : g.composio.status === "byo" ? "Bring your own app" : g.composio.status === "managed" ? "Related managed apps" : "Not in Composio"}
+            </span>
           </div>
         </div>
-        <p className="mt-2 max-w-3xl text-ink-2">{g.one_liner}</p>
 
         {cached ? (
-          <p className="mt-4 rounded-md border border-rule bg-card px-3.5 py-2.5 text-sm text-ink-2">
+          <p className="mt-4 border-l-2 border-ink bg-card px-3.5 py-2.5 text-[0.875rem] text-ink-2">
             This is the saved report from {date}. Provider programmes change.{" "}
-            <Link href={`/scout?q=${encodeURIComponent(g.app_name)}&force=1`} className="font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
+            <Link href={`/scout?q=${encodeURIComponent(g.app_name)}&force=1`} className="font-medium text-ink underline decoration-rule underline-offset-4 hover:text-accent hover:decoration-accent">
               Run the investigation again, live
             </Link>
             .
           </p>
         ) : null}
 
-        <p className="mt-7 max-w-4xl font-display text-2xl leading-snug font-medium tracking-tight text-ink sm:text-[1.9rem]">{g.headline}</p>
-
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-          <span className="inline-flex items-center gap-2 rounded-full border border-ink px-3 py-1 font-medium text-ink">
-            {ARCHETYPE_META[g.archetype].label}
-            <span className="font-normal text-ink-2">{ARCHETYPE_META[g.archetype].blurb}</span>
-          </span>
-          {g.supports_oauth === "no" ? <span className="font-medium text-signal">No third-party OAuth found</span> : null}
-          <span className="flex flex-wrap gap-x-3 gap-y-1">
-            {counts.map(([t, n]) => (
-              <TierBadge key={t} tier={t} count={n} />
-            ))}
-          </span>
-        </div>
+        <p className="mt-6 max-w-[58ch] text-[1.35rem] leading-snug font-medium tracking-tight text-ink sm:text-2xl">{g.headline}</p>
+        <p className="mt-2 max-w-[68ch] text-[0.875rem] text-ink-3">{ARCHETYPE_META[g.archetype].blurb}</p>
+        {g.supports_oauth === "no" ? <p className="mt-2 text-[0.875rem] font-medium text-signal">No third-party OAuth found</p> : null}
       </header>
 
-      {/* ---------- two clocks ---------- */}
-      <section className="mt-9" aria-labelledby="clocks">
-        <h2 id="clocks" className="sr-only">
-          How long it takes
-        </h2>
-        {g.routes.length > 1 ? (
-          <div role="tablist" aria-label="Which path are you on?" className="flex flex-wrap gap-2">
-            {g.routes.map((r) => (
-              <button
-                key={r.id}
-                role="tab"
-                type="button"
-                aria-selected={r.id === route?.id}
-                onClick={() => setRouteId(r.id)}
-                className={`cursor-pointer rounded-t-md border border-b-0 px-3.5 py-2 text-sm transition-colors ${
-                  r.id === route?.id ? "border-ink bg-ink text-paper" : "border-rule bg-card text-ink-2 hover:border-ink hover:text-ink"
-                }`}
-              >
-                {r.label}
-                {r.is_default ? <span className="ml-1.5 opacity-70">· usual</span> : null}
-              </button>
-            ))}
-          </div>
-        ) : null}
-        <div className={`overflow-hidden rounded-lg border border-ink bg-card ${g.routes.length > 1 ? "rounded-tl-none" : ""}`}>
-          {route ? (
-            <p className="border-b border-rule px-5 py-3 text-sm text-ink-2 sm:px-6">
-              <span className="font-medium text-ink">{route.when}</span> {route.outcome}
-            </p>
+      <div className="mt-8 grid gap-x-12 gap-y-8 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
+        {/* ---------- rail: the two clocks, the evidence, the exports ---------- */}
+        <aside className="lg:sticky lg:top-[4.25rem] lg:max-h-[calc(100dvh-5rem)] lg:self-start lg:overflow-y-auto" aria-labelledby="clocks">
+          <h2 id="clocks" className="sr-only">
+            How long it takes
+          </h2>
+          {g.routes.length > 1 ? (
+            <div role="tablist" aria-label="Which path are you on?" className="mb-4 flex flex-col border-t border-ink">
+              {g.routes.map((r) => (
+                <button
+                  key={r.id}
+                  role="tab"
+                  type="button"
+                  aria-selected={r.id === route?.id}
+                  onClick={() => setRouteId(r.id)}
+                  className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 border-b border-rule-2 px-2.5 py-2 text-left text-[0.8125rem] ${
+                    r.id === route?.id ? "bg-ink font-medium text-paper" : "text-ink-2 hover:bg-card hover:text-ink"
+                  }`}
+                >
+                  <span>{r.label}</span>
+                  {r.is_default ? <span className="stamp shrink-0 opacity-70">usual</span> : null}
+                </button>
+              ))}
+            </div>
           ) : null}
-          <div className="flex flex-col divide-y divide-rule sm:flex-row sm:divide-x sm:divide-y-0">
-            <ClockTile kicker="Until your first working token" span={clock?.first_token ?? null} missing="The report does not mark a first-token step on this path." />
-            <ClockTile kicker="Until any customer can connect" span={clock?.total ?? null} missing="No steps on this path." showCost />
+          <ClockTile kicker="Until your first working token" span={clock?.first_token ?? null} missing="The report does not mark a first-token step on this path." />
+          <ClockTile kicker="Until any customer can connect" span={clock?.total ?? null} missing="No steps on this path." showCost />
+          <div className="border-t border-ink pt-2.5 pb-4">
+            <p className="stamp text-ink-3">Evidence · {g.findings.length} claims</p>
+            <ul className="mt-1.5">
+              {counts.map(([t, n]) => (
+                <li key={t} className="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-2 border-b border-rule-2 py-1.5 text-[0.8125rem] text-ink-2" title={TIER_META[t].meaning}>
+                  <TierDot tier={t} className="text-ink" />
+                  <span>{TIER_META[t].label}</span>
+                  <span className="num font-mono text-ink">{n}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <Runway steps={steps} />
-          {clock ? (
-            <p className="border-t border-rule px-5 py-2.5 text-xs text-ink-3 sm:px-6">
-              Totals are added up by code from the steps below, never stated by a model. {Math.round(clock.grounded * 100)}% of this path&apos;s time estimates rest on a
-              source; the rest are the editor&apos;s estimates and are marked as such.
-            </p>
-          ) : null}
-        </div>
-      </section>
+          <div className="flex flex-wrap gap-1.5 border-t border-ink pt-3">
+            <CopyButton text={() => agentPrompt(g, origin)} label="Hand to your agent" tone="agent" />
+            <CopyButton text={() => guideToMarkdown(g, origin)} label="Copy Markdown" />
+            <CopyButton text={() => `${window.location.origin}/g/${g.slug}`} label="Copy link" />
+          </div>
+        </aside>
+
+        <div className="min-w-0">
+          {/* ---------- this path ---------- */}
+          <section className="border-t border-ink pt-3">
+            {route ? (
+              <p className="max-w-[68ch] text-[0.9rem] leading-relaxed text-ink-2">
+                <span className="font-medium text-ink">{route.when}</span> {route.outcome}
+              </p>
+            ) : null}
+            <div className="mt-4">
+              <Runway steps={steps} />
+            </div>
+            {clock ? (
+              <p className="mt-3 max-w-[76ch] text-xs leading-relaxed text-ink-3">
+                Totals are added up by code from the steps below, never stated by a model. {Math.round(clock.grounded * 100)}% of this path&apos;s time estimates rest on a source;
+                the rest are the editor&apos;s estimates and are marked as such.
+              </p>
+            ) : null}
+          </section>
 
       {/* ---------- handoff + composio ---------- */}
-      <section className="mt-6 grid gap-4 lg:grid-cols-5">
-        <div className="rounded-lg border border-rule bg-card p-5 lg:col-span-3">
+      <section className="mt-8 grid gap-x-10 gap-y-6 lg:grid-cols-5">
+        <div className="border-t border-ink pt-3 lg:col-span-3">
           <p className="stamp text-ink-3">The handoff line: how far an agent gets alone</p>
           <ol className="mt-3 grid grid-cols-3 gap-1" aria-label={`Agent reach: ${CEILING[ceilingIndex]?.label ?? "nothing"}`}>
             {CEILING.map((c, i) => (
               <li key={c.key} className="text-center">
-                <div className={`h-2 rounded-sm ${i <= ceilingIndex ? "bg-agent" : "bg-rule-2"}`} />
+                <div className={`h-1.5 ${i <= ceilingIndex ? "bg-agent" : "bg-rule-2"}`} />
                 <span className={`mt-1.5 block text-xs ${i === ceilingIndex ? "font-semibold text-agent" : "text-ink-3"}`}>{c.label}</span>
               </li>
             ))}
@@ -490,20 +513,20 @@ export function GuideView({ guide, cached = false }: { guide: Guide; cached?: bo
             <span className="font-medium text-ink">Who does the setup:</span> {g.who_sets_up_note}
           </p>
         </div>
-        <div className="rounded-lg border border-signal/40 bg-card p-5 lg:col-span-2">
-          <p className="stamp text-signal">Most likely to cost you weeks</p>
+        <div className="border-t border-ink pt-3 lg:col-span-2">
+          <p className="stamp text-ink-3">Most likely to cost you weeks</p>
           <p className="mt-2 text-[0.95rem] leading-relaxed text-ink">{g.biggest_risk}</p>
         </div>
       </section>
 
-      <section className="mt-4 rounded-lg border border-rule bg-card p-5">
+      <section className="mt-8 border-t border-ink pt-3">
         <div className="flex flex-wrap items-center gap-3">
           <p className="stamp text-ink-3">On Composio</p>
-          <span className={`stamp rounded-full px-2.5 py-1 ${managed ? "bg-tested text-white" : g.composio.status === "byo" ? "bg-ink text-paper" : "border border-rule text-ink-2"}`}>
+          <span className={`stamp rounded-xs border px-2 py-0.5 ${managed ? "border-ink bg-ink text-paper" : g.composio.status === "byo" ? "border-ink text-ink" : "border-dashed border-ink-3 text-ink-2"}`}>
             {managed ? "Managed OAuth app available" : g.composio.status === "byo" ? "Bring your own OAuth app" : g.composio.status === "managed" ? "Related managed apps" : "Not in the directory"}
           </span>
           {g.composio.toolkit_url ? (
-            <a href={g.composio.toolkit_url} target="_blank" rel="noreferrer" className="text-sm text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink">
+            <a href={g.composio.toolkit_url} target="_blank" rel="noreferrer" className="text-sm text-ink-2 underline decoration-rule underline-offset-4 hover:text-accent hover:decoration-accent">
               Toolkit page
             </a>
           ) : null}
@@ -523,26 +546,27 @@ export function GuideView({ guide, cached = false }: { guide: Guide; cached?: bo
         <SectionTitle kicker={route ? `Path: ${route.label}` : "Path"} title="Step by step">
           <span id="steps">Each step says who does it, how long it takes, and what stands behind it. Open the receipts before you rely on a number.</span>
         </SectionTitle>
-        <ol className="space-y-3">
+        <ol>
           {steps.map((s, i) => {
             const cited = s.finding_ids.map((id) => byId.get(id)).filter((f): f is Finding => !!f);
             const stepCounts = tierCounts(cited);
             const isOpen = !!open[s.id];
             const hasArtifact = s.artifact.format !== "none" && s.artifact.body.trim().length > 0;
             return (
-              <li key={s.id} className="rounded-lg border border-rule bg-card">
-                <div className="p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <span className="font-display text-xl font-semibold text-ink-3">{i + 1}</span>
-                    <span className={`stamp rounded-full px-2.5 py-1 ${ACTOR[s.actor].chip}`}>{ACTOR[s.actor].label}</span>
-                    <h3 className="text-lg font-semibold tracking-tight text-ink">{s.title}</h3>
+              <li key={s.id} className="grid grid-cols-[1.75rem_minmax(0,1fr)] border-t border-ink first:border-t-0">
+                <span className="num pt-3.5 font-mono text-[0.8125rem] text-ink-3">{String(i + 1).padStart(2, "0")}</span>
+                <div className="min-w-0">
+                <div className="pt-3 pb-3">
+                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5">
+                    <h3 className="w-full text-[1.05rem] font-semibold tracking-tight text-ink">{s.title}</h3>
+                    <span className={`stamp rounded-xs px-1.5 py-px ${ACTOR[s.actor].chip}`}>{ACTOR[s.actor].label}</span>
                     {s.milestone !== "none" ? (
-                      <span className="stamp rounded-full border border-tested px-2.5 py-1 text-tested">{s.milestone === "first_token" ? "⚑ First working token" : "⚑ Any customer can connect"}</span>
+                      <span className="stamp rounded-xs border border-ink bg-ink px-1.5 py-px text-paper">{s.milestone === "first_token" ? "First working token" : "Any customer can connect"}</span>
                     ) : null}
                   </div>
-                  <p className="mt-1.5 flex flex-wrap gap-x-3 text-sm text-ink-2">
+                  <p className="num mt-2 flex flex-wrap gap-x-3 text-[0.8125rem] text-ink-2">
                     {s.hands_on_minutes.max > 0 ? <span className="font-medium text-ink">{fmtMinutes(s.hands_on_minutes)} hands-on</span> : null}
-                    {s.wait_days.max > 0 ? <span className="font-medium text-report">wait {fmtDays(s.wait_days)}</span> : null}
+                    {s.wait_days.max > 0 ? <span className="font-medium text-ink">wait {fmtDays(s.wait_days)}</span> : null}
                     {s.cost_usd.max > 0 ? (
                       <span className="font-medium text-ink">
                         {fmtCost(s.cost_usd)}
@@ -567,8 +591,8 @@ export function GuideView({ guide, cached = false }: { guide: Guide; cached?: bo
                   {s.blockers.length ? (
                     <ul className="mt-3 space-y-2">
                       {s.blockers.map((b, k) => (
-                        <li key={k} className="rounded-md border border-rule-2 bg-paper px-3 py-2 text-sm">
-                          <span className="font-medium text-signal">If you see:</span> <span className="text-ink">{b.symptom}</span>
+                        <li key={k} className="border-l border-ink py-0.5 pl-3 text-sm">
+                          <span className="font-medium text-ink">If you see:</span> <span className="text-ink">{b.symptom}</span>
                           <br />
                           <span className="font-medium text-ink">Fix:</span> <span className="text-ink-2">{b.fix}</span>
                         </li>
@@ -576,15 +600,15 @@ export function GuideView({ guide, cached = false }: { guide: Guide; cached?: bo
                     </ul>
                   ) : null}
                 </div>
-                <div className="border-t border-rule-2 px-4 py-2.5 sm:px-5">
+                <div className="border-t border-rule-2 py-2.5">
                   {cited.length ? (
                     <button
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpen((o) => ({ ...o, [s.id]: !o[s.id] }))}
-                      className="flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 text-left text-sm text-ink-2 hover:text-ink"
+                      className="flex min-h-9 w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 text-left text-[0.8125rem] text-ink-2 hover:text-accent"
                     >
-                      <span className="font-medium">{isOpen ? "Hide receipts" : "Show receipts"}</span>
+                      <span className="font-medium underline decoration-rule underline-offset-4">{isOpen ? "Hide receipts" : `Show ${cited.length} receipt${cited.length === 1 ? "" : "s"}`}</span>
                       {stepCounts.map(([t, n]) => (
                         <TierBadge key={t} tier={t} count={n} />
                       ))}
@@ -602,6 +626,7 @@ export function GuideView({ guide, cached = false }: { guide: Guide; cached?: bo
                     </ul>
                   ) : null}
                 </div>
+                </div>
               </li>
             );
           })}
@@ -612,11 +637,11 @@ export function GuideView({ guide, cached = false }: { guide: Guide; cached?: bo
       {g.nuances.length ? (
         <section className="mt-12">
           <SectionTitle kicker="After the token works" title="Things that bite later" />
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
             {g.nuances.map((n, i) => {
               const cited = n.finding_ids.map((id) => byId.get(id)).filter((f): f is Finding => !!f);
               return (
-                <li key={i} className="rounded-lg border border-rule bg-card p-4">
+                <li key={i} className="border-t border-rule-2 pt-3">
                   <h3 className="font-semibold text-ink">{n.title}</h3>
                   <p className="mt-1 text-[0.93rem] leading-relaxed text-ink-2">{n.detail}</p>
                   <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
@@ -646,9 +671,9 @@ export function GuideView({ guide, cached = false }: { guide: Guide; cached?: bo
           Nothing below was verified. Each comes with the way to find out.
         </SectionTitle>
         {g.unknowns.length ? (
-          <ul className="space-y-2">
+          <ul className="space-y-5">
             {g.unknowns.map((u, i) => (
-              <li key={i} className="rounded-lg border border-dashed border-ink-3 bg-card/60 p-4">
+              <li key={i} className="border-l border-dashed border-ink-3 py-0.5 pl-4">
                 <h3 className="font-semibold text-ink">{u.question}</h3>
                 <p className="mt-1 text-[0.93rem] leading-relaxed text-ink-2">{u.why_it_matters}</p>
                 <p className="mt-1 text-[0.93rem] leading-relaxed text-ink-2">
@@ -668,18 +693,18 @@ export function GuideView({ guide, cached = false }: { guide: Guide; cached?: bo
           <SectionTitle kicker="Setup attempts" title="What we tested ourselves">
             Requests our code sent to the provider&apos;s live OAuth endpoints, without an account. No model wrote these results.
           </SectionTitle>
-          <ul className="space-y-2">
+          <ul className="border-t border-rule-2">
             {g.probes.map((p) => (
-              <li key={p.id} className="rounded-lg border border-rule bg-card">
+              <li key={p.id} className="border-b border-rule-2">
                 <details>
-                  <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
-                    <span className={`stamp rounded px-1.5 py-0.5 text-white ${p.ok ? "bg-tested" : "bg-ink-3"}`}>{p.status ?? "—"}</span>
+                  <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 py-2.5 hover:bg-card">
+                    <span className={`stamp num rounded-xs border px-1.5 py-px ${p.ok ? "border-ink bg-ink text-paper" : "border-ink-3 text-ink-3"}`}>{p.status ?? "—"}</span>
                     <span className="font-mono text-xs break-all text-ink-2">
                       {p.method} {p.target}
                     </span>
                     <span className="w-full text-[0.93rem] text-ink sm:w-auto">{p.summary}</span>
                   </summary>
-                  {p.raw ? <pre className="max-h-64 overflow-auto border-t border-rule-2 px-4 py-3 font-mono text-xs whitespace-pre-wrap text-ink-2">{p.raw}</pre> : null}
+                  {p.raw ? <pre className="max-h-64 overflow-auto border-t border-rule-2 bg-card px-3 py-3 font-mono text-xs whitespace-pre-wrap text-ink-2">{p.raw}</pre> : null}
                 </details>
               </li>
             ))}
@@ -696,10 +721,10 @@ export function GuideView({ guide, cached = false }: { guide: Guide; cached?: bo
           settled.
         </SectionTitle>
         {g.corrections.length ? (
-          <ul className="space-y-2">
+          <ul className="space-y-4">
             {g.corrections.map((c, i) => (
-              <li key={i} className="rounded-lg border border-rule bg-card p-4 text-[0.93rem] leading-relaxed">
-                <p className="stamp text-signal">{c.kind.replace(/_/g, " ")}</p>
+              <li key={i} className="border-t border-rule-2 pt-3 text-[0.93rem] leading-relaxed">
+                <p className="stamp text-ink-3">{c.kind.replace(/_/g, " ")}</p>
                 <p className="mt-1 font-medium text-ink">{c.what}</p>
                 <p className="mt-1 text-ink-2">{c.detail}</p>
               </li>
@@ -720,7 +745,7 @@ export function GuideView({ guide, cached = false }: { guide: Guide; cached?: bo
             type="button"
             aria-pressed={tier === "all"}
             onClick={() => setTier("all")}
-            className={`cursor-pointer rounded-full border px-3 py-1 text-sm ${tier === "all" ? "border-ink bg-ink text-paper" : "border-rule bg-card text-ink-2 hover:border-ink"}`}
+            className={`min-h-9 cursor-pointer rounded-xs border px-3 py-1 text-[0.8125rem] ${tier === "all" ? "border-ink bg-ink text-paper" : "border-rule bg-card text-ink-2 hover:border-ink hover:text-ink"}`}
           >
             All {g.findings.length}
           </button>
@@ -731,9 +756,9 @@ export function GuideView({ guide, cached = false }: { guide: Guide; cached?: bo
               aria-pressed={tier === t}
               onClick={() => setTier(t)}
               title={TIER_META[t].meaning}
-              className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-sm ${tier === t ? "border-ink bg-ink text-paper" : "border-rule bg-card text-ink-2 hover:border-ink"}`}
+              className={`flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xs border px-3 py-1 text-[0.8125rem] ${tier === t ? "border-ink bg-ink text-paper" : "border-rule bg-card text-ink-2 hover:border-ink hover:text-ink"}`}
             >
-              <TierDot tier={t} className={tier === t ? "border-paper" : ""} />
+              <TierDot tier={t} />
               {TIER_META[t].label} {n}
             </button>
           ))}
@@ -758,7 +783,7 @@ export function GuideView({ guide, cached = false }: { guide: Guide; cached?: bo
           {g.run.searches} searches ({g.run.search_backend === "tavily" ? "web" : "Hacker News and Stack Overflow only"}), {g.run.pages_read} pages read, {g.run.probes} live probes,{" "}
           {g.run.model_calls} model calls on {g.model}, {Math.round(g.run.duration_ms / 1000)} seconds.
         </SectionTitle>
-        <details className="rounded-lg border border-rule bg-card">
+        <details className="border border-rule-2 bg-card">
           <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-ink">Show all {g.log.length} events</summary>
           <ol className="max-h-[28rem] overflow-auto border-t border-rule-2 px-4 py-3 font-mono text-xs leading-relaxed">
             {g.log.map((l, i) => (
@@ -772,20 +797,22 @@ export function GuideView({ guide, cached = false }: { guide: Guide; cached?: bo
           </ol>
         </details>
         <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-2">
-          <a href={`/g/${g.slug}/guide.md`} className="underline decoration-rule underline-offset-4 hover:text-ink">
+          <a href={`/g/${g.slug}/guide.md`} className="underline decoration-rule underline-offset-4 hover:text-accent hover:decoration-accent">
             Markdown
           </a>
-          <a href={`/g/${g.slug}/guide.json`} className="underline decoration-rule underline-offset-4 hover:text-ink">
+          <a href={`/g/${g.slug}/guide.json`} className="underline decoration-rule underline-offset-4 hover:text-accent hover:decoration-accent">
             JSON with full evidence
           </a>
-          <a href={`/g/${g.slug}/guide.md?for=agent`} className="underline decoration-rule underline-offset-4 hover:text-ink">
+          <a href={`/g/${g.slug}/guide.md?for=agent`} className="underline decoration-rule underline-offset-4 hover:text-accent hover:decoration-accent">
             Agent-ready prompt
           </a>
-          <Link href={`/scout?q=${encodeURIComponent(g.app_name)}&force=1`} className="underline decoration-rule underline-offset-4 hover:text-ink">
+          <Link href={`/scout?q=${encodeURIComponent(g.app_name)}&force=1`} className="underline decoration-rule underline-offset-4 hover:text-accent hover:decoration-accent">
             Re-run this investigation
           </Link>
         </p>
       </section>
+        </div>
+      </div>
     </article>
   );
 }
