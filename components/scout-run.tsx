@@ -174,8 +174,8 @@ export function ScoutRun() {
 
   if (!request.q) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">Which app?</h1>
+      <div className="mx-auto max-w-xl px-4 py-14 sm:px-6">
+        <h1 className="text-4xl leading-none font-semibold tracking-[-0.04em] text-ink">Which app?</h1>
         <p className="mt-2 mb-6 text-ink-2">Give an app name or a website and an agent will investigate its OAuth app setup and approval path.</p>
         <ScoutForm autoFocus />
       </div>
@@ -186,16 +186,16 @@ export function ScoutRun() {
 
   const stageIndex = stage ? STAGES.findIndex(([k]) => k === stage.stage) : -1;
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-8 pb-10 sm:px-6 sm:pt-12">
-      <p className="stamp text-ink-3">Live investigation · {Math.floor(elapsed / 1000)}s</p>
-      <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">Scouting {request.q}</h1>
+    <div className="mx-auto max-w-6xl px-4 pt-5 pb-10 sm:px-6">
+      <p className="stamp num border-b border-rule-2 pb-3 text-ink-3">Live investigation · {Math.floor(elapsed / 1000)}s</p>
+      <h1 className="mt-6 text-4xl leading-none font-semibold tracking-[-0.04em] text-ink sm:text-5xl">Investigating {request.q}</h1>
       <p className="mt-2 max-w-2xl text-ink-2" aria-live="polite">
         {fatal ? "Stopped." : (stage?.label ?? "Starting")}
         {!fatal ? "…" : ""} {composio ? <ComposioNote c={composio} /> : null}
       </p>
 
       {fatal ? (
-        <div role="alert" className="mt-6 rounded-lg border border-signal bg-card p-5">
+        <div role="alert" className="mt-6 border-l-2 border-signal bg-card p-5">
           <p className="font-medium text-ink">The investigation did not finish.</p>
           <p className="mt-1 text-[0.95rem] text-ink-2">{fatal}</p>
           <button
@@ -207,33 +207,33 @@ export function ScoutRun() {
               setElapsed(0);
               setAttempt((a) => a + 1);
             }}
-            className="mt-4 cursor-pointer rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper hover:opacity-90"
+            className="mt-4 h-11 cursor-pointer rounded-xs bg-accent px-4 text-sm font-medium text-white hover:bg-[#1e40af]"
           >
             Try again
           </button>
         </div>
       ) : (
         <>
-          <ol className="mt-6 flex flex-wrap gap-x-1 gap-y-2" aria-label="Progress">
+          <ol className="mt-6 flex flex-wrap gap-1.5" aria-label="Progress">
             {STAGES.map(([k, label], i) => (
               <li
                 key={k}
-                className={`stamp flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${
-                  i < stageIndex ? "border-ink bg-ink text-paper" : i === stageIndex ? "border-signal text-signal" : "border-rule text-ink-3"
+                className={`stamp flex items-center gap-1.5 rounded-xs border px-2 py-1 ${
+                  i < stageIndex ? "border-ink bg-ink text-paper" : i === stageIndex ? "border-accent text-accent" : "border-rule text-ink-3"
                 }`}
               >
-                {i === stageIndex ? <span className="size-1.5 animate-pulse rounded-full bg-signal" /> : null}
+                {i === stageIndex ? <span className="size-1.5 rounded-full bg-accent motion-safe:animate-pulse" /> : null}
                 {label}
               </li>
             ))}
           </ol>
-          <div className="relative mt-3 h-0.5 overflow-hidden rounded bg-rule-2">
-            <div className="sweep absolute inset-y-0 w-1/4 bg-signal" />
+          <div className="relative mt-3 h-px overflow-hidden bg-rule-2">
+            <div className="sweep absolute inset-y-0 w-1/4 bg-accent" />
           </div>
         </>
       )}
 
-      <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm text-ink-2">
+      <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3 border-t border-ink pt-3 text-[0.8125rem] text-ink-3">
         {[
           ["Searches", stats.searches],
           ["Pages read", stats.pages],
@@ -241,7 +241,7 @@ export function ScoutRun() {
           ["Quotes rejected", stats.rejected],
         ].map(([label, n]) => (
           <div key={label}>
-            <dd className="font-display text-2xl leading-none font-semibold text-ink">{n}</dd>
+            <dd className="num text-[1.75rem] leading-none font-semibold tracking-[-0.04em] text-ink">{n}</dd>
             <dt className="mt-1">{label}</dt>
           </div>
         ))}
@@ -253,12 +253,12 @@ export function ScoutRun() {
         </div>
       </dl>
 
-      <div className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-6 grid gap-x-6 gap-y-6 md:grid-cols-2 xl:grid-cols-4">
         {LANES.map((lane) => {
           const mine = items.filter((i) => laneOf(i.lane) === lane.key);
           return (
-            <section key={lane.key} className="flex flex-col rounded-lg border border-rule bg-card" aria-label={`${lane.title} investigator`}>
-              <header className="border-b border-rule-2 px-3.5 py-2.5">
+            <section key={lane.key} className="flex flex-col border-t border-ink" aria-label={`${lane.title} investigator`}>
+              <header className="border-b border-rule-2 py-2.5">
                 <h2 className="font-semibold text-ink">{lane.title}</h2>
                 <p className="text-xs leading-snug text-ink-3">{lane.brief}</p>
               </header>
@@ -266,7 +266,7 @@ export function ScoutRun() {
                 ref={(el) => {
                   scrollers.current[lane.key] = el;
                 }}
-                className="h-80 space-y-2 overflow-y-auto px-3.5 py-3 text-sm"
+                className="h-80 space-y-2 overflow-y-auto py-3 pr-2 text-[0.8125rem] leading-snug"
               >
                 {mine.length === 0 ? <li className="text-ink-3">Waiting…</li> : null}
                 {mine.map((i) => (
@@ -313,8 +313,8 @@ function Line({ item }: { item: Item }) {
       );
     case "probe":
       return (
-        <p className="rounded border border-tested/40 bg-tested/5 px-2 py-1.5 text-ink">
-          <span className="stamp mr-1.5 text-tested">probe</span>
+        <p className="border-l-2 border-ink py-0.5 pl-2 text-ink">
+          <span className="stamp mr-1.5 text-ink">probe</span>
           {item.text}
           <span className="block font-mono text-xs break-all text-ink-3">{item.sub}</span>
         </p>
@@ -328,15 +328,15 @@ function Line({ item }: { item: Item }) {
       );
     case "rejected":
       return (
-        <p className="rounded border border-signal/50 bg-signal/5 px-2 py-1.5 text-ink">
-          <span className="stamp mr-1.5 text-signal">rejected · {item.sub}</span>
-          <span className="line-through decoration-signal/60">{item.text}</span>
+        <p className="border-l-2 border-dashed border-ink-3 py-0.5 pl-2 text-ink-2">
+          <span className="stamp mr-1.5 text-ink">rejected · {item.sub}</span>
+          <span className="line-through decoration-ink-3">{item.text}</span>
         </p>
       );
     case "second":
       return (
-        <p className={`rounded border px-2 py-1.5 ${item.bad ? "border-signal/50 bg-signal/5" : "border-rule-2"} text-ink`}>
-          <span className={`stamp mr-1.5 ${item.bad ? "text-signal" : "text-ink-3"}`}>{item.sub}</span>
+        <p className={`border-l-2 py-0.5 pl-2 ${item.bad ? "border-ink" : "border-rule"} text-ink`}>
+          <span className={`stamp mr-1.5 ${item.bad ? "text-ink" : "text-ink-3"}`}>{item.sub}</span>
           {item.text}
         </p>
       );

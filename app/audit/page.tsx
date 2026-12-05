@@ -16,7 +16,7 @@ export default function AuditPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 sm:pt-16">
       <p className="stamp text-ink-3">Audit</p>
-      <h1 className="mt-2 max-w-3xl font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">What was checked, what was wrong, what is still open</h1>
+      <h1 className="mt-2 max-w-3xl text-4xl leading-[1.02] font-semibold tracking-[-0.04em] text-ink sm:text-5xl">What was checked, what was wrong, what is still open</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-2">
         Three layers of checking, from most to least automatic. The numbers on this page are computed from the stored reports each time it loads.
       </p>
@@ -27,11 +27,20 @@ export default function AuditPage() {
   );
 }
 
+/** Darker means stronger evidence. Hatching is reserved for waiting, so it is not used here. */
+const TIER_BAR: Record<Tier, string> = {
+  probed: "bg-[#18181b]",
+  quoted: "bg-[#52525b]",
+  reported: "bg-[#a1a1aa]",
+  cited: "bg-[#d4d4d8]",
+  inferred: "border border-l-0 border-rule bg-card",
+};
+
 const VERDICT: Record<SpotCheck["verdict"], { label: string; cls: string }> = {
-  holds: { label: "Holds", cls: "bg-tested text-white" },
-  partly: { label: "Partly right", cls: "bg-report text-white" },
-  wrong: { label: "Wrong", cls: "bg-signal text-white" },
-  could_not_verify: { label: "Could not verify", cls: "border border-ink-3 text-ink-2" },
+  holds: { label: "Holds", cls: "border border-ink bg-ink text-paper" },
+  partly: { label: "Partly right", cls: "border border-ink text-ink" },
+  wrong: { label: "Wrong", cls: "border border-signal bg-signal text-white" },
+  could_not_verify: { label: "Could not verify", cls: "border border-dashed border-ink-3 text-ink-2" },
 };
 
 async function Audit() {
@@ -61,7 +70,7 @@ async function Audit() {
           A claim that cites a source must hand over the sentence. Code looks for it on the page. Found on the provider&apos;s own domain: Documented. Found elsewhere: Reported.
           Not found: rejected, returned to the agent once, then dropped.
         </SectionTitle>
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-ink bg-rule md:grid-cols-5">
+        <dl className="grid grid-cols-2 gap-x-8 border-t border-rule-2 md:grid-cols-5">
           {[
             [guides.length, "reports"],
             [total, "claims kept"],
@@ -69,21 +78,21 @@ async function Audit() {
             [probes.length, "live probes run"],
             [unknowns, "open questions listed"],
           ].map(([n, label]) => (
-            <div key={label} className="bg-card p-4">
-              <dd className="font-display text-3xl font-semibold text-ink">{n}</dd>
-              <dt className="mt-0.5 text-sm text-ink-2">{label}</dt>
+            <div key={label} className="border-b border-rule-2 py-3">
+              <dd className="num text-[2rem] leading-none font-semibold tracking-[-0.04em] text-ink">{n}</dd>
+              <dt className="mt-1 text-[0.8125rem] text-ink-3">{label}</dt>
             </div>
           ))}
         </dl>
 
         {total > 0 ? (
-          <div className="mt-4 rounded-lg border border-rule bg-card p-5">
+          <div className="mt-8">
             <p className="stamp text-ink-3">What stands behind the {total} claims</p>
-            <div className="mt-3 flex h-6 overflow-hidden rounded" role="img" aria-label={byTier.map(([t, n]) => `${TIER_META[t].label}: ${n}`).join(", ")}>
+            <div className="mt-2 flex h-4 overflow-hidden" role="img" aria-label={byTier.map(([t, n]) => `${TIER_META[t].label}: ${n}`).join(", ")}>
               {byTier
                 .filter(([, n]) => n > 0)
                 .map(([t, n]) => (
-                  <span key={t} style={{ width: `${(n / total) * 100}%` }} className={`${t === "cited" || t === "inferred" ? `border ${TIER_CLASS[t].border} hatch-soft ${TIER_CLASS[t].text}` : TIER_CLASS[t].bg}`} />
+                  <span key={t} style={{ width: `${(n / total) * 100}%` }} className={TIER_BAR[t]} />
                 ))}
             </div>
             <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-5">
@@ -99,11 +108,11 @@ async function Audit() {
           </div>
         ) : null}
 
-        <div className="mt-4 overflow-x-auto rounded-lg border border-rule bg-card">
+        <div className="mt-8 overflow-x-auto border-t border-ink">
           <table className="w-full min-w-[46rem] text-left text-sm">
             <thead>
-              <tr className="stamp border-b border-rule text-ink-3">
-                <th className="px-4 py-2.5 font-normal">Report</th>
+              <tr className="stamp border-b border-rule-2 text-ink-3">
+                <th className="py-2.5 pr-4 font-normal">Report</th>
                 {TIER_ORDER.map((t) => (
                   <th key={t} className="px-2 py-2.5 text-right font-normal">
                     {TIER_META[t].label}
@@ -134,10 +143,10 @@ async function Audit() {
           page. Of {seconds.length} claims checked: {sv("confirmed")} confirmed, {sv("disputed")} disputed, {sv("unconfirmed")} could not be settled.
         </SectionTitle>
         {corrections.length ? (
-          <ul className="space-y-2">
+          <ul className="space-y-4">
             {corrections.map((c, i) => (
-              <li key={i} className="rounded-lg border border-rule bg-card p-4 text-[0.93rem] leading-relaxed">
-                <p className="stamp flex flex-wrap gap-x-3 text-signal">
+              <li key={i} className="border-t border-rule-2 pt-3 text-[0.93rem] leading-relaxed">
+                <p className="stamp flex flex-wrap gap-x-3 text-ink">
                   <span>{c.kind.replace(/_/g, " ")}</span>
                   <Link href={`/g/${c.slug}`} className="text-ink-3 hover:text-ink">
                     {c.app}
@@ -170,11 +179,11 @@ async function Audit() {
                 .join("")}{" "}
               The sample is the claims a developer would plan around: the ones a waiting or paid step cites (scripts/pick-spot-checks.mjs).
             </p>
-            <ul className="space-y-2">
+            <ul className="space-y-4">
               {spot.map((s, i) => (
-                <li key={i} className="rounded-lg border border-rule bg-card p-4 text-[0.93rem] leading-relaxed">
+                <li key={i} className="border-t border-rule-2 pt-3 text-[0.93rem] leading-relaxed">
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className={`stamp rounded-full px-2.5 py-1 ${VERDICT[s.verdict].cls}`}>{VERDICT[s.verdict].label}</span>
+                    <span className={`stamp rounded-xs px-1.5 py-px ${VERDICT[s.verdict].cls}`}>{VERDICT[s.verdict].label}</span>
                     <Link href={`/g/${s.slug}`} className="stamp text-ink-3 hover:text-ink">
                       {s.app}
                       {s.finding_id ? ` · ${s.finding_id}` : ""}
@@ -200,7 +209,7 @@ async function Audit() {
             </ul>
           </>
         ) : (
-          <p className="rounded-lg border border-dashed border-ink-3 p-5 text-sm text-ink-2">No spot checks recorded yet. They live in data/audit/spot-checks.json.</p>
+          <p className="border-l border-dashed border-ink-3 py-1 pl-4 text-sm text-ink-2">No spot checks recorded yet. They live in data/audit/spot-checks.json.</p>
         )}
       </section>
 
@@ -209,9 +218,9 @@ async function Audit() {
           <SectionTitle kicker="Layer 3 · a person, a real account" title="Setup attempts by hand">
             Someone followed a report with a real developer account and wrote down where it matched and where it did not.
           </SectionTitle>
-          <ul className="space-y-2">
+          <ul className="space-y-4">
             {field.map((t, i) => (
-              <li key={i} className="rounded-lg border border-rule bg-card p-4 text-[0.93rem] leading-relaxed">
+              <li key={i} className="border-t border-rule-2 pt-3 text-[0.93rem] leading-relaxed">
                 <p className="stamp text-ink-3">
                   <Link href={`/g/${t.slug}`} className="hover:text-ink">
                     {t.app}
@@ -249,8 +258,8 @@ function Row({ g }: { g: Guide }) {
   const c = clockOf(g);
   return (
     <tr>
-      <td className="px-4 py-2.5">
-        <Link href={`/g/${g.slug}`} className="font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
+      <td className="py-2.5 pr-4">
+        <Link href={`/g/${g.slug}`} className="font-medium text-ink underline decoration-rule underline-offset-4 hover:text-accent hover:decoration-accent">
           {g.app_name}
         </Link>
         <span className="ml-2 text-xs text-ink-3">{g.generated_at.slice(0, 10)}</span>
@@ -260,7 +269,7 @@ function Row({ g }: { g: Guide }) {
           {n(t) || "·"}
         </td>
       ))}
-      <td className={`px-2 py-2.5 text-right font-mono ${g.run.rejected_quotes ? "text-signal" : "text-ink-3"}`}>{g.run.rejected_quotes || "·"}</td>
+      <td className={`px-2 py-2.5 text-right font-mono ${g.run.rejected_quotes ? "font-semibold text-ink" : "text-ink-3"}`}>{g.run.rejected_quotes || "·"}</td>
       <td className="px-2 py-2.5 text-right font-mono text-ink-2">
         {s("confirmed")}/{s("disputed")}/{s("unconfirmed")}
       </td>
